@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>接炸鸡爪 · 小雨炸鸡爪</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #e9e7f0;
+        --page-2: #d3cfe0;
+        --ink: #1e1832;
+        --ink-soft: #6c6388;
+        --card: rgba(255, 255, 255, 0.55);
+        --card-line: rgba(30, 24, 50, 0.13);
+        --gold: #a87b24;
+        --gold-bright: #c79a3f;
+        --accent: #b3271e;
+        --accent-2: #d97706;
+        --btn-ink: #fff6e3;
+        --shadow: 0 30px 64px rgba(28, 18, 64, 0.38);
+        --serif: "Noto Serif SC", "Songti SC", "STSong", serif;
+        --num: "Cormorant Garamond", "Noto Serif SC", serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #141021;
+          --page-2: #080614;
+          --ink: #f3ead8;
+          --ink-soft: #a99fc4;
+          --card: rgba(255, 248, 232, 0.05);
+          --card-line: rgba(243, 234, 216, 0.15);
+          --gold: #d9a94f;
+          --gold-bright: #ecca7e;
+          --shadow: 0 30px 64px rgba(0, 0, 0, 0.62);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100dvh;
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 460px at 50% -160px, rgba(217, 169, 79, 0.22), transparent 62%),
+          linear-gradient(180deg, var(--page), var(--page-2));
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(120% 90% at 50% 38%, transparent 58%, rgba(10, 6, 26, 0.22) 100%);
+      }
+      ::selection { background: rgba(217, 169, 79, 0.4); }
+      .wrap {
+        position: relative;
+        z-index: 1;
+        width: min(560px, 100%);
+        margin: 0 auto;
+        padding: 18px 16px 20px;
+      }
+      header.top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--serif);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.52em;
+        color: var(--gold);
+        margin-bottom: 5px;
+      }
+      .brand::after {
+        content: "";
+        height: 1px;
+        width: 44px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+        opacity: 0.75;
+      }
+      h1 {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(36px, 9.5vw, 48px);
+        line-height: 1.08;
+        letter-spacing: 0.1em;
+      }
+      h1 .hot {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sub {
+        margin: 7px 0 0;
+        font-size: 13.5px;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+      }
+      .best {
+        flex: none;
+        text-align: center;
+        background: var(--card);
+        border: 1px solid var(--card-line);
+        border-radius: 16px;
+        padding: 8px 18px 9px;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px rgba(20, 12, 48, 0.14);
+      }
+      .best span { display: block; font-size: 10.5px; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--gold); font-weight: 600; }
+      .best strong {
+        font-family: var(--num);
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hud {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .hud .cell {
+        background: var(--card);
+        border: 1px solid var(--card-line);
+        border-radius: 16px;
+        padding: 8px 10px 9px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(20, 12, 48, 0.1);
+        min-width: 0;
+      }
+      .hud .label { font-size: 10.5px; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--gold); font-weight: 600; }
+      .hud .value {
+        font-family: var(--num);
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.22;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .hud .value.pop { animation: pop 0.28s ease; }
+      @keyframes pop {
+        40% { transform: scale(1.22); color: var(--accent-2); }
+      }
+      .hearts { display: flex; justify-content: center; gap: 3px; padding-top: 6px; }
+      .hearts svg { width: 20px; height: 19px; display: block; }
+      .hearts .lost { opacity: 0.22; filter: grayscale(1); }
+      .hearts .just-lost { animation: heartbreak 0.5s ease; }
+      @keyframes heartbreak {
+        30% { transform: scale(1.45) rotate(-14deg); }
+        60% { transform: scale(0.85) rotate(10deg); }
+      }
+      #comboVal.hot { color: var(--accent); }
+
+      .stage {
+        position: relative;
+        height: clamp(500px, 70dvh, 700px);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow), 0 0 0 1px rgba(217, 169, 79, 0.22);
+        border: 1px solid rgba(255, 235, 190, 0.16);
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        background: #100c24;
+      }
+      .stage::after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        z-index: 4;
+        pointer-events: none;
+        border: 1px solid rgba(255, 235, 190, 0.15);
+        border-radius: 16px;
+      }
+      .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+      .banner {
+        position: absolute;
+        left: 50%;
+        top: 30%;
+        transform: translate(-50%, -50%);
+        z-index: 5;
+        pointer-events: none;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(26px, 7vw, 36px);
+        color: #ffe9b0;
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7), 0 0 34px rgba(217, 169, 79, 0.45);
+        letter-spacing: 0.18em;
+        text-indent: 0.18em;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      .banner.show { animation: bannerIn 1.7s ease forwards; }
+      @keyframes bannerIn {
+        0% { opacity: 0; transform: translate(-50%, -38%) scale(0.92); }
+        16% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+        26% { transform: translate(-50%, -50%) scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -62%) scale(0.99); }
+      }
+
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 28px 30px;
+        background:
+          radial-gradient(90% 70% at 50% 42%, rgba(24, 16, 52, 0.34), rgba(10, 7, 28, 0.78) 100%),
+          linear-gradient(180deg, rgba(12, 9, 32, 0.42), rgba(12, 9, 32, 0.68));
+        backdrop-filter: blur(5px) saturate(1.15);
+        -webkit-backdrop-filter: blur(5px) saturate(1.15);
+        color: #fff4dd;
+        transition: opacity 0.3s ease;
+      }
+      .overlay::before {
+        content: "";
+        position: absolute;
+        inset: 16px;
+        pointer-events: none;
+        border: 1px solid rgba(217, 169, 79, 0.3);
+        border-radius: 16px;
+      }
+      .overlay > * { position: relative; z-index: 1; }
+      .overlay.hidden { opacity: 0; pointer-events: none; }
+      .overlay .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--serif);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5em;
+        text-indent: 0.5em;
+        color: #ecca7e;
+        margin-bottom: 10px;
+      }
+      .overlay .kicker::before,
+      .overlay .kicker::after {
+        content: "";
+        height: 1px;
+        width: 34px;
+        text-indent: 0;
+      }
+      .overlay .kicker::before { background: linear-gradient(90deg, transparent, rgba(217, 169, 79, 0.85)); }
+      .overlay .kicker::after { background: linear-gradient(90deg, rgba(217, 169, 79, 0.85), transparent); }
+      .overlay h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(44px, 12vw, 60px);
+        line-height: 1.12;
+        letter-spacing: 0.14em;
+        text-indent: 0.14em;
+        color: #fff6e3;
+        text-shadow: 0 4px 34px rgba(0, 0, 0, 0.65), 0 0 44px rgba(217, 169, 79, 0.28);
+      }
+      .overlay .desc { margin: 12px 0 0; font-size: 14.5px; line-height: 1.85; letter-spacing: 0.04em; color: rgba(243, 230, 200, 0.85); max-width: 360px; }
+      .rules {
+        margin: 20px 0 4px;
+        display: grid;
+        gap: 10px;
+        text-align: left;
+        font-size: 14.5px;
+        letter-spacing: 0.03em;
+        color: rgba(255, 244, 221, 0.92);
+      }
+      .rules .row { display: flex; align-items: center; gap: 12px; }
+      .rules .ico {
+        flex: none;
+        width: 36px; height: 36px;
+        border-radius: 11px;
+        background: rgba(255, 244, 221, 0.06);
+        border: 1px solid rgba(217, 169, 79, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        display: grid;
+        place-items: center;
+      }
+      .rules .ico svg { width: 24px; height: 24px; display: block; }
+      .rules b { color: #ecca7e; font-weight: 700; }
+      .final-stats {
+        display: none;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .final-stats.show { display: flex; }
+      .final-stats .fs {
+        background: rgba(255, 244, 221, 0.06);
+        border: 1px solid rgba(217, 169, 79, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        padding: 9px 20px 11px;
+        min-width: 110px;
+      }
+      .final-stats .fs span { display: block; font-size: 10.5px; letter-spacing: 0.32em; text-indent: 0.32em; color: #e8d5ae; }
+      .final-stats .fs strong {
+        font-family: var(--num);
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+      }
+      .new-record {
+        display: none;
+        margin-top: 14px;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 19px;
+        color: #ffd166;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        text-shadow: 0 2px 16px rgba(245, 158, 11, 0.7);
+      }
+      .new-record.show { display: block; animation: recordPulse 0.9s ease infinite alternate; }
+      @keyframes recordPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+      .big-btn {
+        position: relative;
+        overflow: hidden;
+        margin-top: 24px;
+        appearance: none;
+        cursor: pointer;
+        min-height: 58px;
+        padding: 15px 54px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 205, 130, 0.55);
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 21px;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        color: var(--btn-ink);
+        background: linear-gradient(180deg, #d8402c, #a81f14);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.38),
+          inset 0 -10px 18px rgba(0, 0, 0, 0.2),
+          0 16px 34px rgba(168, 31, 20, 0.45);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      }
+      .big-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -70%;
+        width: 45%;
+        background: linear-gradient(100deg, transparent, rgba(255, 240, 200, 0.45), transparent);
+        transform: skewX(-18deg);
+        transition: left 0.55s ease;
+        pointer-events: none;
+      }
+      .big-btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+      .big-btn:hover::after { left: 125%; }
+      .big-btn:active {
+        transform: translateY(1px) scale(0.99);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.3),
+          inset 0 -6px 12px rgba(0, 0, 0, 0.22),
+          0 8px 20px rgba(168, 31, 20, 0.45);
+      }
+      .big-btn:focus-visible,
+      .controls button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+
+      .controls {
+        display: flex;
+        gap: 9px;
+        margin-top: 14px;
+      }
+      .controls button {
+        flex: 1;
+        appearance: none;
+        cursor: pointer;
+        min-height: 48px;
+        border-radius: 999px;
+        border: 1px solid var(--card-line);
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 14.5px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-indent: 0.18em;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(20, 12, 48, 0.1);
+        transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.15s ease;
+      }
+      .controls button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        border-color: var(--gold);
+      }
+      .controls button:active:not(:disabled) { transform: scale(0.98); }
+      .controls button:disabled { opacity: 0.38; cursor: default; }
+      .hint {
+        margin: 14px 2px 0;
+        text-align: center;
+        font-size: 12.5px;
+        letter-spacing: 0.05em;
+        line-height: 1.9;
+        color: var(--ink-soft);
+      }
+      @media (max-width: 560px) {
+        .wrap { padding: 14px 12px 16px; }
+        .stage { height: clamp(460px, calc(100dvh - 262px), 640px); border-radius: 20px; }
+        .hud .value { font-size: 23px; }
+        .best strong { font-size: 25px; }
+        .sub { font-size: 12.5px; }
+        .overlay { padding: 24px 22px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .banner.show, .hud .value.pop, .new-record.show { animation-duration: 0.01s; }
+        .big-btn, .big-btn::after, .controls button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="top">
+        <div>
+          <div class="brand">小雨炸鸡爪</div>
+          <h1>接<span class="hot">炸鸡爪</span></h1>
+          <p class="sub">夜市开张，端稳盘子，别让鸡爪落地！</p>
+        </div>
+        <div class="best"><span>最高分</span><strong id="bestVal">0</strong></div>
+      </header>
+
+      <section class="hud" aria-label="游戏状态">
+        <div class="cell"><div class="label">分数</div><div class="value" id="scoreVal">0</div></div>
+        <div class="cell">
+          <div class="label">命</div>
+          <div class="hearts" id="hearts" aria-label="剩余命数"></div>
+        </div>
+        <div class="cell"><div class="label">火候</div><div class="value" id="levelVal">1 档</div></div>
+        <div class="cell"><div class="label">连击</div><div class="value" id="comboVal">—</div></div>
+      </section>
+
+      <section class="stage" id="stage">
+        <canvas id="game" aria-label="接炸鸡爪游戏画面：左右拖动盘子接住掉落的炸鸡爪，躲开辣椒"></canvas>
+        <div class="banner" id="banner"></div>
+        <div class="overlay" id="overlay">
+          <div class="kicker" id="ovKicker">小雨炸鸡爪</div>
+          <h2 id="ovTitle">接炸鸡爪</h2>
+          <p class="desc" id="ovDesc">炸鸡爪一只接一只往下掉，拖动盘子稳稳接住。火候越旺，掉得越快，撑得越久分越高！</p>
+          <div class="rules" id="ovRules">
+            <div class="row">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><g fill="#e8a33d" stroke="#9a5a14" stroke-width="2.4" stroke-linejoin="round"><path d="M20 6h8l1.5 12c4 1.5 6.5 5 6.5 9 0 2-.6 3.8-1.6 5.3l3.4 8.2c.8 2-.4 4-2.4 4.3-1.7.3-3.3-.7-4-2.3l-2-4.9c-.8.4-1.7.6-2.6.7l-.6 5.4c-.2 2-1.9 3.4-3.9 3.2-1.9-.2-3.3-1.8-3.2-3.7l.3-5.2c-1-.2-1.9-.6-2.7-1.1l-2.5 4.6c-1 1.8-3.2 2.4-4.9 1.4-1.6-1-2.1-3-1.2-4.7l4-7.6C11.4 28.6 11 26.9 11.4 25c.7-3.6 3.4-6.3 7-7.2L20 6z"/></g><ellipse cx="24" cy="5.5" rx="5.5" ry="3.4" fill="#f6ead2" stroke="#c9a86a" stroke-width="2"/></svg>
+              </span>
+              <span>接住鸡爪 <b>+10 分</b>，金爪 <b>+30 分</b>，连击还有加成</span>
+            </div>
+            <div class="row">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M30 12c8 3 12 11 10.5 20C39 41 31 46 22 45c7-3 11-9 11.5-16C34 21 32.5 16 30 12z" fill="#e23b2e" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round" transform="rotate(18 24 24)"/><path d="M28 13c-1-4 1-7 5-9" fill="none" stroke="#3d9b4f" stroke-width="3.4" stroke-linecap="round"/><path d="M23 15c3-2.4 7-2.6 10-.6-2 2.8-5 4.2-8.4 3.8C22.4 17.9 22 16.4 23 15z" fill="#3d9b4f"/></svg>
+              </span>
+              <span>辣椒别接：<b>扣 20 分</b>，还会辣得全场加速</span>
+            </div>
+            <div class="row">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="#e23b2e" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/></svg>
+              </span>
+              <span>漏接鸡爪扣一条命，<b>三条命</b>用完收摊</span>
+            </div>
+          </div>
+          <div class="final-stats" id="finalStats">
+            <div class="fs"><span>本局分数</span><strong id="finalScore">0</strong></div>
+            <div class="fs"><span>最高连击</span><strong id="finalCombo">0</strong></div>
+          </div>
+          <div class="new-record" id="newRecord">新纪录！摊位人气爆棚</div>
+          <button class="big-btn" id="startBtn" type="button">开始摆摊</button>
+        </div>
+      </section>
+
+      <div class="controls">
+        <button id="pauseBtn" type="button" disabled>暂停</button>
+        <button id="restartBtn" type="button">重新开始</button>
+        <button id="soundBtn" type="button" aria-pressed="true">声音：开</button>
+      </div>
+      <p class="hint">手机：按住画面左右拖动盘子 · 电脑：鼠标移动或 ← → 方向键<br />空格暂停，辣椒放它掉下去就好，不扣命。</p>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var stage = document.getElementById("stage");
+        var canvas = document.getElementById("game");
+        var ctx = canvas.getContext("2d");
+        var scoreVal = document.getElementById("scoreVal");
+        var bestVal = document.getElementById("bestVal");
+        var levelVal = document.getElementById("levelVal");
+        var comboVal = document.getElementById("comboVal");
+        var heartsEl = document.getElementById("hearts");
+        var overlay = document.getElementById("overlay");
+        var ovKicker = document.getElementById("ovKicker");
+        var ovTitle = document.getElementById("ovTitle");
+        var ovDesc = document.getElementById("ovDesc");
+        var ovRules = document.getElementById("ovRules");
+        var finalStats = document.getElementById("finalStats");
+        var finalScore = document.getElementById("finalScore");
+        var finalCombo = document.getElementById("finalCombo");
+        var newRecord = document.getElementById("newRecord");
+        var startBtn = document.getElementById("startBtn");
+        var pauseBtn = document.getElementById("pauseBtn");
+        var restartBtn = document.getElementById("restartBtn");
+        var soundBtn = document.getElementById("soundBtn");
+        var banner = document.getElementById("banner");
+
+        var HEART_SVG =
+          '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="#e23b2e" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+
+        var W = 420, H = 600, DPR = 1;
+        var state = "ready"; // ready | playing | paused | over
+        var score = 0, best = 0, lives = 3, combo = 0, maxCombo = 0, level = 1;
+        var elapsed = 0, spawnTimer = 0, spiceTimer = 0, shake = 0, flashRed = 0, flashGold = 0;
+        var items = [], particles = [], floaters = [];
+        var plate = { x: 210, targetX: 210, tilt: 0, stack: 0, w: 122 };
+        var keys = { left: false, right: false };
+        var pointerActive = false;
+        var soundOn = true;
+        var lastTime = 0, timeNow = 0;
+        var overTimer = -1;
+
+        /* ---------- sizing ---------- */
+        function resize() {
+          var rect = stage.getBoundingClientRect();
+          W = Math.max(300, rect.width);
+          H = Math.max(420, rect.height);
+          DPR = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          plate.w = Math.max(104, Math.min(136, W * 0.3));
+          plate.x = clamp(plate.x, plate.w / 2 + 4, W - plate.w / 2 - 4);
+          plate.targetX = clamp(plate.targetX, plate.w / 2 + 4, W - plate.w / 2 - 4);
+        }
+        function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+        function plateY() { return H - 92; }
+        function counterY() { return H - 56; }
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+        window.addEventListener("resize", resize);
+
+        /* ---------- sound ---------- */
+        var audioCtx = null, masterGain = null;
+        function ensureAudio() {
+          if (!soundOn) return;
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.5;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+        }
+        function tone(freq, dur, type, vol, slideTo, delay) {
+          if (!soundOn || !audioCtx) return;
+          var t = audioCtx.currentTime + (delay || 0);
+          var osc = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t + dur);
+          g.gain.setValueAtTime(vol || 0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(g); g.connect(masterGain);
+          osc.start(t); osc.stop(t + dur + 0.02);
+        }
+        function sizzle(dur, vol) {
+          if (!soundOn || !audioCtx) return;
+          var len = Math.floor(audioCtx.sampleRate * dur);
+          var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          var data = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+          var src = audioCtx.createBufferSource(); src.buffer = buf;
+          var filter = audioCtx.createBiquadFilter();
+          filter.type = "highpass"; filter.frequency.value = 3200;
+          var g = audioCtx.createGain(); g.gain.value = vol || 0.12;
+          src.connect(filter); filter.connect(g); g.connect(masterGain);
+          src.start();
+        }
+        function sndCatch(golden) {
+          sizzle(0.16, 0.1);
+          tone(golden ? 880 : 540, 0.14, "triangle", 0.2, golden ? 1320 : 820);
+          if (golden) { tone(1175, 0.16, "triangle", 0.18, null, 0.07); tone(1568, 0.22, "triangle", 0.16, null, 0.14); }
+        }
+        function sndChili() { tone(320, 0.34, "sawtooth", 0.14, 110); sizzle(0.3, 0.07); }
+        function sndMiss() { tone(150, 0.28, "sine", 0.26, 62); }
+        function sndLevel() { tone(660, 0.13, "triangle", 0.2); tone(990, 0.2, "triangle", 0.2, null, 0.11); }
+        function sndStart() { tone(523, 0.12, "triangle", 0.2); tone(659, 0.12, "triangle", 0.2, null, 0.1); tone(784, 0.22, "triangle", 0.22, null, 0.2); }
+        function sndOver() { tone(392, 0.24, "triangle", 0.2); tone(330, 0.24, "triangle", 0.2, null, 0.22); tone(262, 0.42, "triangle", 0.22, null, 0.44); }
+        function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+
+        /* ---------- HUD ---------- */
+        function renderHearts(justLostIndex) {
+          var html = "";
+          for (var i = 0; i < 3; i++) {
+            var cls = i < lives ? "" : "lost";
+            if (i === justLostIndex) cls += " just-lost";
+            html += '<span class="' + cls.trim() + '">' + HEART_SVG + "</span>";
+          }
+          heartsEl.innerHTML = html;
+          heartsEl.setAttribute("aria-label", "剩余命数 " + lives);
+        }
+        function popEl(el) {
+          el.classList.remove("pop");
+          void el.offsetWidth;
+          el.classList.add("pop");
+        }
+        function updateHUD(popScore) {
+          scoreVal.textContent = score;
+          bestVal.textContent = best;
+          levelVal.textContent = level + " 档";
+          comboVal.textContent = combo >= 2 ? "×" + combo : "—";
+          comboVal.className = "value" + (combo >= 5 ? " hot" : "");
+          if (popScore) popEl(scoreVal);
+        }
+        function showBanner(text) {
+          banner.textContent = text;
+          banner.classList.remove("show");
+          void banner.offsetWidth;
+          banner.classList.add("show");
+        }
+
+        /* ---------- game flow ---------- */
+        function resetGame() {
+          score = 0; lives = 3; combo = 0; maxCombo = 0; level = 1;
+          elapsed = 0; spawnTimer = 0.35; spiceTimer = 0; shake = 0;
+          flashRed = 0; flashGold = 0; overTimer = -1;
+          items = []; particles = []; floaters = [];
+          plate.x = W / 2; plate.targetX = W / 2; plate.tilt = 0; plate.stack = 0;
+          renderHearts(-1);
+          updateHUD(false);
+        }
+        function startGame() {
+          ensureAudio();
+          resetGame();
+          state = "playing";
+          overlay.classList.add("hidden");
+          pauseBtn.disabled = false;
+          pauseBtn.textContent = "暂停";
+          sndStart();
+          showBanner("开摊啦！");
+        }
+        function pauseGame() {
+          if (state !== "playing") return;
+          state = "paused";
+          pauseBtn.textContent = "继续";
+          ovKicker.textContent = "休 息 一 下";
+          ovTitle.textContent = "暂停中";
+          ovDesc.textContent = "油锅先关小火，回来接着接。";
+          ovRules.style.display = "none";
+          finalStats.classList.remove("show");
+          newRecord.classList.remove("show");
+          startBtn.textContent = "继续接";
+          overlay.classList.remove("hidden");
+        }
+        function resumeGame() {
+          ensureAudio();
+          state = "playing";
+          pauseBtn.textContent = "暂停";
+          overlay.classList.add("hidden");
+        }
+        function gameOver() {
+          state = "over";
+          pauseBtn.disabled = true;
+          pauseBtn.textContent = "暂停";
+          var isRecord = score >= best && score > 0;
+          if (score > best) best = score;
+          updateHUD(false);
+          ovKicker.textContent = "收 摊 啦";
+          ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
+          ovDesc.textContent =
+            score >= 500 ? "盘子都快装不下了，隔壁摊位都看呆了。" :
+            score >= 250 ? "这手速，摊主都想请你来帮忙。" :
+            "鸡爪落地不可怕，火候还没摸透而已。";
+          ovRules.style.display = "none";
+          finalScore.textContent = score;
+          finalCombo.textContent = maxCombo;
+          finalStats.classList.add("show");
+          newRecord.classList.toggle("show", isRecord);
+          startBtn.textContent = "再来一局";
+          overlay.classList.remove("hidden");
+          sndOver();
+        }
+
+        startBtn.addEventListener("click", function () {
+          if (state === "paused") resumeGame();
+          else startGame();
+        });
+        pauseBtn.addEventListener("click", function () {
+          if (state === "playing") pauseGame();
+          else if (state === "paused") resumeGame();
+        });
+        restartBtn.addEventListener("click", startGame);
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.textContent = soundOn ? "声音：开" : "声音：关";
+          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          if (soundOn) { ensureAudio(); tone(784, 0.12, "triangle", 0.18); }
+        });
+
+        /* ---------- input ---------- */
+        function pointerToPlate(e) {
+          var rect = stage.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          plate.targetX = clamp(x, plate.w / 2 + 4, W - plate.w / 2 - 4);
+        }
+        stage.addEventListener("pointerdown", function (e) {
+          if (state !== "playing") return;
+          pointerActive = true;
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+          pointerToPlate(e);
+        });
+        stage.addEventListener("pointermove", function (e) {
+          if (state !== "playing") return;
+          if (e.pointerType === "mouse" || pointerActive) pointerToPlate(e);
+        });
+        function endPointer() { pointerActive = false; }
+        stage.addEventListener("pointerup", endPointer);
+        stage.addEventListener("pointercancel", endPointer);
+
+        window.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
+          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") e.preventDefault(); }
+          else if (e.key === " " || e.key === "Spacebar") {
+            e.preventDefault();
+            if (state === "playing") pauseGame();
+            else if (state === "paused") resumeGame();
+            else startGame();
+          } else if (e.key === "Enter" && state !== "playing") {
+            if (state === "paused") resumeGame(); else startGame();
+          }
+        });
+        window.addEventListener("keyup", function (e) {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && state === "playing") pauseGame();
+        });
+
+        /* ---------- spawning & difficulty ---------- */
+        function spawnInterval() {
+          return Math.max(0.42, 0.92 - elapsed * 0.0055 - (level - 1) * 0.045);
+        }
+        function baseFallSpeed() {
+          return (H * 0.42) * (1 + Math.min(1.15, elapsed * 0.011));
+        }
+        function spawnItem() {
+          var roll = Math.random();
+          var chiliChance = Math.min(0.27, 0.16 + elapsed * 0.0012);
+          var type = "foot";
+          if (roll < chiliChance) type = "chili";
+          else if (roll < chiliChance + 0.07) type = "gold";
+          var margin = 38;
+          items.push({
+            type: type,
+            x: margin + Math.random() * (W - margin * 2),
+            y: 74,
+            vy: baseFallSpeed() * (0.88 + Math.random() * 0.3),
+            size: type === "chili" ? 52 : 60,
+            baseRot: (Math.random() - 0.5) * 0.7,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 1.6 + Math.random() * 1.6,
+            swayAmp: 10 + Math.random() * 16,
+            bornAt: timeNow
+          });
+        }
+
+        /* ---------- effects ---------- */
+        function burst(x, y, colors, count, power) {
+          for (var i = 0; i < count; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = (0.3 + Math.random() * 0.9) * (power || 150);
+            particles.push({
+              x: x, y: y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 70,
+              r: 2 + Math.random() * 3.6,
+              life: 0, maxLife: 0.45 + Math.random() * 0.4,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+        }
+        function floater(x, y, text, color, size) {
+          floaters.push({ x: x, y: y, text: text, color: color, size: size || 22, life: 0 });
+        }
+
+        /* ---------- update ---------- */
+        function catchItem(item) {
+          var py = plateY();
+          if (item.type === "chili") {
+            score = Math.max(0, score - 20);
+            combo = 0;
+            spiceTimer = 3;
+            shake = Math.max(shake, 0.35);
+            flashRed = 0.55;
+            burst(item.x, py - 8, ["#e23b2e", "#ff7a59", "#3d9b4f"], 18, 190);
+            floater(item.x, py - 44, "辣！-20", "#ff8a70", 25);
+            sndChili();
+            buzz(70);
+          } else {
+            combo += 1;
+            if (combo > maxCombo) maxCombo = combo;
+            var golden = item.type === "gold";
+            var gain = golden ? 30 : 10;
+            if (combo >= 10) gain += 10;
+            else if (combo >= 5) gain += 5;
+            score += gain;
+            if (score > best) best = score;
+            plate.stack = Math.min(5, plate.stack + 1);
+            if (golden) flashGold = 0.4;
+            burst(item.x, py - 10, golden ? ["#ffd166", "#fff3c4", "#f59e0b"] : ["#f6c453", "#e8a33d", "#fff0d0"], golden ? 22 : 13, golden ? 200 : 150);
+            floater(item.x, py - 46, "+" + gain, golden ? "#ffd166" : "#ffe9b0", golden ? 28 : 22);
+            if (combo > 0 && combo % 10 === 0) {
+              floater(W / 2, H * 0.36, combo + " 连击！", "#ffd166", 34);
+              tone(1047, 0.18, "triangle", 0.2);
+              tone(1319, 0.24, "triangle", 0.2, null, 0.1);
+            }
+            sndCatch(golden);
+          }
+          updateHUD(true);
+        }
+        function missItem(item) {
+          if (item.type === "chili") {
+            burst(item.x, counterY() + 4, ["#e23b2e", "#b92c1e"], 8, 90);
+            return;
+          }
+          if (item.type === "gold") {
+            burst(item.x, counterY() + 4, ["#ffd166", "#c98f1b"], 10, 100);
+            floater(item.x, counterY() - 26, "金爪溜了", "#ffd166", 18);
+            return;
+          }
+          combo = 0;
+          plate.stack = 0;
+          lives -= 1;
+          shake = Math.max(shake, 0.4);
+          flashRed = Math.max(flashRed, 0.35);
+          burst(item.x, counterY() + 4, ["#c97b2d", "#9a5a14", "#e8a33d"], 16, 130);
+          floater(item.x, counterY() - 30, "落地了！", "#ff9d85", 21);
+          renderHearts(lives);
+          sndMiss();
+          buzz(90);
+          updateHUD(false);
+          if (lives <= 0) overTimer = 0.65;
+        }
+
+        function update(dt) {
+          timeNow += dt;
+          if (shake > 0) shake = Math.max(0, shake - dt);
+          if (flashRed > 0) flashRed = Math.max(0, flashRed - dt * 1.4);
+          if (flashGold > 0) flashGold = Math.max(0, flashGold - dt * 1.6);
+
+          // particles & floaters always animate
+          var i, p;
+          for (i = particles.length - 1; i >= 0; i--) {
+            p = particles[i];
+            p.life += dt;
+            if (p.life >= p.maxLife) { particles.splice(i, 1); continue; }
+            p.vy += 520 * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+          }
+          for (i = floaters.length - 1; i >= 0; i--) {
+            p = floaters[i];
+            p.life += dt;
+            p.y -= 52 * dt;
+            if (p.life > 0.95) floaters.splice(i, 1);
+          }
+
+          if (state === "ready" || state === "over") {
+            // idle sway so the stall feels alive behind the overlay
+            plate.targetX = W / 2 + Math.sin(timeNow * 0.8) * W * 0.14;
+            movePlate(dt, 5);
+            return;
+          }
+          if (state !== "playing") return;
+
+          elapsed += dt;
+          if (spiceTimer > 0) spiceTimer = Math.max(0, spiceTimer - dt);
+
+          var newLevel = Math.floor(elapsed / 18) + 1;
+          if (newLevel !== level) {
+            level = newLevel;
+            showBanner("火候 " + level + " 档 · 更快了");
+            sndLevel();
+            updateHUD(false);
+          }
+
+          if (keys.left || keys.right) {
+            var dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+            plate.targetX = clamp(plate.targetX + dir * W * 1.5 * dt, plate.w / 2 + 4, W - plate.w / 2 - 4);
+          }
+          movePlate(dt, 16);
+
+          spawnTimer -= dt;
+          if (spawnTimer <= 0 && overTimer < 0) {
+            spawnItem();
+            spawnTimer = spawnInterval() * (0.82 + Math.random() * 0.36);
+          }
+
+          var speedScale = spiceTimer > 0 ? 1.45 : 1;
+          var py = plateY();
+          for (i = items.length - 1; i >= 0; i--) {
+            var item = items[i];
+            item.y += item.vy * speedScale * dt;
+            item.x += Math.sin(timeNow * item.swaySpeed + item.swayPhase) * item.swayAmp * dt;
+            item.x = clamp(item.x, 26, W - 26);
+
+            var inCatchBand = item.y > py - 30 && item.y < py + 16;
+            var overPlate = Math.abs(item.x - plate.x) < plate.w / 2 - 4;
+            if (inCatchBand && overPlate && overTimer < 0) {
+              catchItem(item);
+              items.splice(i, 1);
+              continue;
+            }
+            if (item.y > counterY() + 12) {
+              missItem(item);
+              items.splice(i, 1);
+            }
+          }
+
+          if (overTimer >= 0) {
+            overTimer -= dt;
+            if (overTimer < 0) gameOver();
+          }
+        }
+        function movePlate(dt, stiffness) {
+          var prevX = plate.x;
+          var k = 1 - Math.exp(-stiffness * dt);
+          plate.x += (plate.targetX - plate.x) * k;
+          var vel = dt > 0 ? (plate.x - prevX) / dt : 0;
+          var targetTilt = clamp(vel / 2600, -0.16, 0.16);
+          plate.tilt += (targetTilt - plate.tilt) * Math.min(1, dt * 10);
+        }
+
+        /* ---------- drawing: scenery ---------- */
+        var stars = [];
+        for (var s = 0; s < 70; s++) {
+          stars.push({ x: Math.random(), y: Math.random() * 0.62, r: 0.7 + Math.random() * 1.5, ph: Math.random() * 6.28 });
+        }
+        var buildings = [
+          { x: -0.02, w: 0.2, h: 0.3 }, { x: 0.16, w: 0.15, h: 0.42 },
+          { x: 0.7, w: 0.16, h: 0.38 }, { x: 0.85, w: 0.18, h: 0.27 },
+          { x: 0.3, w: 0.12, h: 0.24 }, { x: 0.58, w: 0.13, h: 0.26 }
+        ];
+        var bulbColors = ["#ffd98a", "#ffb35c", "#fff0c4", "#f6c453", "#ffe9b0"];
+
+        function roundRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        }
+
+        function drawScene() {
+          // night sky
+          var sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, "#0c0924");
+          sky.addColorStop(0.45, "#1e1440");
+          sky.addColorStop(0.78, "#381c42");
+          sky.addColorStop(1, "#472239");
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, H);
+
+          // stars
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            ctx.globalAlpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(timeNow * 1.7 + st.ph));
+            ctx.fillStyle = "#fff6dd";
+            ctx.beginPath();
+            ctx.arc(st.x * W, 60 + st.y * H, st.r, 0, 6.29);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // moon
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 233, 176, 0.8)";
+          ctx.shadowBlur = 26;
+          ctx.fillStyle = "#ffedb8";
+          ctx.beginPath(); ctx.arc(W - 52, 118, 21, 0, 6.29); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#1e1440";
+          ctx.beginPath(); ctx.arc(W - 63, 110, 18, 0, 6.29); ctx.fill();
+          ctx.restore();
+
+          // distant buildings with lit windows
+          var base = counterY() + 6;
+          for (var b = 0; b < buildings.length; b++) {
+            var bd = buildings[b];
+            var bx = bd.x * W, bw = bd.w * W, bh = bd.h * H;
+            ctx.fillStyle = "rgba(10, 7, 28, 0.88)";
+            ctx.fillRect(bx, base - bh, bw, bh);
+            ctx.fillStyle = "rgba(255, 209, 102, 0.62)";
+            for (var wy = base - bh + 12; wy < base - 14; wy += 17) {
+              for (var wx = bx + 8; wx < bx + bw - 8; wx += 15) {
+                if (((wx * 7 + wy * 13) % 5) < 2) ctx.fillRect(wx, wy, 6, 8);
+              }
+            }
+          }
+
+          drawStringLights(64, 46, 0);
+          drawStringLights(112, 34, 2.1);
+          drawLantern(34, 96, 0);
+          drawLantern(W - 34, 96, 1.7);
+          drawCounter();
+          drawAwning();
+        }
+
+        function drawStringLights(yBase, sag, phase) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(20, 14, 40, 0.75)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-6, yBase);
+          ctx.quadraticCurveTo(W / 2, yBase + sag * 2, W + 6, yBase);
+          ctx.stroke();
+          var count = Math.max(7, Math.floor(W / 52));
+          for (var i = 0; i <= count; i++) {
+            var t = i / count;
+            var x = -6 + (W + 12) * t;
+            var y = (1 - t) * (1 - t) * yBase + 2 * (1 - t) * t * (yBase + sag * 2) + t * t * yBase;
+            var color = bulbColors[i % bulbColors.length];
+            var tw = 0.72 + 0.28 * Math.sin(timeNow * 2.4 + phase + i * 1.3);
+            ctx.strokeStyle = "rgba(20,14,40,0.8)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 7); ctx.stroke();
+            ctx.save();
+            ctx.globalAlpha = tw;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(x, y + 12, 4.6, 0, 6.29); ctx.fill();
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        function drawLantern(x, y, phase) {
+          var sway = Math.sin(timeNow * 1.1 + phase) * 0.06;
+          ctx.save();
+          ctx.translate(x, y - 34);
+          ctx.rotate(sway);
+          ctx.strokeStyle = "rgba(20,14,40,0.85)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 12); ctx.stroke();
+          ctx.save();
+          ctx.shadowColor = "rgba(255, 90, 60, 0.9)";
+          ctx.shadowBlur = 24;
+          var g = ctx.createRadialGradient(0, 32, 4, 0, 32, 26);
+          g.addColorStop(0, "#ffb35c");
+          g.addColorStop(0.55, "#f0563a");
+          g.addColorStop(1, "#c62f1e");
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.ellipse(0, 32, 19, 21, 0, 0, 6.29); ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = "rgba(140, 29, 16, 0.55)";
+          ctx.lineWidth = 1.3;
+          for (var i = -2; i <= 2; i++) {
+            ctx.beginPath();
+            ctx.ellipse(0, 32, Math.abs(i) * 7.5 + 1.5, 21, 0, 0, 6.29);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#8c1d10";
+          ctx.fillRect(-7, 9, 14, 5);
+          ctx.fillRect(-7, 50, 14, 5);
+          ctx.fillStyle = "#ffd166";
+          ctx.font = "700 15px 'PingFang SC', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("雨", 0, 33);
+          ctx.strokeStyle = "#e8a33d";
+          ctx.lineWidth = 2;
+          for (var t = -2; t <= 2; t++) {
+            ctx.beginPath(); ctx.moveTo(t * 3, 55); ctx.lineTo(t * 4, 68); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawAwning() {
+          var ah = 52;
+          var stripeW = 44;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, W, ah);
+          ctx.clip();
+          for (var x = -stripeW, i = 0; x < W + stripeW; x += stripeW, i++) {
+            ctx.fillStyle = i % 2 === 0 ? "#7e1a12" : "#2a1e3f";
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x + stripeW, 0);
+            ctx.lineTo(x + stripeW - 7, ah);
+            ctx.lineTo(x - 7, ah);
+            ctx.closePath();
+            ctx.fill();
+          }
+          var shade = ctx.createLinearGradient(0, 0, 0, ah);
+          shade.addColorStop(0, "rgba(0,0,0,0.22)");
+          shade.addColorStop(0.5, "rgba(0,0,0,0)");
+          shade.addColorStop(1, "rgba(0,0,0,0.28)");
+          ctx.fillStyle = shade;
+          ctx.fillRect(0, 0, W, ah);
+          ctx.restore();
+          // scalloped edge
+          for (var sx = 0, j = 0; sx < W + stripeW; sx += stripeW, j++) {
+            ctx.fillStyle = j % 2 === 0 ? "#7e1a12" : "#2a1e3f";
+            ctx.beginPath();
+            ctx.arc(sx + stripeW / 2 - 7, ah, stripeW / 2 - 2, 0, Math.PI);
+            ctx.fill();
+          }
+          // hanging sign
+          var signW = Math.min(216, W * 0.56), signH = 40;
+          var signX = W / 2 - signW / 2, signY = 34;
+          ctx.strokeStyle = "rgba(30,18,8,0.9)";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(signX + 18, 18); ctx.lineTo(signX + 18, signY);
+          ctx.moveTo(signX + signW - 18, 18); ctx.lineTo(signX + signW - 18, signY);
+          ctx.stroke();
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 4;
+          var wood = ctx.createLinearGradient(0, signY, 0, signY + signH);
+          wood.addColorStop(0, "#2e2016");
+          wood.addColorStop(1, "#150e09");
+          ctx.fillStyle = wood;
+          roundRect(signX, signY, signW, signH, 9);
+          ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = "rgba(217, 169, 79, 0.9)";
+          ctx.lineWidth = 1.4;
+          roundRect(signX + 4, signY + 4, signW - 8, signH - 8, 6);
+          ctx.stroke();
+          ctx.fillStyle = "#f6e3b4";
+          ctx.font = "700 25px 'Noto Serif SC', 'PingFang SC', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          try { ctx.letterSpacing = "6px"; } catch (e) {}
+          ctx.fillText("小雨炸鸡爪", W / 2 + 3, signY + signH / 2 + 1);
+          try { ctx.letterSpacing = "0px"; } catch (e) {}
+          // red seal stamp
+          ctx.save();
+          ctx.translate(signX + signW - 14, signY + signH - 12);
+          ctx.rotate(-0.1);
+          ctx.fillStyle = "#b3271e";
+          roundRect(-11, -11, 22, 22, 3);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 240, 220, 0.65)";
+          ctx.lineWidth = 1;
+          roundRect(-8.5, -8.5, 17, 17, 2);
+          ctx.stroke();
+          ctx.fillStyle = "#fff3dd";
+          ctx.font = "700 13px 'Noto Serif SC', serif";
+          ctx.fillText("雨", 0, 1);
+          ctx.restore();
+        }
+
+        function drawCounter() {
+          var cy = counterY();
+          // counter top surface
+          var top = ctx.createLinearGradient(0, cy, 0, cy + 14);
+          top.addColorStop(0, "#7d5226");
+          top.addColorStop(1, "#5d3a17");
+          ctx.fillStyle = top;
+          ctx.fillRect(0, cy, W, 14);
+          ctx.fillStyle = "rgba(255, 220, 160, 0.35)";
+          ctx.fillRect(0, cy, W, 2.5);
+          // front panel with planks
+          var front = ctx.createLinearGradient(0, cy + 14, 0, H);
+          front.addColorStop(0, "#4e3013");
+          front.addColorStop(1, "#331d09");
+          ctx.fillStyle = front;
+          ctx.fillRect(0, cy + 14, W, H - cy - 14);
+          ctx.strokeStyle = "rgba(40, 22, 6, 0.5)";
+          ctx.lineWidth = 2;
+          for (var x = 46; x < W; x += 46) {
+            ctx.beginPath(); ctx.moveTo(x, cy + 16); ctx.lineTo(x, H); ctx.stroke();
+          }
+          // menu board on the front
+          var bw = 150, bh = 30;
+          ctx.fillStyle = "#1d130b";
+          roundRect(W / 2 - bw / 2, cy + 20, bw, bh, 6);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(232, 179, 75, 0.7)";
+          ctx.lineWidth = 1.5;
+          roundRect(W / 2 - bw / 2 + 3, cy + 23, bw - 6, bh - 6, 4);
+          ctx.stroke();
+          ctx.fillStyle = "#f3d9a4";
+          ctx.font = "600 13px 'Noto Serif SC', 'PingFang SC', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("现炸现卖 · 酥脆入味", W / 2, cy + 36);
+
+          drawFryer(52, cy);
+          drawBasket(W - 52, cy);
+        }
+
+        function drawFryer(cx, cy) {
+          // pot
+          ctx.save();
+          ctx.fillStyle = "#2e2a3a";
+          ctx.beginPath();
+          ctx.moveTo(cx - 34, cy - 26);
+          ctx.lineTo(cx + 34, cy - 26);
+          ctx.lineTo(cx + 28, cy + 2);
+          ctx.lineTo(cx - 28, cy + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "#45405c";
+          ctx.beginPath(); ctx.ellipse(cx, cy - 26, 34, 8, 0, 0, 6.29); ctx.fill();
+          var oil = ctx.createRadialGradient(cx, cy - 27, 3, cx, cy - 27, 32);
+          oil.addColorStop(0, "#ffd166");
+          oil.addColorStop(1, "#d97c1e");
+          ctx.fillStyle = oil;
+          ctx.beginPath(); ctx.ellipse(cx, cy - 27, 29, 6.4, 0, 0, 6.29); ctx.fill();
+          // bubbles
+          ctx.fillStyle = "rgba(255, 246, 220, 0.85)";
+          for (var i = 0; i < 7; i++) {
+            var bx = cx - 22 + ((i * 37 + Math.floor(timeNow * 3 + i)) % 44);
+            var br = 1.6 + ((i * 13 + Math.floor(timeNow * 5)) % 3);
+            ctx.beginPath(); ctx.arc(bx, cy - 27 + Math.sin(timeNow * 6 + i * 2) * 2, br, 0, 6.29); ctx.fill();
+          }
+          // steam
+          ctx.strokeStyle = "rgba(255, 250, 238, 0.4)";
+          ctx.lineWidth = 3;
+          ctx.lineCap = "round";
+          for (var sIdx = -1; sIdx <= 1; sIdx++) {
+            var ph = timeNow * 1.6 + sIdx * 2.1;
+            ctx.beginPath();
+            ctx.moveTo(cx + sIdx * 14, cy - 38);
+            ctx.bezierCurveTo(
+              cx + sIdx * 14 + Math.sin(ph) * 7, cy - 56,
+              cx + sIdx * 14 - Math.sin(ph) * 7, cy - 72,
+              cx + sIdx * 14 + Math.sin(ph + 1) * 6, cy - 90
+            );
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        function drawBasket(cx, cy) {
+          ctx.save();
+          // chili pile
+          for (var i = 0; i < 4; i++) {
+            ctx.save();
+            ctx.translate(cx - 18 + i * 12, cy - 24 - (i % 2) * 6);
+            ctx.rotate(-0.9 + i * 0.5);
+            drawChiliShape(30);
+            ctx.restore();
+          }
+          // basket
+          var g = ctx.createLinearGradient(0, cy - 22, 0, cy + 4);
+          g.addColorStop(0, "#b07c3e");
+          g.addColorStop(1, "#7c5223");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(cx - 36, cy - 22);
+          ctx.lineTo(cx + 36, cy - 22);
+          ctx.lineTo(cx + 29, cy + 3);
+          ctx.lineTo(cx - 29, cy + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "rgba(70, 42, 12, 0.55)";
+          ctx.lineWidth = 2;
+          for (var y = cy - 15; y < cy + 2; y += 7) {
+            ctx.beginPath(); ctx.moveTo(cx - 34, y); ctx.lineTo(cx + 34, y); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        /* ---------- drawing: items ---------- */
+        function drawFootShape(size, golden) {
+          var s = size / 62;
+          ctx.scale(s, s);
+          var main = golden ? "#f2b93c" : "#e0952f";
+          var light = golden ? "#ffe08a" : "#f6bc5e";
+          var dark = golden ? "#c98a14" : "#b06a16";
+          var line = golden ? "#96690c" : "#8a4f0e";
+
+          // toes (behind palm) — big and splayed so it reads as a chicken foot
+          var toeAngles = [-0.74, 0, 0.74];
+          for (var i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.translate(0, 4);
+            ctx.rotate(toeAngles[i]);
+            var tg = ctx.createLinearGradient(0, 0, 0, 30);
+            tg.addColorStop(0, light);
+            tg.addColorStop(1, main);
+            ctx.fillStyle = tg;
+            ctx.strokeStyle = line;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-6.4, -2);
+            ctx.quadraticCurveTo(-6, 13, -3, 23);
+            ctx.quadraticCurveTo(0, 27.5, 3, 23);
+            ctx.quadraticCurveTo(6, 13, 6.4, -2);
+            ctx.quadraticCurveTo(0, 3, -6.4, -2);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // joint creases
+            ctx.strokeStyle = "rgba(120, 66, 10, 0.55)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(-5, 9); ctx.quadraticCurveTo(0, 11.8, 5, 9); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-4.3, 16.5); ctx.quadraticCurveTo(0, 19, 4.3, 16.5); ctx.stroke();
+            // claw
+            ctx.fillStyle = "#f6ead2";
+            ctx.strokeStyle = "#c9a86a";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-3.4, 23.5);
+            ctx.quadraticCurveTo(0, 32.5, 3.4, 23.5);
+            ctx.quadraticCurveTo(0, 26.2, -3.4, 23.5);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+
+          // ankle shaft (short, so the toes dominate)
+          var sg = ctx.createLinearGradient(-9, -20, 9, 8);
+          sg.addColorStop(0, light);
+          sg.addColorStop(0.55, main);
+          sg.addColorStop(1, dark);
+          ctx.fillStyle = sg;
+          ctx.strokeStyle = line;
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.moveTo(-6.5, -19);
+          ctx.quadraticCurveTo(-8, -6, -11.5, 3);
+          ctx.quadraticCurveTo(-12, 11, -4, 13.5);
+          ctx.lineTo(4, 13.5);
+          ctx.quadraticCurveTo(12, 11, 11.5, 3);
+          ctx.quadraticCurveTo(8, -6, 6.5, -19);
+          ctx.quadraticCurveTo(0, -22.5, -6.5, -19);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // palm
+          var pg = ctx.createRadialGradient(-4, 0, 3, 0, 6, 17);
+          pg.addColorStop(0, light);
+          pg.addColorStop(1, main);
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.ellipse(0, 6, 14, 11.5, 0, 0, 6.29);
+          ctx.fill(); ctx.stroke();
+
+          // crispy speckles
+          ctx.fillStyle = "rgba(122, 66, 10, 0.5)";
+          var speckles = [[-5, -12], [4, -9], [-3, -3], [6, 3], [-8, 7], [2, 10], [-1, -16], [6, -15]];
+          for (var k = 0; k < speckles.length; k++) {
+            ctx.beginPath();
+            ctx.arc(speckles[k][0], speckles[k][1], 1.25, 0, 6.29);
+            ctx.fill();
+          }
+          ctx.fillStyle = "rgba(255, 240, 200, 0.75)";
+          var crumbs = [[-2, -13], [5, -5], [-6, 1], [3, 5]];
+          for (var c = 0; c < crumbs.length; c++) {
+            ctx.beginPath();
+            ctx.arc(crumbs[c][0], crumbs[c][1], 1.1, 0, 6.29);
+            ctx.fill();
+          }
+          // glossy highlight
+          ctx.save();
+          ctx.globalAlpha = 0.4;
+          ctx.fillStyle = "#fff7e0";
+          ctx.beginPath();
+          ctx.ellipse(-4.5, -7, 2.6, 7.5, 0.18, 0, 6.29);
+          ctx.fill();
+          ctx.restore();
+
+          // bone knob on top
+          ctx.fillStyle = "#f8eed6";
+          ctx.strokeStyle = "#c9a86a";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(-4.2, -21.5, 4.6, 0, 6.29); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(4.2, -21.5, 4.6, 0, 6.29); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -19.5, 5, 3.6, 0, 0, 6.29); ctx.fill();
+        }
+
+        function drawChiliShape(size) {
+          var s = size / 54;
+          ctx.scale(s, s);
+          var g = ctx.createLinearGradient(-10, -16, 14, 26);
+          g.addColorStop(0, "#ff6a4d");
+          g.addColorStop(0.5, "#e23b2e");
+          g.addColorStop(1, "#b01e12");
+          ctx.fillStyle = g;
+          ctx.strokeStyle = "#8c150c";
+          ctx.lineWidth = 2.1;
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(-3, -17);
+          ctx.bezierCurveTo(10, -14, 15, 0, 12, 13);
+          ctx.bezierCurveTo(10, 22, 4, 28, -3, 29);
+          ctx.bezierCurveTo(3, 20, 5, 9, 3.5, -2);
+          ctx.bezierCurveTo(2.4, -9, 0, -14, -3, -17);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          // highlight
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = "#ffd9c9";
+          ctx.lineWidth = 3.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(6.5, -9);
+          ctx.bezierCurveTo(10.5, 0, 10, 10, 6.5, 18);
+          ctx.stroke();
+          ctx.restore();
+          // calyx + stem
+          ctx.fillStyle = "#3d9b4f";
+          ctx.strokeStyle = "#256b34";
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.moveTo(-10, -14);
+          ctx.quadraticCurveTo(-4, -21, 3, -19);
+          ctx.quadraticCurveTo(9, -17.5, 10.5, -12);
+          ctx.quadraticCurveTo(5, -14.5, 1, -11.5);
+          ctx.quadraticCurveTo(-3, -14.5, -6.5, -10.5);
+          ctx.quadraticCurveTo(-9.5, -11.5, -10, -14);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#2e7d3f";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, -18);
+          ctx.quadraticCurveTo(1, -26, 8, -29);
+          ctx.stroke();
+        }
+
+        function drawItem(item) {
+          var wobble = Math.sin(timeNow * item.swaySpeed + item.swayPhase) * 0.16;
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          // soft shadow as it nears the counter
+          var hFrac = clamp((item.y - 74) / Math.max(1, counterY() - 74), 0, 1);
+          ctx.restore();
+          ctx.save();
+          ctx.globalAlpha = 0.1 + hFrac * 0.22;
+          ctx.fillStyle = "#1a0f2e";
+          ctx.beginPath();
+          ctx.ellipse(item.x, counterY() + 8, 10 + hFrac * 16, 3 + hFrac * 3.4, 0, 0, 6.29);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          ctx.rotate(item.baseRot + wobble);
+          if (item.type === "gold") {
+            ctx.shadowColor = "rgba(255, 209, 102, 0.95)";
+            ctx.shadowBlur = 22 + Math.sin(timeNow * 7) * 7;
+          } else if (item.type === "chili") {
+            ctx.shadowColor = "rgba(226, 59, 46, 0.55)";
+            ctx.shadowBlur = 14;
+          } else {
+            ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+            ctx.shadowBlur = 9;
+            ctx.shadowOffsetY = 4;
+          }
+          if (item.type === "chili") drawChiliShape(item.size);
+          else drawFootShape(item.size, item.type === "gold");
+          ctx.restore();
+
+          if (item.type === "gold") {
+            // sparkles
+            ctx.save();
+            ctx.fillStyle = "#ffe9a8";
+            for (var i = 0; i < 3; i++) {
+              var a = timeNow * 3.2 + i * 2.1;
+              var sx = item.x + Math.cos(a) * 30;
+              var sy = item.y + Math.sin(a) * 26;
+              var r = 2.4 + Math.sin(timeNow * 9 + i) * 1.1;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy - r * 2.2);
+              ctx.quadraticCurveTo(sx, sy, sx + r * 2.2, sy);
+              ctx.quadraticCurveTo(sx, sy, sx, sy + r * 2.2);
+              ctx.quadraticCurveTo(sx, sy, sx - r * 2.2, sy);
+              ctx.quadraticCurveTo(sx, sy, sx, sy - r * 2.2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        function drawPlate() {
+          var py = plateY();
+          var pw = plate.w;
+          ctx.save();
+          ctx.translate(plate.x, py);
+          ctx.rotate(plate.tilt);
+          // shadow
+          ctx.fillStyle = "rgba(16, 8, 34, 0.4)";
+          ctx.beginPath();
+          ctx.ellipse(0, 26, pw * 0.44, 8, 0, 0, 6.29);
+          ctx.fill();
+          // caught feet pile
+          var pileOffsets = [[-26, -12, -0.5], [0, -17, 0.12], [26, -12, 0.55], [-13, -22, -0.2], [14, -23, 0.3]];
+          for (var i = 0; i < plate.stack && i < pileOffsets.length; i++) {
+            ctx.save();
+            ctx.translate(pileOffsets[i][0] * (pw / 122), pileOffsets[i][1]);
+            ctx.rotate(pileOffsets[i][2]);
+            drawFootShape(40, false);
+            ctx.restore();
+          }
+          // plate body
+          var g = ctx.createLinearGradient(0, -14, 0, 20);
+          g.addColorStop(0, "#fffdf6");
+          g.addColorStop(0.6, "#f3ead8");
+          g.addColorStop(1, "#d8c9a8");
+          ctx.fillStyle = g;
+          ctx.strokeStyle = "#b49b62";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pw / 2, 17, 0, 0, 6.29);
+          ctx.fill(); ctx.stroke();
+          // blue rim pattern
+          ctx.strokeStyle = "#c79a3f";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pw / 2 - 6, 13.4, 0, 0, 6.29);
+          ctx.stroke();
+          ctx.fillStyle = "#c79a3f";
+          for (var d = 0; d < 12; d++) {
+            var ang = (d / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(ang) * (pw / 2 - 11), Math.sin(ang) * 10.6, 1.7, 0, 6.29);
+            ctx.fill();
+          }
+          // inner well shading
+          ctx.fillStyle = "rgba(199, 154, 63, 0.18)";
+          ctx.beginPath();
+          ctx.ellipse(0, 1.5, pw / 2 - 20, 9.5, 0, 0, 6.29);
+          ctx.fill();
+          // foot of plate
+          ctx.fillStyle = "#cbb27c";
+          ctx.beginPath();
+          ctx.ellipse(0, 16.5, pw * 0.2, 4.6, 0, 0, 6.29);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        function draw() {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.save();
+          if (shake > 0) {
+            var mag = shake * 16;
+            ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+          }
+          drawScene();
+          for (var i = 0; i < items.length; i++) drawItem(items[i]);
+          drawPlate();
+
+          // particles
+          for (var p = 0; p < particles.length; p++) {
+            var pt = particles[p];
+            ctx.globalAlpha = 1 - pt.life / pt.maxLife;
+            ctx.fillStyle = pt.color;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, 6.29);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // floating score text
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (var f = 0; f < floaters.length; f++) {
+            var fl = floaters[f];
+            var alpha = fl.life < 0.65 ? 1 : 1 - (fl.life - 0.65) / 0.3;
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.font = fl.size + "px 'Noto Serif SC', 'PingFang SC', serif";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(60, 28, 4, 0.75)";
+            ctx.strokeText(fl.text, fl.x, fl.y);
+            ctx.fillStyle = fl.color;
+            ctx.fillText(fl.text, fl.x, fl.y);
+          }
+          ctx.globalAlpha = 1;
+          ctx.restore();
+
+          // cinematic vignette
+          var vg = ctx.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.42, W / 2, H * 0.52, Math.max(W, H) * 0.78);
+          vg.addColorStop(0, "rgba(5, 3, 16, 0)");
+          vg.addColorStop(1, "rgba(5, 3, 16, 0.38)");
+          ctx.fillStyle = vg;
+          ctx.fillRect(0, 0, W, H);
+
+          // spice / hit vignette
+          var redAlpha = flashRed * 0.4 + (spiceTimer > 0 && state === "playing" ? 0.1 + Math.sin(timeNow * 9) * 0.045 : 0);
+          if (redAlpha > 0.01) {
+            var rg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.34, W / 2, H / 2, Math.max(W, H) * 0.72);
+            rg.addColorStop(0, "rgba(226, 59, 46, 0)");
+            rg.addColorStop(1, "rgba(226, 59, 46," + redAlpha.toFixed(3) + ")");
+            ctx.fillStyle = rg;
+            ctx.fillRect(0, 0, W, H);
+          }
+          if (flashGold > 0.01) {
+            ctx.fillStyle = "rgba(255, 209, 102," + (flashGold * 0.22).toFixed(3) + ")";
+            ctx.fillRect(0, 0, W, H);
+          }
+          if (spiceTimer > 0 && state === "playing") {
+            ctx.font = "20px 'Noto Serif SC', 'PingFang SC', serif";
+            ctx.textAlign = "center";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "rgba(90, 12, 4, 0.8)";
+            ctx.strokeText("辣上头 · 全场加速", W / 2, 96);
+            ctx.fillStyle = "#ffb59d";
+            ctx.fillText("辣上头 · 全场加速", W / 2, 96);
+          }
+        }
+
+        /* ---------- main loop ---------- */
+        function frame(ts) {
+          if (!lastTime) lastTime = ts;
+          var dt = Math.min(0.05, (ts - lastTime) / 1000);
+          lastTime = ts;
+          update(dt);
+          draw();
+          requestAnimationFrame(frame);
+        }
+
+        resize();
+        plate.x = W / 2;
+        plate.targetX = W / 2;
+        renderHearts(-1);
+        updateHUD(false);
+        requestAnimationFrame(frame);
+      })();
+    </script>
+  </body>
+</html>
