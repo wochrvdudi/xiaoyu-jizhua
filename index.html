@@ -679,6 +679,35 @@
       .text-btn:hover { color: #ffe9b0; }
       .text-btn[hidden] { display: none; }
 
+      /* passphrase gate sits above every other modal */
+      #passModal { z-index: 70; }
+      .panel.shake { animation: panelShake 0.45s ease; }
+      @keyframes panelShake {
+        0%, 100% { transform: translateX(0); }
+        18% { transform: translateX(-11px); }
+        38% { transform: translateX(10px); }
+        58% { transform: translateX(-7px); }
+        78% { transform: translateX(5px); }
+      }
+      .pass-seal {
+        width: 54px; height: 54px;
+        margin: 2px auto 16px;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #c62f1e, #9c1f14);
+        border: 1px solid rgba(255, 205, 130, 0.5);
+        box-shadow:
+          inset 0 0 0 4px rgba(255, 240, 220, 0.28),
+          inset 0 1px 0 rgba(255, 255, 255, 0.35),
+          0 12px 28px rgba(156, 31, 20, 0.45);
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: 27px;
+        color: #fff3dd;
+        transform: rotate(-3deg);
+      }
+
       .lb-list { margin-top: 20px; display: grid; gap: 7px; text-align: left; }
       .lb-row {
         display: grid;
@@ -793,7 +822,7 @@
         .ov-actions { margin-top: 13px; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .banner.show, .hud .value.pop, .new-record.show { animation-duration: 0.01s; }
+        .banner.show, .hud .value.pop, .new-record.show, .panel.shake { animation-duration: 0.01s; }
         .big-btn, .big-btn::after, .controls button, .lb-btn, .lb-btn::after { transition: none; }
         .lb-btn { animation: none; }
       }
@@ -896,6 +925,20 @@
       </div>
     </div>
 
+    <div class="modal-backdrop" id="passModal" hidden role="dialog" aria-modal="true" aria-labelledby="passTitle">
+      <form class="panel" id="passForm" novalidate>
+        <div class="pass-seal" aria-hidden="true">雨</div>
+        <div class="kicker">小雨炸鸡爪</div>
+        <h3 id="passTitle">先对口令</h3>
+        <p class="p-desc">摊主设了道口令，对上了才能进摊子。<br />口令不对，可就只能站在摊外闻香味了。</p>
+        <input class="name-input" id="passInput" type="text" maxlength="30" autocomplete="off"
+               autocapitalize="off" spellcheck="false" enterkeyhint="go"
+               placeholder="输入口令" aria-label="口令" />
+        <div class="name-error" id="passError" role="alert"></div>
+        <button class="big-btn" id="passConfirm" type="submit">对口令</button>
+      </form>
+    </div>
+
     <script>
       (function () {
         "use strict";
@@ -935,10 +978,16 @@
         var lbModal = document.getElementById("lbModal");
         var lbBody = document.getElementById("lbBody");
         var lbClose = document.getElementById("lbClose");
+        var passModal = document.getElementById("passModal");
+        var passForm = document.getElementById("passForm");
+        var passInput = document.getElementById("passInput");
+        var passError = document.getElementById("passError");
 
         var playerName = "";
         var nameModalOpen = false;
         var lbModalOpen = false;
+        var passOk = false;
+        var passModalOpen = false;
 
         var HEART_SVG =
           '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="#e23b2e" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -1067,6 +1116,7 @@
           updateHUD(false);
         }
         function startGame() {
+          if (!passOk) { showPassModal(); return; }
           if (!playerName) { showNameModal(); return; }
           ensureAudio();
           rankLine.classList.remove("show");
@@ -1166,8 +1216,8 @@
         stage.addEventListener("pointercancel", endPointer);
 
         window.addEventListener("keydown", function (e) {
-          if (nameModalOpen || lbModalOpen) {
-            if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
+          if (passModalOpen || nameModalOpen || lbModalOpen) {
+            if (e.key === "Escape" && lbModalOpen && !passModalOpen) closeLeaderboard();
             return;
           }
           if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
@@ -2282,6 +2332,7 @@
           return div;
         }
         function openLeaderboard() {
+          if (!passOk) { showPassModal(); return; }
           lbModalOpen = true;
           lbModal.hidden = false;
           loadLeaderboard();
@@ -2387,6 +2438,78 @@
           if (e.target === lbModal) closeLeaderboard();
         });
 
+        /* ---------- passphrase gate ----------
+           Checked before anything else, including for players who already
+           picked a name. Once passed, this phone never asks again. */
+        var PASS_KEY = "xiaoyu_pass_ok";
+        /* SHA-256 of the passphrase; the phrase itself never ships in source */
+        var PASS_HASH = "92ba5e62bc16b6a3e5e7669dd48035dd0a4cb9151d28b9efbe9bfe89b3fa3c45";
+        var passAttempts = 0;
+        var PASS_ERRORS = [
+          "口令不对，再想想。",
+          "还是不对，摊主摇了摇头。",
+          "不对哦，再仔细想想摊主的话。",
+          "口令不对，闻着香味再猜一次。"
+        ];
+
+        function showPassModal() {
+          passModalOpen = true;
+          passModal.hidden = false;
+          setTimeout(function () { try { passInput.focus(); } catch (err) {} }, 60);
+        }
+        function hidePassModal() {
+          passModalOpen = false;
+          passModal.hidden = true;
+          passInput.blur();
+        }
+        function passPassed() {
+          passOk = true;
+          storageSet(PASS_KEY, "1");
+          hidePassModal();
+          showBanner("口令对了，欢迎光临！");
+          initPlayer();
+        }
+        function sha256Hex(text) {
+          if (!window.crypto || !crypto.subtle || !window.TextEncoder) {
+            return Promise.reject(new Error("no subtle crypto"));
+          }
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+            var bytes = new Uint8Array(buf);
+            var hex = "";
+            for (var i = 0; i < bytes.length; i++) {
+              hex += ("0" + bytes[i].toString(16)).slice(-2);
+            }
+            return hex;
+          });
+        }
+        function passRejected(entered) {
+          passAttempts += 1;
+          passError.textContent = entered
+            ? PASS_ERRORS[Math.min(passAttempts - 1, PASS_ERRORS.length - 1)]
+            : "先把口令说出来，空着可进不去。";
+          passForm.classList.remove("shake");
+          void passForm.offsetWidth;
+          passForm.classList.add("shake");
+          buzz(80);
+          passInput.select();
+          passInput.focus();
+        }
+        passForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var entered = passInput.value.replace(/\s+/g, "");
+          if (!entered) { passRejected(entered); return; }
+          sha256Hex(entered).then(function (hex) {
+            if (hex === PASS_HASH) {
+              passError.textContent = "";
+              passPassed();
+            } else {
+              passRejected(entered);
+            }
+          }).catch(function () {
+            passError.textContent = "这台设备暂时验不了口令，换个浏览器打开试试。";
+          });
+        });
+
         function initPlayer() {
           var storedBest = parseInt(storageGet(BEST_KEY), 10);
           if (!isNaN(storedBest) && storedBest > best) {
@@ -2425,7 +2548,12 @@
         plate.targetX = W / 2;
         renderHearts(-1);
         updateHUD(false);
-        initPlayer();
+        if (storageGet(PASS_KEY) === "1") {
+          passOk = true;
+          initPlayer();
+        } else {
+          showPassModal();
+        }
         requestAnimationFrame(frame);
       })();
     </script>
