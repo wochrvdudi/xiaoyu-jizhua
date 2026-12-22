@@ -115,18 +115,24 @@
         letter-spacing: 0.05em;
         color: var(--ink-soft);
       }
+      .best-wrap { flex: none; display: flex; gap: 8px; }
       .best {
         flex: none;
         text-align: center;
         background: var(--card);
         border: 1px solid var(--card-line);
         border-radius: 16px;
-        padding: 8px 18px 9px;
+        padding: 8px 14px 9px;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px rgba(20, 12, 48, 0.14);
       }
-      .best span { display: block; font-size: 10.5px; letter-spacing: 0.34em; text-indent: 0.34em; color: var(--gold); font-weight: 600; }
+      .best span { display: block; font-size: 10px; letter-spacing: 0.16em; text-indent: 0.16em; color: var(--gold); font-weight: 600; white-space: nowrap; }
+      .best.today {
+        border-color: rgba(217, 169, 79, 0.55);
+        background: linear-gradient(180deg, rgba(217, 169, 79, 0.2), rgba(217, 169, 79, 0.07));
+      }
+      .best.today strong { color: var(--gold); }
       .best strong {
         font-family: var(--num);
         font-size: 30px;
@@ -451,6 +457,21 @@
         letter-spacing: 0.12em;
         color: #ffe9b0;
       }
+      .best-line {
+        margin-top: 10px;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        text-indent: 0.14em;
+        color: rgba(243, 230, 200, 0.82);
+      }
+      .best-line b {
+        font-family: var(--num);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0;
+        color: #ffe9b0;
+        font-variant-numeric: tabular-nums;
+      }
       .rank-line {
         display: none;
         margin-top: 12px;
@@ -708,7 +729,14 @@
         transform: rotate(-3deg);
       }
 
-      .lb-list { margin-top: 20px; display: grid; gap: 7px; text-align: left; }
+      .lb-sub {
+        margin-top: 8px;
+        font-size: 12.5px;
+        letter-spacing: 0.18em;
+        text-indent: 0.18em;
+        color: rgba(236, 202, 126, 0.78);
+      }
+      .lb-list { margin-top: 18px; display: grid; gap: 7px; text-align: left; }
       .lb-row {
         display: grid;
         grid-template-columns: 40px 1fr auto;
@@ -774,6 +802,15 @@
         color: #ecca7e;
       }
       .lb-row.top1 .lb-score { color: #ffd166; font-size: 27px; }
+      .lb-scores { text-align: right; }
+      .lb-history {
+        margin-top: 3px;
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+        color: rgba(243, 230, 200, 0.6);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
       .lb-state {
         padding: 34px 10px 26px;
         font-size: 14.5px;
@@ -796,7 +833,9 @@
         .wrap { padding: 14px 12px 16px; }
         .stage { height: clamp(460px, calc(100dvh - 262px), 640px); border-radius: 20px; }
         .hud .value { font-size: 23px; }
-        .best strong { font-size: 25px; }
+        .best { padding: 7px 10px 8px; border-radius: 14px; }
+        .best strong { font-size: 23px; }
+        .best-wrap { gap: 6px; }
         .sub { font-size: 12.5px; }
         .overlay { padding: 20px 20px; }
         .overlay .kicker { margin-bottom: 6px; }
@@ -836,7 +875,10 @@
           <h1>接<span class="hot">炸鸡爪</span></h1>
           <p class="sub">夜市开张，端稳盘子，别让鸡爪落地！</p>
         </div>
-        <div class="best"><span>最高分</span><strong id="bestVal">0</strong></div>
+        <div class="best-wrap">
+          <div class="best today"><span>今日最高分</span><strong id="todayBestVal">0</strong></div>
+          <div class="best"><span>历史最高分</span><strong id="bestVal">0</strong></div>
+        </div>
       </header>
 
       <section class="hud" aria-label="游戏状态">
@@ -857,6 +899,7 @@
           <h2 id="ovTitle">接炸鸡爪</h2>
           <p class="desc" id="ovDesc">炸鸡爪一只接一只往下掉，拖动盘子稳稳接住。火候越旺，掉得越快，撑得越久分越高！</p>
           <div class="player-chip" id="playerChip" hidden>玩家 · <strong id="playerNameText"></strong></div>
+          <div class="best-line" id="bestLine">今日最高 <b>0</b> · 历史最高 <b>0</b></div>
           <div class="rules" id="ovRules">
             <div class="row">
               <span class="ico" aria-hidden="true">
@@ -919,7 +962,8 @@
     <div class="modal-backdrop" id="lbModal" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
       <div class="panel">
         <div class="kicker">小雨炸鸡爪</div>
-        <h3 id="lbTitle">排行榜</h3>
+        <h3 id="lbTitle">今日排行榜</h3>
+        <div class="lb-sub" id="lbSub">每日 24:00 清榜 · 明天重新冲</div>
         <div id="lbBody"></div>
         <button class="ghost-btn close-btn" id="lbClose" type="button">关 闭</button>
       </div>
@@ -948,6 +992,8 @@
         var ctx = canvas.getContext("2d");
         var scoreVal = document.getElementById("scoreVal");
         var bestVal = document.getElementById("bestVal");
+        var todayBestVal = document.getElementById("todayBestVal");
+        var bestLine = document.getElementById("bestLine");
         var levelVal = document.getElementById("levelVal");
         var comboVal = document.getElementById("comboVal");
         var heartsEl = document.getElementById("hearts");
@@ -977,6 +1023,7 @@
         var nameBypass = document.getElementById("nameBypass");
         var lbModal = document.getElementById("lbModal");
         var lbBody = document.getElementById("lbBody");
+        var lbSub = document.getElementById("lbSub");
         var lbClose = document.getElementById("lbClose");
         var passModal = document.getElementById("passModal");
         var passForm = document.getElementById("passForm");
@@ -994,7 +1041,8 @@
 
         var W = 420, H = 600, DPR = 1;
         var state = "ready"; // ready | playing | paused | over
-        var score = 0, best = 0, lives = 3, combo = 0, maxCombo = 0, level = 1;
+        var score = 0, best = 0, todayBest = 0, todayBestDate = "", todayBestAtStart = 0;
+        var lives = 3, combo = 0, maxCombo = 0, level = 1;
         var elapsed = 0, spawnTimer = 0, spiceTimer = 0, shake = 0, flashRed = 0, flashGold = 0;
         var items = [], particles = [], floaters = [];
         var plate = { x: 210, targetX: 210, tilt: 0, stack: 0, w: 122 };
@@ -1093,6 +1141,8 @@
         function updateHUD(popScore) {
           scoreVal.textContent = score;
           bestVal.textContent = best;
+          todayBestVal.textContent = todayBest;
+          bestLine.innerHTML = "今日最高 <b>" + todayBest + "</b> · 历史最高 <b>" + best + "</b>";
           levelVal.textContent = level + " 档";
           comboVal.textContent = combo >= 2 ? "×" + combo : "—";
           comboVal.className = "value" + (combo >= 5 ? " hot" : "");
@@ -1119,6 +1169,8 @@
           if (!passOk) { showPassModal(); return; }
           if (!playerName) { showNameModal(); return; }
           ensureAudio();
+          ensureToday();
+          todayBestAtStart = todayBest;
           rankLine.classList.remove("show");
           rankLine.textContent = "";
           resetGame();
@@ -1154,8 +1206,11 @@
           state = "over";
           pauseBtn.disabled = true;
           pauseBtn.textContent = "暂停";
+          ensureToday();
           var isRecord = score >= best && score > 0;
+          var isTodayRecord = score > 0 && score >= todayBest && score > todayBestAtStart;
           if (score > best) best = score;
+          if (score > todayBest) todayBest = score;
           updateHUD(false);
           ovKicker.textContent = "收 摊 啦";
           ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
@@ -1167,11 +1222,14 @@
           finalScore.textContent = score;
           finalCombo.textContent = maxCombo;
           finalStats.classList.add("show");
-          newRecord.classList.toggle("show", isRecord);
+          newRecord.textContent = isRecord ? "新纪录！摊位人气爆棚" : "今日新纪录！";
+          newRecord.classList.toggle("show", isRecord || isTodayRecord);
           startBtn.textContent = "再来一局";
           overlay.classList.remove("hidden");
           sndOver();
           saveBestLocal();
+          saveTodayLocal();
+          updateHUD(false);
           if (playerName) {
             rankLine.textContent = "本局 " + score + " 分上传中…";
             rankLine.classList.add("show");
@@ -1308,6 +1366,8 @@
             else if (combo >= 5) gain += 5;
             score += gain;
             if (score > best) { best = score; saveBestLocal(); }
+            ensureToday();
+            if (score > todayBest) { todayBest = score; saveTodayLocal(); }
             plate.stack = Math.min(5, plate.stack + 1);
             if (golden) flashGold = 0.4;
             burst(item.x, py - 10, golden ? ["#ffd166", "#fff3c4", "#f59e0b"] : ["#f6c453", "#e8a33d", "#fff0d0"], golden ? 22 : 13, golden ? 200 : 150);
@@ -2120,6 +2180,12 @@
         var SB_KEY = "sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
         var NAME_KEY = "xiaoyu_player_name";
         var BEST_KEY = "xiaoyu_best_score";
+        var TODAY_BEST_KEY = "xiaoyu_today_best";
+        var TODAY_DATE_KEY = "xiaoyu_today_date";
+        /* null = not probed yet, true/false = today_score column exists or not.
+           Until the owner runs the SQL adding today_score/today_date, every
+           call falls back to the old score-only logic so the game never breaks. */
+        var hasTodayCol = null;
 
         function storageGet(key) {
           try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -2128,6 +2194,57 @@
           try { window.localStorage.setItem(key, value); } catch (err) {}
         }
         function saveBestLocal() { storageSet(BEST_KEY, String(best)); }
+        function saveTodayLocal() {
+          storageSet(TODAY_BEST_KEY, String(todayBest));
+          storageSet(TODAY_DATE_KEY, todayBestDate || todayStr());
+        }
+        /* "Today" is always the Asia/Shanghai calendar day, whatever timezone
+           the player's phone is in. The daily 24:00 reset is just this date
+           rolling over: yesterday's rows stop matching and the board empties. */
+        function todayStr() {
+          try {
+            return new Intl.DateTimeFormat("en-CA", {
+              timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(new Date());
+          } catch (err) {
+            var d = new Date(Date.now() + 8 * 3600 * 1000);
+            var m = ("0" + (d.getUTCMonth() + 1)).slice(-2);
+            var day = ("0" + d.getUTCDate()).slice(-2);
+            return d.getUTCFullYear() + "-" + m + "-" + day;
+          }
+        }
+        function ensureToday() {
+          var t = todayStr();
+          if (todayBestDate !== t) {
+            todayBestDate = t;
+            todayBest = 0;
+            saveTodayLocal();
+            updateHUD(false);
+          }
+        }
+        function rowTodayScore(row) {
+          if (!row || row.today_date !== todayStr()) return 0;
+          return row.today_score || 0;
+        }
+        function isMissingTodayCol(err) {
+          var text = "";
+          if (err) text = (err.body || "") + " " + (err.message || "");
+          return /today_score|today_date/.test(text) &&
+            /(does not exist|schema cache|42703|PGRST204|column)/i.test(text);
+        }
+        function httpError(res) {
+          return res.text().then(function (body) {
+            var err = new Error("http " + res.status);
+            err.status = res.status;
+            err.body = body;
+            throw err;
+          }, function () {
+            var err = new Error("http " + res.status);
+            err.status = res.status;
+            err.body = "";
+            throw err;
+          });
+        }
 
         function sbFetch(path, options) {
           options = options || {};
@@ -2155,22 +2272,32 @@
         }
         function sbJson(path, options) {
           return sbFetch(path, options).then(function (res) {
-            if (!res.ok) throw new Error("http " + res.status);
+            if (!res.ok) return httpError(res);
             return res.json();
           });
         }
-        function ownRowPath() {
-          return "/rest/v1/scores?name=eq." + encodeURIComponent(playerName) + "&select=name,score";
-        }
         function fetchOwnRow() {
-          return sbJson(ownRowPath()).then(function (rows) {
+          var base = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
+          if (hasTodayCol === false) {
+            return sbJson(base + "&select=name,score").then(function (rows) {
+              return rows && rows.length ? rows[0] : null;
+            });
+          }
+          return sbJson(base + "&select=name,score,today_score,today_date").then(function (rows) {
+            hasTodayCol = true;
             return rows && rows.length ? rows[0] : null;
+          }).catch(function (err) {
+            if (isMissingTodayCol(err)) { hasTodayCol = false; return fetchOwnRow(); }
+            throw err;
           });
         }
-        function fetchMyRank(myScore) {
-          return sbFetch("/rest/v1/scores?select=name&score=gt." + myScore + "&limit=1", { prefer: "count=exact" })
+        function fetchMyRank(myValue, todayMode) {
+          var path = todayMode
+            ? "/rest/v1/scores?select=name&today_date=eq." + todayStr() + "&today_score=gt." + myValue + "&limit=1"
+            : "/rest/v1/scores?select=name&score=gt." + myValue + "&limit=1";
+          return sbFetch(path, { prefer: "count=exact" })
             .then(function (res) {
-              if (!res.ok) throw new Error("http " + res.status);
+              if (!res.ok) return httpError(res);
               var range = res.headers.get("content-range") || "";
               var total = parseInt(range.split("/")[1], 10);
               if (isNaN(total)) throw new Error("no count");
@@ -2224,14 +2351,26 @@
               throw { taken: true };
             }
             // reserve the name right away so nobody else can take it
-            return sbFetch("/rest/v1/scores", {
-              method: "POST",
-              prefer: "return=minimal",
-              body: { name: name, score: 0 }
-            }).then(function (res) {
-              if (res.status === 409) throw { taken: true };
-              if (!res.ok) throw new Error("http " + res.status);
-            });
+            var insertName = function (withToday) {
+              var body = { name: name, score: 0 };
+              if (withToday) { body.today_score = 0; body.today_date = todayStr(); }
+              return sbFetch("/rest/v1/scores", {
+                method: "POST",
+                prefer: "return=minimal",
+                body: body
+              }).then(function (res) {
+                if (res.status === 409) throw { taken: true };
+                if (!res.ok) return httpError(res);
+                if (withToday) hasTodayCol = true;
+              }).catch(function (err) {
+                if (withToday && isMissingTodayCol(err)) {
+                  hasTodayCol = false;
+                  return insertName(false);
+                }
+                throw err;
+              });
+            };
+            return insertName(hasTodayCol !== false);
           }).then(function () {
             adoptName(name);
             showBanner("欢迎，" + name + "！");
@@ -2257,63 +2396,84 @@
         /* Write the score back by name with PATCH. (The old POST upsert had no
            on_conflict=name, so PostgREST treated the id primary key as the
            conflict target and every upload died on the unique name.) */
-        function writeScore(target, depth) {
+        function writeScore(targetBest, targetToday, depth) {
           depth = depth || 0;
+          var withToday = hasTodayCol !== false;
+          var patchBody = { score: targetBest, updated_at: new Date().toISOString() };
+          if (withToday) { patchBody.today_score = targetToday; patchBody.today_date = todayStr(); }
           var patchPath = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
           return sbFetch(patchPath, {
             method: "PATCH",
             prefer: "return=representation",
-            body: { score: target, updated_at: new Date().toISOString() }
+            body: patchBody
           }).then(function (res) {
-            if (!res.ok) throw new Error("http " + res.status);
+            if (!res.ok) return httpError(res);
             return res.json();
           }).then(function (rows) {
             if (rows && rows.length) {
-              if (rows[0].score < target) throw new Error("write not applied");
-              return rows[0].score;
+              if (withToday) hasTodayCol = true;
+              if (rows[0].score < targetBest) throw new Error("write not applied");
+              return { score: rows[0].score, todayScore: rowTodayScore(rows[0]) };
             }
             // no row yet (e.g. name was claimed offline): insert it
+            var insertBody = { name: playerName, score: targetBest };
+            if (withToday) { insertBody.today_score = targetToday; insertBody.today_date = todayStr(); }
             return sbFetch("/rest/v1/scores", {
               method: "POST",
               prefer: "return=representation",
-              body: { name: playerName, score: target }
+              body: insertBody
             }).then(function (res) {
-              if (res.status === 409 && depth < 2) return writeScore(target, depth + 1);
-              if (!res.ok) throw new Error("http " + res.status);
+              if (res.status === 409 && depth < 2) return writeScore(targetBest, targetToday, depth + 1);
+              if (!res.ok) return httpError(res);
               return res.json();
             }).then(function (inserted) {
-              if (typeof inserted === "number") return inserted;
-              if (inserted && inserted.length) return inserted[0].score;
+              if (inserted && typeof inserted.score === "number") return inserted;
+              if (inserted && inserted.length) {
+                if (withToday) hasTodayCol = true;
+                return { score: inserted[0].score, todayScore: rowTodayScore(inserted[0]) };
+              }
               throw new Error("insert not applied");
             });
+          }).catch(function (err) {
+            if (withToday && isMissingTodayCol(err)) {
+              hasTodayCol = false;
+              return writeScore(targetBest, targetToday, depth);
+            }
+            throw err;
           });
         }
-        /* Every finished game writes back max(cloud, this game, local best),
-           so a previously failed upload is recovered on the next sync too. */
-        function uploadOnce(finalScore) {
+        /* Every finished game writes back history = max(cloud, local best, this
+           game) and today = max(cloud today, local today best, this game), so a
+           previously failed upload is recovered on the next sync too. Sync calls
+           pass no game score, so a historical best never leaks into today. */
+        function uploadOnce(gameScore) {
+          ensureToday();
           return fetchOwnRow().then(function (row) {
-            var cloudBest = row ? row.score : 0;
-            var target = Math.max(cloudBest, finalScore || 0, best || 0);
-            return writeScore(target);
+            var targetBest = Math.max(row ? row.score : 0, best || 0, gameScore || 0);
+            var targetToday = Math.max(rowTodayScore(row), todayBest || 0, gameScore || 0);
+            return writeScore(targetBest, targetToday);
           });
         }
-        function uploadWithRetry(finalScore, attemptsLeft) {
-          return uploadOnce(finalScore).catch(function (err) {
+        function uploadWithRetry(gameScore, attemptsLeft) {
+          return uploadOnce(gameScore).catch(function (err) {
             if (attemptsLeft <= 1) throw err;
             var delay = attemptsLeft >= 3 ? 900 : 2200;
             return new Promise(function (resolve) { setTimeout(resolve, delay); })
-              .then(function () { return uploadWithRetry(finalScore, attemptsLeft - 1); });
+              .then(function () { return uploadWithRetry(gameScore, attemptsLeft - 1); });
           });
         }
         var uploadSeq = 0;
         function uploadScoreAndRank(finalScore) {
           var seq = ++uploadSeq;
           function stillCurrent() { return seq === uploadSeq && state === "over"; }
-          uploadWithRetry(finalScore, 3).then(function (cloudBest) {
-            if (cloudBest > best) { best = cloudBest; updateHUD(false); saveBestLocal(); }
+          uploadWithRetry(finalScore, 3).then(function (cloud) {
+            if (cloud.score > best) { best = cloud.score; saveBestLocal(); }
+            if (cloud.todayScore > todayBest) { todayBest = cloud.todayScore; saveTodayLocal(); }
+            updateHUD(false);
             if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
-            return fetchMyRank(cloudBest).then(function (rank) {
-              if (stillCurrent()) rankLine.textContent = "分数已上传 · 排行榜第 " + rank + " 名";
+            var todayMode = hasTodayCol !== false;
+            return fetchMyRank(todayMode ? cloud.todayScore : cloud.score, todayMode).then(function (rank) {
+              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + (todayMode ? "今日榜" : "排行榜") + "第 " + rank + " 名";
             }, function () {
               if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
             });
@@ -2343,28 +2503,52 @@
         }
         function loadLeaderboard() {
           lbState("正在拉排行榜…");
-          // if this phone's best never reached the cloud, push it before reading
+          ensureToday();
+          // if this phone's bests never reached the cloud, push them before reading
           var syncPromise = playerName ? fetchOwnRow().then(function (row) {
-            if ((!row && best > 0) || (row && best > row.score)) return uploadWithRetry(best, 2);
+            if (!row ? (best > 0 || todayBest > 0)
+                     : (best > row.score || todayBest > rowTodayScore(row))) {
+              return uploadWithRetry(0, 2);
+            }
             return null;
           }).catch(function () { return null; }) : Promise.resolve(null);
           syncPromise.then(function () {
-            var topPromise = sbJson("/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20");
+            var fetchTop = function (todayMode) {
+              var path = todayMode
+                ? "/rest/v1/scores?select=name,score,today_score,today_date&today_date=eq." + todayStr() +
+                  "&today_score=gt.0&order=today_score.desc,updated_at.asc&limit=20"
+                : "/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20";
+              return sbJson(path).then(function (rows) {
+                if (todayMode) hasTodayCol = true;
+                return { rows: rows || [], todayMode: todayMode };
+              }).catch(function (err) {
+                if (todayMode && isMissingTodayCol(err)) {
+                  hasTodayCol = false;
+                  return fetchTop(false);
+                }
+                throw err;
+              });
+            };
             var ownPromise = playerName ? fetchOwnRow() : Promise.resolve(null);
-            return Promise.all([topPromise, ownPromise]);
+            return Promise.all([fetchTop(hasTodayCol !== false), ownPromise]);
           }).then(function (results) {
-            var rows = results[0] || [];
+            var rows = results[0].rows;
+            var todayMode = results[0].todayMode;
             var own = results[1];
+            lbSub.textContent = todayMode
+              ? "每日 24:00 清榜 · 明天重新冲"
+              : "今日榜即将开启 · 先看历史最高分";
             var inTop = false;
             for (var i = 0; i < rows.length; i++) {
               if (playerName && rows[i].name === playerName) inTop = true;
             }
-            if (own && !inTop) {
-              return fetchMyRank(own.score).then(function (rank) {
-                renderLeaderboard(rows, own, rank);
+            var ownValue = own ? (todayMode ? rowTodayScore(own) : own.score) : 0;
+            if (own && !inTop && ownValue > 0) {
+              return fetchMyRank(ownValue, todayMode).then(function (rank) {
+                renderLeaderboard(rows, own, rank, todayMode);
               });
             }
-            renderLeaderboard(rows, own, null);
+            renderLeaderboard(rows, own, null, todayMode);
           }).catch(function () {
             var div = lbState("排行榜加载失败，检查网络<br />");
             var retry = document.createElement("button");
@@ -2375,10 +2559,12 @@
             div.appendChild(retry);
           });
         }
-        function renderLeaderboard(rows, own, myRank) {
+        function renderLeaderboard(rows, own, myRank, todayMode) {
           lbBody.innerHTML = "";
           if (!rows.length) {
-            lbState("还没有人上榜，<br />来打第一局，抢个头名！");
+            lbState(todayMode
+              ? "今天还没有人上榜，<br />来打第一局，抢今日头名！"
+              : "还没有人上榜，<br />来打第一局，抢个头名！");
             return;
           }
           var list = document.createElement("div");
@@ -2403,13 +2589,22 @@
               nameEl.appendChild(tag);
             }
 
+            var scoresEl = document.createElement("div");
+            scoresEl.className = "lb-scores";
             var scoreEl = document.createElement("div");
             scoreEl.className = "lb-score";
-            scoreEl.textContent = row.score;
+            scoreEl.textContent = todayMode ? row.today_score : row.score;
+            scoresEl.appendChild(scoreEl);
+            if (todayMode) {
+              var historyEl = document.createElement("div");
+              historyEl.className = "lb-history";
+              historyEl.textContent = "历史最高 " + row.score;
+              scoresEl.appendChild(historyEl);
+            }
 
             el.appendChild(rankEl);
             el.appendChild(nameEl);
-            el.appendChild(scoreEl);
+            el.appendChild(scoresEl);
             list.appendChild(el);
           });
           lbBody.appendChild(list);
@@ -2424,9 +2619,15 @@
             var strong = document.createElement("strong");
             strong.textContent = myRank + " 名";
             my.appendChild(strong);
-            my.appendChild(document.createTextNode(" · 最高 " + own.score + " 分，再冲一把！"));
+            my.appendChild(document.createTextNode(todayMode
+              ? " · 今日最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，再冲一把！"
+              : " · 最高 " + own.score + " 分，再冲一把！"));
+          } else if (own && todayMode && rowTodayScore(own) === 0) {
+            my.textContent = "你今天还没上榜，打完一局就有名次了 · 历史最高 " + own.score + " 分。";
           } else if (own) {
-            my.textContent = "你的最高分 " + own.score + " 分，已经在榜上了。";
+            my.textContent = todayMode
+              ? "你的今日最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，已经在榜上了。"
+              : "你的最高分 " + own.score + " 分，已经在榜上了。";
           } else {
             my.textContent = "你还没上榜，打完一局就有名次了。";
           }
@@ -2512,10 +2713,14 @@
 
         function initPlayer() {
           var storedBest = parseInt(storageGet(BEST_KEY), 10);
-          if (!isNaN(storedBest) && storedBest > best) {
-            best = storedBest;
-            updateHUD(false);
+          if (!isNaN(storedBest) && storedBest > best) best = storedBest;
+          todayBestDate = storageGet(TODAY_DATE_KEY) || "";
+          var storedToday = parseInt(storageGet(TODAY_BEST_KEY), 10);
+          if (todayBestDate === todayStr() && !isNaN(storedToday) && storedToday > todayBest) {
+            todayBest = storedToday;
           }
+          ensureToday();
+          updateHUD(false);
           var stored = storageGet(NAME_KEY);
           if (stored) {
             playerName = stored;
@@ -2523,10 +2728,15 @@
             // sync both ways: pull a higher cloud best down, and push a higher
             // local best up (recovers a score whose upload failed last time)
             fetchOwnRow().then(function (row) {
-              if (row && row.score > best) {
-                best = row.score; updateHUD(false); saveBestLocal();
+              if (row && row.score > best) { best = row.score; saveBestLocal(); }
+              if (row && rowTodayScore(row) > todayBest) {
+                todayBest = rowTodayScore(row); saveTodayLocal();
               }
-              if (!row || best > row.score) return uploadWithRetry(best, 2);
+              updateHUD(false);
+              if (!row ? (best > 0 || todayBest > 0)
+                       : (best > row.score || todayBest > rowTodayScore(row))) {
+                return uploadWithRetry(0, 2);
+              }
             }).catch(function () { /* offline: game still works */ });
           } else {
             showNameModal();
@@ -2554,6 +2764,13 @@
         } else {
           showPassModal();
         }
+        /* At 24:00 the Shanghai date rolls over: today's best resets and an
+           open leaderboard reloads empty, no manual clearing needed. */
+        setInterval(function () {
+          var before = todayBestDate;
+          ensureToday();
+          if (before && before !== todayBestDate && lbModalOpen) loadLeaderboard();
+        }, 20000);
         requestAnimationFrame(frame);
       })();
     </script>
