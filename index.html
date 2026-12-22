@@ -464,14 +464,76 @@
       }
       .rank-line.show { display: block; }
       .ov-actions {
-        margin-top: 24px;
+        margin-top: 20px;
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: 12px;
         justify-content: center;
-        align-items: center;
+        align-items: stretch;
+        width: min(344px, 100%);
       }
-      .ov-actions .big-btn { margin-top: 0; }
+      .ov-actions .big-btn { margin-top: 0; width: 100%; min-height: 56px; }
+      /* standalone leaderboard entry: black-lacquer plaque, gold trim */
+      .lb-btn {
+        position: relative;
+        overflow: hidden;
+        appearance: none;
+        cursor: pointer;
+        width: 100%;
+        min-height: 56px;
+        padding: 13px 20px;
+        border-radius: 999px;
+        border: 1px solid rgba(236, 202, 126, 0.85);
+        background: linear-gradient(180deg, #2b2110 0%, #171106 55%, #100b04 100%);
+        color: #ffe9b0;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: 0.34em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 240, 200, 0.35),
+          inset 0 0 0 4px rgba(217, 169, 79, 0.1),
+          inset 0 -12px 20px rgba(0, 0, 0, 0.45),
+          0 14px 30px rgba(0, 0, 0, 0.45),
+          0 0 22px rgba(217, 169, 79, 0.22);
+        transition: transform 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+        animation: lbGlow 2.6s ease-in-out infinite alternate;
+      }
+      @keyframes lbGlow {
+        from { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.35), inset 0 0 0 4px rgba(217, 169, 79, 0.1), inset 0 -12px 20px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 14px rgba(217, 169, 79, 0.16); }
+        to { box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.4), inset 0 0 0 4px rgba(217, 169, 79, 0.14), inset 0 -12px 20px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 30px rgba(217, 169, 79, 0.38); }
+      }
+      .lb-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -70%;
+        width: 42%;
+        background: linear-gradient(100deg, transparent, rgba(255, 233, 176, 0.32), transparent);
+        transform: skewX(-18deg);
+        transition: left 0.55s ease;
+        pointer-events: none;
+      }
+      .lb-btn:hover { transform: translateY(-1px); filter: brightness(1.12); border-color: #ffe9b0; }
+      .lb-btn:hover::after { left: 128%; }
+      .lb-btn:active { transform: translateY(1px) scale(0.99); }
+      .lb-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+      .lb-btn svg { flex: none; width: 23px; height: 23px; display: block; }
+      .lb-btn .lb-btn-text { text-indent: 0.34em; }
+      .lb-btn .lb-btn-sub {
+        position: absolute;
+        right: 22px;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: rgba(236, 202, 126, 0.72);
+      }
       .ghost-btn {
         appearance: none;
         cursor: pointer;
@@ -707,11 +769,33 @@
         .hud .value { font-size: 23px; }
         .best strong { font-size: 25px; }
         .sub { font-size: 12.5px; }
-        .overlay { padding: 24px 22px; }
+        .overlay { padding: 20px 20px; }
+        .overlay .kicker { margin-bottom: 6px; }
+        .overlay h2 { font-size: clamp(38px, 10.5vw, 48px); }
+        .overlay .desc { margin-top: 8px; font-size: 13.5px; line-height: 1.7; }
+        .player-chip { margin-top: 10px; }
+        .rules { margin: 14px 0 2px; gap: 7px; font-size: 13.5px; }
+        .rules .ico { width: 31px; height: 31px; border-radius: 9px; }
+        .rules .ico svg { width: 21px; height: 21px; }
+        .ov-actions { margin-top: 16px; gap: 10px; }
+        .ov-actions .big-btn, .lb-btn { min-height: 52px; }
+        .lb-btn { font-size: 19px; }
+        .lb-btn .lb-btn-sub { right: 18px; }
+      }
+      @media (max-width: 370px) {
+        .lb-btn .lb-btn-sub { display: none; }
+      }
+      @media (max-height: 720px) {
+        .overlay { padding-top: 16px; padding-bottom: 16px; }
+        .overlay h2 { font-size: clamp(34px, 9vw, 44px); }
+        .overlay .desc { line-height: 1.6; }
+        .rules { margin-top: 10px; }
+        .ov-actions { margin-top: 13px; }
       }
       @media (prefers-reduced-motion: reduce) {
         .banner.show, .hud .value.pop, .new-record.show { animation-duration: 0.01s; }
-        .big-btn, .big-btn::after, .controls button { transition: none; }
+        .big-btn, .big-btn::after, .controls button, .lb-btn, .lb-btn::after { transition: none; }
+        .lb-btn { animation: none; }
       }
     </style>
   </head>
@@ -772,7 +856,11 @@
           <div class="rank-line" id="rankLine"></div>
           <div class="ov-actions">
             <button class="big-btn" id="startBtn" type="button">开始摆摊</button>
-            <button class="ghost-btn" id="lbBtn" type="button">排行榜</button>
+            <button class="lb-btn" id="lbBtn" type="button" aria-label="查看排行榜">
+              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#ecca7e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v6c0 8-4.5 13-10 13S14 20 14 12V6z" fill="rgba(217,169,79,0.22)"/><path d="M14 10H8c0 7 3.4 10.6 8.4 11M34 10h6c0 7-3.4 10.6-8.4 11"/><path d="M24 25v6M17 40h14M20 31h8l1.6 9H18.4L20 31z" fill="rgba(217,169,79,0.22)"/></svg>
+              <span class="lb-btn-text">排行榜</span>
+              <span class="lb-btn-sub">前20名 ›</span>
+            </button>
           </div>
         </div>
       </section>
