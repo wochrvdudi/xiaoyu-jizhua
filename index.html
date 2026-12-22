@@ -1035,7 +1035,7 @@
           sndOver();
           saveBestLocal();
           if (playerName) {
-            rankLine.textContent = "分数上传中…";
+            rankLine.textContent = "本局 " + score + " 分上传中…";
             rankLine.classList.add("show");
             uploadScoreAndRank(score);
           }
@@ -1169,7 +1169,7 @@
             if (combo >= 10) gain += 10;
             else if (combo >= 5) gain += 5;
             score += gain;
-            if (score > best) best = score;
+            if (score > best) { best = score; saveBestLocal(); }
             plate.stack = Math.min(5, plate.stack + 1);
             if (golden) flashGold = 0.4;
             burst(item.x, py - 10, golden ? ["#ffd166", "#fff3c4", "#f59e0b"] : ["#f6c453", "#e8a33d", "#fff0d0"], golden ? 22 : 13, golden ? 200 : 150);
@@ -2116,32 +2116,71 @@
           showBanner("欢迎，" + name + "！");
         });
 
-        /* upload best score (only when it beats the cloud record), retry once */
-        function uploadOnce(finalScore) {
-          return fetchOwnRow().then(function (row) {
-            var cloudBest = row ? row.score : -1;
-            if (finalScore <= cloudBest) return cloudBest;
+        /* Write the score back by name with PATCH. (The old POST upsert had no
+           on_conflict=name, so PostgREST treated the id primary key as the
+           conflict target and every upload died on the unique name.) */
+        function writeScore(target, depth) {
+          depth = depth || 0;
+          var patchPath = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
+          return sbFetch(patchPath, {
+            method: "PATCH",
+            prefer: "return=representation",
+            body: { score: target, updated_at: new Date().toISOString() }
+          }).then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.json();
+          }).then(function (rows) {
+            if (rows && rows.length) {
+              if (rows[0].score < target) throw new Error("write not applied");
+              return rows[0].score;
+            }
+            // no row yet (e.g. name was claimed offline): insert it
             return sbFetch("/rest/v1/scores", {
               method: "POST",
-              prefer: "resolution=merge-duplicates,return=minimal",
-              body: { name: playerName, score: finalScore, updated_at: new Date().toISOString() }
+              prefer: "return=representation",
+              body: { name: playerName, score: target }
             }).then(function (res) {
+              if (res.status === 409 && depth < 2) return writeScore(target, depth + 1);
               if (!res.ok) throw new Error("http " + res.status);
-              return finalScore;
+              return res.json();
+            }).then(function (inserted) {
+              if (typeof inserted === "number") return inserted;
+              if (inserted && inserted.length) return inserted[0].score;
+              throw new Error("insert not applied");
             });
           });
         }
+        /* Every finished game writes back max(cloud, this game, local best),
+           so a previously failed upload is recovered on the next sync too. */
+        function uploadOnce(finalScore) {
+          return fetchOwnRow().then(function (row) {
+            var cloudBest = row ? row.score : 0;
+            var target = Math.max(cloudBest, finalScore || 0, best || 0);
+            return writeScore(target);
+          });
+        }
+        function uploadWithRetry(finalScore, attemptsLeft) {
+          return uploadOnce(finalScore).catch(function (err) {
+            if (attemptsLeft <= 1) throw err;
+            var delay = attemptsLeft >= 3 ? 900 : 2200;
+            return new Promise(function (resolve) { setTimeout(resolve, delay); })
+              .then(function () { return uploadWithRetry(finalScore, attemptsLeft - 1); });
+          });
+        }
+        var uploadSeq = 0;
         function uploadScoreAndRank(finalScore) {
-          uploadOnce(finalScore).catch(function () {
-            return new Promise(function (resolve) { setTimeout(resolve, 1200); })
-              .then(function () { return uploadOnce(finalScore); });
-          }).then(function (cloudBest) {
+          var seq = ++uploadSeq;
+          function stillCurrent() { return seq === uploadSeq && state === "over"; }
+          uploadWithRetry(finalScore, 3).then(function (cloudBest) {
             if (cloudBest > best) { best = cloudBest; updateHUD(false); saveBestLocal(); }
-            return fetchMyRank(cloudBest);
-          }).then(function (rank) {
-            if (state === "over") rankLine.textContent = "排行榜第 " + rank + " 名";
+            if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
+            return fetchMyRank(cloudBest).then(function (rank) {
+              if (stillCurrent()) rankLine.textContent = "分数已上传 · 排行榜第 " + rank + " 名";
+            }, function () {
+              if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
+            });
           }).catch(function () {
-            if (state === "over") rankLine.textContent = "分数没传上去，检查网络后再来一局";
+            if (stillCurrent()) rankLine.textContent = "分数没传上去，检查网络；下次打开游戏会自动补传";
           });
         }
 
@@ -2165,9 +2204,16 @@
         }
         function loadLeaderboard() {
           lbState("正在拉排行榜…");
-          var topPromise = sbJson("/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20");
-          var ownPromise = playerName ? fetchOwnRow() : Promise.resolve(null);
-          Promise.all([topPromise, ownPromise]).then(function (results) {
+          // if this phone's best never reached the cloud, push it before reading
+          var syncPromise = playerName ? fetchOwnRow().then(function (row) {
+            if ((!row && best > 0) || (row && best > row.score)) return uploadWithRetry(best, 2);
+            return null;
+          }).catch(function () { return null; }) : Promise.resolve(null);
+          syncPromise.then(function () {
+            var topPromise = sbJson("/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20");
+            var ownPromise = playerName ? fetchOwnRow() : Promise.resolve(null);
+            return Promise.all([topPromise, ownPromise]);
+          }).then(function (results) {
             var rows = results[0] || [];
             var own = results[1];
             var inTop = false;
@@ -2263,17 +2309,13 @@
           if (stored) {
             playerName = stored;
             showPlayerChip();
-            // sync cloud best; reserve the name if the row is missing
+            // sync both ways: pull a higher cloud best down, and push a higher
+            // local best up (recovers a score whose upload failed last time)
             fetchOwnRow().then(function (row) {
-              if (row) {
-                if (row.score > best) { best = row.score; updateHUD(false); saveBestLocal(); }
-              } else {
-                return sbFetch("/rest/v1/scores", {
-                  method: "POST",
-                  prefer: "return=minimal",
-                  body: { name: playerName, score: best }
-                });
+              if (row && row.score > best) {
+                best = row.score; updateHUD(false); saveBestLocal();
               }
+              if (!row || best > row.score) return uploadWithRetry(best, 2);
             }).catch(function () { /* offline: game still works */ });
           } else {
             showNameModal();
