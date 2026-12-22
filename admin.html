@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小雨炸鸡爪 · 后台</title>
+<style>
+body{margin:0;background:#0b0e1a;color:#f3e5c3;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:20px}
+h1{font-size:22px;letter-spacing:.2em;text-align:center;color:#e8c877}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:20px auto}
+.card{background:#141a2e;border:1px solid #8a6d2f;border-radius:14px;padding:18px;text-align:center}
+.num{font-size:36px;color:#ffd977;font-weight:700}
+.lab{opacity:.75;font-size:13px;margin-top:4px}
+table{width:100%;max-width:640px;margin:10px auto;border-collapse:collapse;background:#141a2e;border-radius:14px;overflow:hidden}
+th,td{padding:10px 8px;text-align:left;font-size:14px;border-bottom:1px solid #232a44}
+th{color:#e8c877}
+#gate{max-width:340px;margin:80px auto;text-align:center}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #8a6d2f;background:#141a2e;color:#fff;font-size:16px;box-sizing:border-box;text-align:center}
+button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#b91c1c,#7f1d1d);color:#ffe9b0;font-size:16px;letter-spacing:.3em}
+#err{color:#f87171;min-height:20px}
+</style></head><body>
+<div id="gate"><h1>老板后台</h1><input id="pw" type="password" placeholder="输入口令"><button onclick="enter()">进 入</button><p id="err"></p></div>
+<div id="main" style="display:none">
+<h1>小雨炸鸡爪 · 后台</h1>
+<div class="cards">
+<div class="card"><div class="num" id="total">-</div><div class="lab">总玩家数</div></div>
+<div class="card"><div class="num" id="today">-</div><div class="lab">今日上榜玩家</div></div>
+<div class="card"><div class="num" id="topToday">-</div><div class="lab">今日最高分</div></div>
+<div class="card"><div class="num" id="topAll">-</div><div class="lab">历史最高分</div></div>
+</div>
+<table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<script>
+const URL_="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/scores?select=name,score,today_score,today_date&order=score.desc";
+const KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function enter(){
+  const v=document.getElementById("pw").value.trim();
+  if(await sha(v)!=="92ba5e62bc16b6a3e5e7669dd48035dd0a4cb9151d28b9efbe9bfe89b3fa3c45"){document.getElementById("err").textContent="口令不对";return}
+  document.getElementById("gate").style.display="none";
+  document.getElementById("main").style.display="block";
+  load();
+}
+async function load(){
+  const r=await fetch(URL_,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
+  const data=await r.json();
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Shanghai"});
+  const todayRows=data.filter(d=>d.today_date===today&&d.today_score>0);
+  document.getElementById("total").textContent=data.length;
+  document.getElementById("today").textContent=todayRows.length;
+  document.getElementById("topToday").textContent=todayRows.length?Math.max(...todayRows.map(d=>d.today_score)):0;
+  document.getElementById("topAll").textContent=data.length?Math.max(...data.map(d=>d.score)):0;
+  document.getElementById("rows").innerHTML=data.map(d=>"<tr><td>"+d.name.replace(/</g,"&lt;")+"</td><td>"+(d.today_date===today?d.today_score:0)+"</td><td>"+d.score+"</td></tr>").join("");
+}
+</script></body></html>
