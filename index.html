@@ -431,6 +431,276 @@
         line-height: 1.9;
         color: var(--ink-soft);
       }
+
+      /* ---------- player chip / overlay actions ---------- */
+      .overlay { overflow-y: auto; justify-content: center; justify-content: safe center; }
+      .player-chip {
+        margin-top: 14px;
+        padding: 6px 18px 7px;
+        border-radius: 999px;
+        border: 1px solid rgba(217, 169, 79, 0.45);
+        background: rgba(255, 244, 221, 0.07);
+        font-size: 13px;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        color: rgba(243, 230, 200, 0.8);
+      }
+      .player-chip strong {
+        font-family: var(--serif);
+        font-size: 16px;
+        letter-spacing: 0.12em;
+        color: #ffe9b0;
+      }
+      .rank-line {
+        display: none;
+        margin-top: 12px;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 17px;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        color: #ecca7e;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+      }
+      .rank-line.show { display: block; }
+      .ov-actions {
+        margin-top: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        align-items: center;
+      }
+      .ov-actions .big-btn { margin-top: 0; }
+      .ghost-btn {
+        appearance: none;
+        cursor: pointer;
+        min-height: 58px;
+        padding: 14px 30px;
+        border-radius: 999px;
+        border: 1px solid rgba(217, 169, 79, 0.55);
+        background: rgba(255, 244, 221, 0.06);
+        color: #ffe9b0;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 18px;
+        letter-spacing: 0.26em;
+        text-indent: 0.26em;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 26px rgba(0, 0, 0, 0.35);
+        transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      }
+      .ghost-btn:hover { transform: translateY(-1px); background: rgba(255, 244, 221, 0.12); border-color: rgba(236, 202, 126, 0.9); }
+      .ghost-btn:active { transform: translateY(1px) scale(0.99); }
+      .ghost-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+      /* ---------- modals (name / leaderboard) ---------- */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:
+          radial-gradient(90% 70% at 50% 40%, rgba(36, 24, 72, 0.55), rgba(8, 5, 24, 0.86) 100%);
+        backdrop-filter: blur(7px) saturate(1.1);
+        -webkit-backdrop-filter: blur(7px) saturate(1.1);
+      }
+      .modal-backdrop[hidden] { display: none; }
+      .panel {
+        position: relative;
+        width: min(430px, 100%);
+        max-height: min(88dvh, 760px);
+        overflow-y: auto;
+        border-radius: 24px;
+        border: 1px solid rgba(217, 169, 79, 0.45);
+        background: linear-gradient(180deg, #271c4e 0%, #191233 55%, #120c28 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 240, 200, 0.22),
+          inset 0 0 0 6px rgba(217, 169, 79, 0.05),
+          0 36px 80px rgba(0, 0, 0, 0.65);
+        color: #fff4dd;
+        padding: 30px 26px 26px;
+        text-align: center;
+        animation: panelIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      }
+      @keyframes panelIn {
+        from { opacity: 0; transform: translateY(16px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .panel .kicker {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        font-family: var(--serif);
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.5em;
+        text-indent: 0.5em;
+        color: #ecca7e;
+        margin-bottom: 10px;
+      }
+      .panel .kicker::before,
+      .panel .kicker::after { content: ""; height: 1px; width: 34px; text-indent: 0; }
+      .panel .kicker::before { background: linear-gradient(90deg, transparent, rgba(217, 169, 79, 0.85)); }
+      .panel .kicker::after { background: linear-gradient(90deg, rgba(217, 169, 79, 0.85), transparent); }
+      .panel h3 {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 900;
+        font-size: clamp(32px, 8.5vw, 40px);
+        line-height: 1.15;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        color: #fff6e3;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6), 0 0 40px rgba(217, 169, 79, 0.25);
+      }
+      .panel .p-desc {
+        margin: 12px auto 0;
+        max-width: 330px;
+        font-size: 14px;
+        line-height: 1.85;
+        letter-spacing: 0.04em;
+        color: rgba(243, 230, 200, 0.82);
+      }
+      .name-input {
+        width: 100%;
+        margin-top: 22px;
+        appearance: none;
+        border-radius: 16px;
+        border: 1px solid rgba(217, 169, 79, 0.5);
+        background: rgba(255, 244, 221, 0.06);
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+        color: #fff6e3;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 21px;
+        letter-spacing: 0.1em;
+        text-align: center;
+        padding: 15px 16px;
+        outline: none;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      }
+      .name-input::placeholder { color: rgba(243, 230, 200, 0.38); font-size: 16px; letter-spacing: 0.14em; }
+      .name-input:focus {
+        border-color: rgba(236, 202, 126, 0.95);
+        background: rgba(255, 244, 221, 0.09);
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3), 0 0 0 3px rgba(217, 169, 79, 0.22);
+      }
+      .name-error {
+        min-height: 22px;
+        margin-top: 10px;
+        font-size: 13.5px;
+        letter-spacing: 0.04em;
+        line-height: 1.6;
+        color: #ff9d85;
+      }
+      .panel .big-btn { width: 100%; margin-top: 8px; padding: 15px 20px; font-size: 20px; }
+      .big-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+      .text-btn {
+        appearance: none;
+        border: none;
+        background: none;
+        cursor: pointer;
+        margin-top: 14px;
+        padding: 6px 10px;
+        font: inherit;
+        font-size: 13.5px;
+        letter-spacing: 0.06em;
+        color: rgba(243, 230, 200, 0.75);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        text-decoration-color: rgba(217, 169, 79, 0.6);
+      }
+      .text-btn:hover { color: #ffe9b0; }
+      .text-btn[hidden] { display: none; }
+
+      .lb-list { margin-top: 20px; display: grid; gap: 7px; text-align: left; }
+      .lb-row {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 14px 9px 10px;
+        border-radius: 14px;
+        border: 1px solid rgba(217, 169, 79, 0.14);
+        background: rgba(255, 244, 221, 0.04);
+      }
+      .lb-row.me {
+        border-color: rgba(236, 202, 126, 0.85);
+        background: linear-gradient(90deg, rgba(217, 169, 79, 0.22), rgba(217, 169, 79, 0.08));
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+      .lb-rank {
+        width: 32px; height: 32px;
+        margin: 0 auto;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: var(--num);
+        font-weight: 700;
+        font-size: 17px;
+        color: rgba(243, 230, 200, 0.75);
+        border: 1px solid rgba(217, 169, 79, 0.3);
+      }
+      .lb-row.top1 .lb-rank { background: linear-gradient(180deg, #ffe08a, #d9a94f); color: #4a2f05; border-color: #ffe9b0; box-shadow: 0 0 16px rgba(255, 209, 102, 0.55); }
+      .lb-row.top2 .lb-rank { background: linear-gradient(180deg, #f4f1ea, #b9b4c8); color: #33304a; border-color: #ffffff; }
+      .lb-row.top3 .lb-rank { background: linear-gradient(180deg, #eda76a, #b06a2e); color: #3d1e05; border-color: #f6c48a; }
+      .lb-name {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 16.5px;
+        letter-spacing: 0.06em;
+        color: #fff4dd;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .lb-row.top1 .lb-name { color: #ffe9b0; font-size: 18px; }
+      .me-tag {
+        display: inline-block;
+        vertical-align: 2px;
+        margin-left: 8px;
+        padding: 1px 8px 2px;
+        border-radius: 999px;
+        background: #b3271e;
+        color: #fff6e3;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-indent: 0.14em;
+      }
+      .lb-score {
+        font-family: var(--num);
+        font-weight: 700;
+        font-size: 24px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #ecca7e;
+      }
+      .lb-row.top1 .lb-score { color: #ffd166; font-size: 27px; }
+      .lb-state {
+        padding: 34px 10px 26px;
+        font-size: 14.5px;
+        line-height: 1.9;
+        letter-spacing: 0.05em;
+        color: rgba(243, 230, 200, 0.82);
+      }
+      .lb-state .ghost-btn { margin-top: 16px; min-height: 50px; padding: 11px 34px; font-size: 16px; }
+      .lb-my {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed rgba(217, 169, 79, 0.35);
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        color: rgba(243, 230, 200, 0.85);
+      }
+      .lb-my strong { font-family: var(--serif); color: #ffe9b0; letter-spacing: 0.1em; }
+      .panel .close-btn { width: 100%; margin-top: 20px; }
       @media (max-width: 560px) {
         .wrap { padding: 14px 12px 16px; }
         .stage { height: clamp(460px, calc(100dvh - 262px), 640px); border-radius: 20px; }
@@ -473,6 +743,7 @@
           <div class="kicker" id="ovKicker">小雨炸鸡爪</div>
           <h2 id="ovTitle">接炸鸡爪</h2>
           <p class="desc" id="ovDesc">炸鸡爪一只接一只往下掉，拖动盘子稳稳接住。火候越旺，掉得越快，撑得越久分越高！</p>
+          <div class="player-chip" id="playerChip" hidden>玩家 · <strong id="playerNameText"></strong></div>
           <div class="rules" id="ovRules">
             <div class="row">
               <span class="ico" aria-hidden="true">
@@ -498,7 +769,11 @@
             <div class="fs"><span>最高连击</span><strong id="finalCombo">0</strong></div>
           </div>
           <div class="new-record" id="newRecord">新纪录！摊位人气爆棚</div>
-          <button class="big-btn" id="startBtn" type="button">开始摆摊</button>
+          <div class="rank-line" id="rankLine"></div>
+          <div class="ov-actions">
+            <button class="big-btn" id="startBtn" type="button">开始摆摊</button>
+            <button class="ghost-btn" id="lbBtn" type="button">排行榜</button>
+          </div>
         </div>
       </section>
 
@@ -509,6 +784,29 @@
       </div>
       <p class="hint">手机：按住画面左右拖动盘子 · 电脑：鼠标移动或 ← → 方向键<br />空格暂停，辣椒放它掉下去就好，不扣命。</p>
     </main>
+
+    <div class="modal-backdrop" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+      <form class="panel" id="nameForm" novalidate>
+        <div class="kicker">小雨炸鸡爪</div>
+        <h3 id="nameTitle">报上名来</h3>
+        <p class="p-desc">给自己起个名字，它会出现在排行榜上，所有人都能看到。<br />这台手机只能定一次，定下来就改不了了，想好再确认。</p>
+        <input class="name-input" id="nameInput" type="text" maxlength="20" autocomplete="off"
+               autocapitalize="off" spellcheck="false" enterkeyhint="done"
+               placeholder="输入你的名字（1–10 个字）" aria-label="你的名字" />
+        <div class="name-error" id="nameError" role="alert"></div>
+        <button class="big-btn" id="nameConfirm" type="submit">就叫这个</button>
+        <button class="text-btn" id="nameBypass" type="button" hidden>网络不好，先玩一局，名字先记在这台手机上</button>
+      </form>
+    </div>
+
+    <div class="modal-backdrop" id="lbModal" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+      <div class="panel">
+        <div class="kicker">小雨炸鸡爪</div>
+        <h3 id="lbTitle">排行榜</h3>
+        <div id="lbBody"></div>
+        <button class="ghost-btn close-btn" id="lbClose" type="button">关 闭</button>
+      </div>
+    </div>
 
     <script>
       (function () {
@@ -536,6 +834,23 @@
         var restartBtn = document.getElementById("restartBtn");
         var soundBtn = document.getElementById("soundBtn");
         var banner = document.getElementById("banner");
+        var playerChip = document.getElementById("playerChip");
+        var playerNameText = document.getElementById("playerNameText");
+        var rankLine = document.getElementById("rankLine");
+        var lbBtn = document.getElementById("lbBtn");
+        var nameModal = document.getElementById("nameModal");
+        var nameForm = document.getElementById("nameForm");
+        var nameInput = document.getElementById("nameInput");
+        var nameError = document.getElementById("nameError");
+        var nameConfirm = document.getElementById("nameConfirm");
+        var nameBypass = document.getElementById("nameBypass");
+        var lbModal = document.getElementById("lbModal");
+        var lbBody = document.getElementById("lbBody");
+        var lbClose = document.getElementById("lbClose");
+
+        var playerName = "";
+        var nameModalOpen = false;
+        var lbModalOpen = false;
 
         var HEART_SVG =
           '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="#e23b2e" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -664,7 +979,10 @@
           updateHUD(false);
         }
         function startGame() {
+          if (!playerName) { showNameModal(); return; }
           ensureAudio();
+          rankLine.classList.remove("show");
+          rankLine.textContent = "";
           resetGame();
           state = "playing";
           overlay.classList.add("hidden");
@@ -683,6 +1001,8 @@
           ovRules.style.display = "none";
           finalStats.classList.remove("show");
           newRecord.classList.remove("show");
+          rankLine.classList.remove("show");
+          rankLine.textContent = "";
           startBtn.textContent = "继续接";
           overlay.classList.remove("hidden");
         }
@@ -713,6 +1033,12 @@
           startBtn.textContent = "再来一局";
           overlay.classList.remove("hidden");
           sndOver();
+          saveBestLocal();
+          if (playerName) {
+            rankLine.textContent = "分数上传中…";
+            rankLine.classList.add("show");
+            uploadScoreAndRank(score);
+          }
         }
 
         startBtn.addEventListener("click", function () {
@@ -752,6 +1078,10 @@
         stage.addEventListener("pointercancel", endPointer);
 
         window.addEventListener("keydown", function (e) {
+          if (nameModalOpen || lbModalOpen) {
+            if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
+            return;
+          }
           if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
           else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") e.preventDefault(); }
           else if (e.key === " " || e.key === "Spacebar") {
@@ -1647,6 +1977,309 @@
           }
         }
 
+        /* ---------- player name & cloud leaderboard (Supabase REST) ---------- */
+        var SB_URL = "https://klvilgkpdphendnorxcc.supabase.co";
+        var SB_KEY = "sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
+        var NAME_KEY = "xiaoyu_player_name";
+        var BEST_KEY = "xiaoyu_best_score";
+
+        function storageGet(key) {
+          try { return window.localStorage.getItem(key); } catch (err) { return null; }
+        }
+        function storageSet(key, value) {
+          try { window.localStorage.setItem(key, value); } catch (err) {}
+        }
+        function saveBestLocal() { storageSet(BEST_KEY, String(best)); }
+
+        function sbFetch(path, options) {
+          options = options || {};
+          var headers = {
+            "apikey": SB_KEY,
+            "Authorization": "Bearer " + SB_KEY,
+            "Content-Type": "application/json"
+          };
+          if (options.prefer) headers["Prefer"] = options.prefer;
+          var init = { method: options.method || "GET", headers: headers };
+          if (options.body !== undefined) init.body = JSON.stringify(options.body);
+          var controller = null, timer = null;
+          if (window.AbortController) {
+            controller = new AbortController();
+            init.signal = controller.signal;
+            timer = setTimeout(function () { controller.abort(); }, 9000);
+          }
+          return fetch(SB_URL + path, init).then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res;
+          }, function (err) {
+            if (timer) clearTimeout(timer);
+            throw err;
+          });
+        }
+        function sbJson(path, options) {
+          return sbFetch(path, options).then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.json();
+          });
+        }
+        function ownRowPath() {
+          return "/rest/v1/scores?name=eq." + encodeURIComponent(playerName) + "&select=name,score";
+        }
+        function fetchOwnRow() {
+          return sbJson(ownRowPath()).then(function (rows) {
+            return rows && rows.length ? rows[0] : null;
+          });
+        }
+        function fetchMyRank(myScore) {
+          return sbFetch("/rest/v1/scores?select=name&score=gt." + myScore + "&limit=1", { prefer: "count=exact" })
+            .then(function (res) {
+              if (!res.ok) throw new Error("http " + res.status);
+              var range = res.headers.get("content-range") || "";
+              var total = parseInt(range.split("/")[1], 10);
+              if (isNaN(total)) throw new Error("no count");
+              return total + 1;
+            });
+        }
+
+        function showPlayerChip() {
+          if (playerName) {
+            playerNameText.textContent = playerName;
+            playerChip.hidden = false;
+          } else {
+            playerChip.hidden = true;
+          }
+        }
+        function showNameModal() {
+          nameModalOpen = true;
+          nameModal.hidden = false;
+          nameError.textContent = "";
+          nameBypass.hidden = true;
+          setTimeout(function () { try { nameInput.focus(); } catch (err) {} }, 60);
+        }
+        function hideNameModal() {
+          nameModalOpen = false;
+          nameModal.hidden = true;
+          nameInput.blur();
+        }
+        function adoptName(name) {
+          playerName = name;
+          storageSet(NAME_KEY, name);
+          showPlayerChip();
+          hideNameModal();
+        }
+
+        nameForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var name = nameInput.value.replace(/^\s+|\s+$/g, "");
+          var len = Array.from(name).length;
+          if (!name) { nameError.textContent = "先想个名字吧，空着可不行。"; return; }
+          if (len > 10) { nameError.textContent = "名字最多 10 个字，短一点更响亮。"; return; }
+          if (/[",()\\*%]/.test(name)) { nameError.textContent = "名字里别带 , ( ) \" 这些符号，换个写法试试。"; return; }
+
+          nameConfirm.disabled = true;
+          nameConfirm.textContent = "确认中…";
+          nameError.textContent = "";
+          nameBypass.hidden = true;
+
+          var checkPath = "/rest/v1/scores?name=eq." + encodeURIComponent(name) + "&select=name";
+          sbJson(checkPath).then(function (rows) {
+            if (rows && rows.length) {
+              throw { taken: true };
+            }
+            // reserve the name right away so nobody else can take it
+            return sbFetch("/rest/v1/scores", {
+              method: "POST",
+              prefer: "return=minimal",
+              body: { name: name, score: 0 }
+            }).then(function (res) {
+              if (res.status === 409) throw { taken: true };
+              if (!res.ok) throw new Error("http " + res.status);
+            });
+          }).then(function () {
+            adoptName(name);
+            showBanner("欢迎，" + name + "！");
+          }).catch(function (err) {
+            if (err && err.taken) {
+              nameError.textContent = "这个名字有人用了，换一个吧。";
+            } else {
+              nameError.textContent = "网络不通，没法确认这个名字能不能用。检查一下网络再试。";
+              nameBypass.hidden = false;
+            }
+          }).then(function () {
+            nameConfirm.disabled = false;
+            nameConfirm.textContent = "就叫这个";
+          });
+        });
+        nameBypass.addEventListener("click", function () {
+          var name = nameInput.value.replace(/^\s+|\s+$/g, "");
+          if (!name || Array.from(name).length > 10) return;
+          adoptName(name);
+          showBanner("欢迎，" + name + "！");
+        });
+
+        /* upload best score (only when it beats the cloud record), retry once */
+        function uploadOnce(finalScore) {
+          return fetchOwnRow().then(function (row) {
+            var cloudBest = row ? row.score : -1;
+            if (finalScore <= cloudBest) return cloudBest;
+            return sbFetch("/rest/v1/scores", {
+              method: "POST",
+              prefer: "resolution=merge-duplicates,return=minimal",
+              body: { name: playerName, score: finalScore, updated_at: new Date().toISOString() }
+            }).then(function (res) {
+              if (!res.ok) throw new Error("http " + res.status);
+              return finalScore;
+            });
+          });
+        }
+        function uploadScoreAndRank(finalScore) {
+          uploadOnce(finalScore).catch(function () {
+            return new Promise(function (resolve) { setTimeout(resolve, 1200); })
+              .then(function () { return uploadOnce(finalScore); });
+          }).then(function (cloudBest) {
+            if (cloudBest > best) { best = cloudBest; updateHUD(false); saveBestLocal(); }
+            return fetchMyRank(cloudBest);
+          }).then(function (rank) {
+            if (state === "over") rankLine.textContent = "排行榜第 " + rank + " 名";
+          }).catch(function () {
+            if (state === "over") rankLine.textContent = "分数没传上去，检查网络后再来一局";
+          });
+        }
+
+        /* leaderboard modal */
+        function lbState(html) {
+          lbBody.innerHTML = "";
+          var div = document.createElement("div");
+          div.className = "lb-state";
+          div.innerHTML = html;
+          lbBody.appendChild(div);
+          return div;
+        }
+        function openLeaderboard() {
+          lbModalOpen = true;
+          lbModal.hidden = false;
+          loadLeaderboard();
+        }
+        function closeLeaderboard() {
+          lbModalOpen = false;
+          lbModal.hidden = true;
+        }
+        function loadLeaderboard() {
+          lbState("正在拉排行榜…");
+          var topPromise = sbJson("/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20");
+          var ownPromise = playerName ? fetchOwnRow() : Promise.resolve(null);
+          Promise.all([topPromise, ownPromise]).then(function (results) {
+            var rows = results[0] || [];
+            var own = results[1];
+            var inTop = false;
+            for (var i = 0; i < rows.length; i++) {
+              if (playerName && rows[i].name === playerName) inTop = true;
+            }
+            if (own && !inTop) {
+              return fetchMyRank(own.score).then(function (rank) {
+                renderLeaderboard(rows, own, rank);
+              });
+            }
+            renderLeaderboard(rows, own, null);
+          }).catch(function () {
+            var div = lbState("排行榜加载失败，检查网络<br />");
+            var retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "ghost-btn";
+            retry.textContent = "重新加载";
+            retry.addEventListener("click", loadLeaderboard);
+            div.appendChild(retry);
+          });
+        }
+        function renderLeaderboard(rows, own, myRank) {
+          lbBody.innerHTML = "";
+          if (!rows.length) {
+            lbState("还没有人上榜，<br />来打第一局，抢个头名！");
+            return;
+          }
+          var list = document.createElement("div");
+          list.className = "lb-list";
+          rows.forEach(function (row, idx) {
+            var rank = idx + 1;
+            var isMe = !!playerName && row.name === playerName;
+            var el = document.createElement("div");
+            el.className = "lb-row" + (rank <= 3 ? " top" + rank : "") + (isMe ? " me" : "");
+
+            var rankEl = document.createElement("div");
+            rankEl.className = "lb-rank";
+            rankEl.textContent = rank;
+
+            var nameEl = document.createElement("div");
+            nameEl.className = "lb-name";
+            nameEl.textContent = row.name;
+            if (isMe) {
+              var tag = document.createElement("span");
+              tag.className = "me-tag";
+              tag.textContent = "你";
+              nameEl.appendChild(tag);
+            }
+
+            var scoreEl = document.createElement("div");
+            scoreEl.className = "lb-score";
+            scoreEl.textContent = row.score;
+
+            el.appendChild(rankEl);
+            el.appendChild(nameEl);
+            el.appendChild(scoreEl);
+            list.appendChild(el);
+          });
+          lbBody.appendChild(list);
+
+          var my = document.createElement("div");
+          my.className = "lb-my";
+          if (!playerName) {
+            my.textContent = "定个名字，打完一局就能上榜。";
+          } else if (own && myRank) {
+            my.innerHTML = "";
+            my.appendChild(document.createTextNode("你排第 "));
+            var strong = document.createElement("strong");
+            strong.textContent = myRank + " 名";
+            my.appendChild(strong);
+            my.appendChild(document.createTextNode(" · 最高 " + own.score + " 分，再冲一把！"));
+          } else if (own) {
+            my.textContent = "你的最高分 " + own.score + " 分，已经在榜上了。";
+          } else {
+            my.textContent = "你还没上榜，打完一局就有名次了。";
+          }
+          lbBody.appendChild(my);
+        }
+        lbBtn.addEventListener("click", openLeaderboard);
+        lbClose.addEventListener("click", closeLeaderboard);
+        lbModal.addEventListener("click", function (e) {
+          if (e.target === lbModal) closeLeaderboard();
+        });
+
+        function initPlayer() {
+          var storedBest = parseInt(storageGet(BEST_KEY), 10);
+          if (!isNaN(storedBest) && storedBest > best) {
+            best = storedBest;
+            updateHUD(false);
+          }
+          var stored = storageGet(NAME_KEY);
+          if (stored) {
+            playerName = stored;
+            showPlayerChip();
+            // sync cloud best; reserve the name if the row is missing
+            fetchOwnRow().then(function (row) {
+              if (row) {
+                if (row.score > best) { best = row.score; updateHUD(false); saveBestLocal(); }
+              } else {
+                return sbFetch("/rest/v1/scores", {
+                  method: "POST",
+                  prefer: "return=minimal",
+                  body: { name: playerName, score: best }
+                });
+              }
+            }).catch(function () { /* offline: game still works */ });
+          } else {
+            showNameModal();
+          }
+        }
+
         /* ---------- main loop ---------- */
         function frame(ts) {
           if (!lastTime) lastTime = ts;
@@ -1662,6 +2295,7 @@
         plate.targetX = W / 2;
         renderHearts(-1);
         updateHUD(false);
+        initPlayer();
         requestAnimationFrame(frame);
       })();
     </script>
