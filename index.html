@@ -1366,6 +1366,7 @@ pauseBtn.title = paused ? "继续" : "暂停";
 function setSoundIcon() {
 soundBtn.innerHTML = soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF;
 soundBtn.setAttribute("aria-label", soundOn ? "声音：开" : "声音：关");
+soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
 soundBtn.title = soundOn ? "声音：开" : "声音：关";
 }
 var W = 420, H = 600, DPR = 1;
@@ -1409,23 +1410,92 @@ function plateY() { return H - 92 - safeBottom; }
 function counterY() { return H - 56 - safeBottom; }
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 window.addEventListener("resize", resize);
-/* ---------- sound ---------- */
-var audioCtx = null, masterGain = null;
+/* ---------- sound ----------
+iOS / WeChat keep a fresh AudioContext "suspended" (or
+"interrupted" after a call / app switch) until it is created
+and resumed inside a user gesture, and WebAudio there is also
+silenced by the phone's mute switch unless a media element is
+playing. So: unlock on the first touch/click/key anywhere
+(passphrase submit, start button, ...), play a silent buffer
+plus a silent looping <audio> generated in-page, and re-resume
+on every later gesture and when returning to the foreground.
+All audible sounds stay WebAudio-synthesized; no audio files. */
+var audioCtx = null, masterGain = null, silentAudio = null;
+function makeSilentWavUrl() {
+// 1s of 8kHz 16-bit mono silence, built in memory
+var rate = 8000, samples = rate, bytes = 44 + samples * 2;
+var buf = new ArrayBuffer(bytes), view = new DataView(buf);
+function tag(off, s) { for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+tag(0, "RIFF"); view.setUint32(4, bytes - 8, true); tag(8, "WAVE");
+tag(12, "fmt "); view.setUint32(16, 16, true);
+view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+tag(36, "data"); view.setUint32(40, samples * 2, true);
+return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+function startSilentLoop() {
+try {
+if (!silentAudio) {
+silentAudio = new Audio(makeSilentWavUrl());
+silentAudio.loop = true;
+silentAudio.setAttribute("playsinline", "");
+silentAudio.preload = "auto";
+}
+if (silentAudio.paused) {
+var p = silentAudio.play();
+if (p && p.catch) p.catch(function () {});
+}
+} catch (err) {}
+}
+function resumeAudio() {
+if (!audioCtx || audioCtx.state === "running") return;
+try {
+var p = audioCtx.resume();
+if (p && p.catch) p.catch(function () {});
+} catch (err) {}
+}
 function ensureAudio() {
 if (!soundOn) return;
 if (!audioCtx) {
 var AC = window.AudioContext || window.webkitAudioContext;
 if (!AC) return;
-audioCtx = new AC();
+try { audioCtx = new AC(); } catch (err) { return; }
 masterGain = audioCtx.createGain();
-masterGain.gain.value = 0.5;
-masterGain.connect(audioCtx.destination);
+masterGain.gain.value = 0.9;
+var comp = audioCtx.createDynamicsCompressor();
+masterGain.connect(comp);
+comp.connect(audioCtx.destination);
+audioCtx.onstatechange = function () {
+if (soundOn && !document.hidden) resumeAudio();
+};
 }
-if (audioCtx.state === "suspended") audioCtx.resume();
+resumeAudio();
+// silent buffer through the destination: the classic iOS unlock
+try {
+var src = audioCtx.createBufferSource();
+src.buffer = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
+src.connect(audioCtx.destination);
+src.start(0);
+} catch (err) {}
+startSilentLoop();
 }
+// unlock / re-unlock on any gesture, anywhere on the page
+["pointerdown", "touchend", "click", "keydown"].forEach(function (type) {
+document.addEventListener(type, function () {
+if (soundOn && (!audioCtx || audioCtx.state !== "running")) ensureAudio();
+}, true);
+});
+// WeChat's own ready signal also counts as an unlock opportunity
+document.addEventListener("WeixinJSBridgeReady", function () { ensureAudio(); }, false);
+window.addEventListener("pageshow", function () { if (soundOn) ensureAudio(); });
+window.addEventListener("focus", function () { resumeAudio(); });
 function tone(freq, dur, type, vol, slideTo, delay) {
-if (!soundOn || !audioCtx) return;
-var t = audioCtx.currentTime + (delay || 0);
+if (!soundOn) return;
+if (!audioCtx) ensureAudio();
+if (!audioCtx) return;
+resumeAudio();
+var t = audioCtx.currentTime + 0.02 + (delay || 0);
 var osc = audioCtx.createOscillator();
 var g = audioCtx.createGain();
 osc.type = type || "sine";
@@ -1437,7 +1507,10 @@ osc.connect(g); g.connect(masterGain);
 osc.start(t); osc.stop(t + dur + 0.02);
 }
 function sizzle(dur, vol) {
-if (!soundOn || !audioCtx) return;
+if (!soundOn) return;
+if (!audioCtx) ensureAudio();
+if (!audioCtx) return;
+resumeAudio();
 var len = Math.floor(audioCtx.sampleRate * dur);
 var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
 var data = buf.getChannelData(0);
@@ -1447,11 +1520,12 @@ var filter = audioCtx.createBiquadFilter();
 filter.type = "highpass"; filter.frequency.value = 3200;
 var g = audioCtx.createGain(); g.gain.value = vol || 0.12;
 src.connect(filter); filter.connect(g); g.connect(masterGain);
-src.start();
+src.start(audioCtx.currentTime + 0.02);
 }
-function sndCatch(golden) {
+function sndCatch(golden, comboCount) {
 sizzle(0.16, 0.1);
-tone(golden ? 880 : 540, 0.14, "triangle", 0.2, golden ? 1320 : 820);
+var lift = Math.min(comboCount || 0, 16) * 18; // pitch climbs with the combo
+tone(golden ? 880 : 540 + lift, 0.14, "triangle", 0.22, golden ? 1320 : 820 + lift);
 if (golden) { tone(1175, 0.16, "triangle", 0.18, null, 0.07); tone(1568, 0.22, "triangle", 0.16, null, 0.14); }
 }
 function sndChili() { tone(320, 0.34, "sawtooth", 0.14, 110); sizzle(0.3, 0.07); }
@@ -1589,8 +1663,15 @@ restartBtn.addEventListener("click", startGame);
 soundBtn.addEventListener("click", function () {
 soundOn = !soundOn;
 setSoundIcon();
-soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-if (soundOn) { ensureAudio(); tone(784, 0.12, "triangle", 0.18); }
+if (soundOn) {
+if (masterGain) masterGain.gain.value = 0.9;
+ensureAudio();
+tone(784, 0.12, "triangle", 0.2);
+tone(1047, 0.16, "triangle", 0.18, null, 0.1);
+} else {
+if (masterGain) masterGain.gain.value = 0;
+if (silentAudio) { try { silentAudio.pause(); } catch (err) {} }
+}
 });
 /* ---------- input ---------- */
 function pointerToPlate(e) {
@@ -1637,7 +1718,12 @@ if (e.target.closest && e.target.closest(".lb-list, .panel")) return;
 e.preventDefault();
 }, { passive: false });
 document.addEventListener("visibilitychange", function () {
-if (document.hidden && state === "playing") pauseGame();
+if (document.hidden) {
+if (state === "playing") pauseGame();
+} else if (soundOn) {
+// back in the foreground: iOS may have interrupted the context
+ensureAudio();
+}
 });
 /* ---------- spawning & difficulty ---------- */
 function spawnInterval() {
@@ -1717,7 +1803,7 @@ floater(W / 2, H * 0.36, combo + " 连击！", "#ffd166", 34);
 tone(1047, 0.18, "triangle", 0.2);
 tone(1319, 0.24, "triangle", 0.2, null, 0.1);
 }
-sndCatch(golden);
+sndCatch(golden, combo);
 }
 updateHUD(true);
 }
