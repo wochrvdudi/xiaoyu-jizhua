@@ -962,7 +962,7 @@ color: rgba(243, 230, 200, 0.85);
 <p class="sub">夜市开张，端稳盘子，别让鸡爪落地！</p>
 </div>
 <div class="best-wrap">
-<div class="best today"><span>今日最高分</span><strong id="todayBestVal">0</strong></div>
+<div class="best today"><span>本轮最高分</span><strong id="todayBestVal">0</strong></div>
 <div class="best"><span>历史最高分</span><strong id="bestVal">0</strong></div>
 </div>
 </header>
@@ -983,7 +983,7 @@ color: rgba(243, 230, 200, 0.85);
 <h2 id="ovTitle">接炸鸡爪</h2>
 <p class="desc" id="ovDesc">炸鸡爪一只接一只往下掉，拖动盘子稳稳接住。火候越旺，掉得越快，撑得越久分越高！</p>
 <div class="player-chip" id="playerChip" hidden>玩家 · <strong id="playerNameText"></strong></div>
-<div class="best-line" id="bestLine">今日最高 <b>0</b> · 历史最高 <b>0</b></div>
+<div class="best-line" id="bestLine">本轮最高 <b>0</b> · 历史最高 <b>0</b></div>
 <div class="rules" id="ovRules">
 <div class="row">
 <span class="ico" aria-hidden="true">
@@ -1043,8 +1043,8 @@ placeholder="输入你的名字（1–10 个字）" aria-label="你的名字" />
 <div class="modal-backdrop" id="lbModal" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
 <div class="panel">
 <div class="kicker">小雨炸鸡爪</div>
-<h3 id="lbTitle">今日排行榜</h3>
-<div class="lb-sub" id="lbSub">每日 24:00 清榜 · 明天重新冲</div>
+<h3 id="lbTitle">本轮排行榜</h3>
+<div class="lb-sub" id="lbSub">每日 17:00 清榜 · 新一轮重新冲</div>
 <div id="lbBody"></div>
 <button class="ghost-btn close-btn" id="lbClose" type="button">关 闭</button>
 </div>
@@ -1214,7 +1214,7 @@ function updateHUD(popScore) {
 scoreVal.textContent = score;
 bestVal.textContent = best;
 todayBestVal.textContent = todayBest;
-bestLine.innerHTML = "今日最高 <b>" + todayBest + "</b> · 历史最高 <b>" + best + "</b>";
+bestLine.innerHTML = "本轮最高 <b>" + todayBest + "</b> · 历史最高 <b>" + best + "</b>";
 levelVal.textContent = level + " 档";
 comboVal.textContent = combo >= 2 ? "×" + combo : "—";
 comboVal.className = "value" + (combo >= 5 ? " hot" : "");
@@ -1293,7 +1293,7 @@ ovRules.style.display = "none";
 finalScore.textContent = score;
 finalCombo.textContent = maxCombo;
 finalStats.classList.add("show");
-newRecord.textContent = isRecord ? "新纪录！摊位人气爆棚" : "今日新纪录！";
+newRecord.textContent = isRecord ? "新纪录！摊位人气爆棚" : "本轮新纪录！";
 newRecord.classList.toggle("show", isRecord || isTodayRecord);
 startBtn.textContent = "再来一局";
 overlay.classList.remove("hidden");
@@ -2223,22 +2223,26 @@ function saveTodayLocal() {
 storageSet(TODAY_BEST_KEY, String(todayBest));
 storageSet(TODAY_DATE_KEY, todayBestDate || todayStr());
 }
-/* "Today" is always the Asia/Shanghai calendar day, whatever timezone
-the player's phone is in. The daily 24:00 reset is just this date
-rolling over: yesterday's rows stop matching and the board empties. */
+/* "Today" is the game day: the Asia/Shanghai date 17 hours ago,
+whatever timezone the player's phone is in. A round runs from
+17:00 Shanghai time to 17:00 the next day, so before 17:00 the
+game day is still yesterday's date and at 17:00 sharp it rolls
+over: the previous round's rows stop matching, the board empties,
+and that round's leader becomes the 昨日榜首 (yesterdayStr). */
 function todayStr() {
+var shifted = new Date(Date.now() - 17 * 3600 * 1000);
 try {
 return new Intl.DateTimeFormat("en-CA", {
 timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit"
-}).format(new Date());
+}).format(shifted);
 } catch (err) {
-var d = new Date(Date.now() + 8 * 3600 * 1000);
+var d = new Date(shifted.getTime() + 8 * 3600 * 1000);
 var m = ("0" + (d.getUTCMonth() + 1)).slice(-2);
 var day = ("0" + d.getUTCDate()).slice(-2);
 return d.getUTCFullYear() + "-" + m + "-" + day;
 }
 }
-/* Shanghai yesterday, derived from todayStr so month/year rollovers
+/* Previous game day, derived from todayStr so month/year rollovers
 and phone timezones can never skew it. */
 function yesterdayStr() {
 var parts = todayStr().split("-");
@@ -2542,7 +2546,7 @@ updateHUD(false);
 if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
 var todayMode = hasTodayCol !== false;
 return fetchMyRank(todayMode ? cloud.todayScore : cloud.score, todayMode).then(function (rank) {
-if (stillCurrent()) rankLine.textContent = "分数已上传 · " + (todayMode ? "今日榜" : "排行榜") + "第 " + rank + " 名";
+if (stillCurrent()) rankLine.textContent = "分数已上传 · " + (todayMode ? "本轮榜" : "排行榜") + "第 " + rank + " 名";
 }, function () {
 if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
 });
@@ -2604,7 +2608,7 @@ empty.textContent = "昨日暂无榜首";
 el.appendChild(empty);
 var sub = document.createElement("div");
 sub.className = "yp-sub";
-sub.textContent = "今日冲上榜首，明日就挂上这块牌匾";
+sub.textContent = "本轮冲上榜首，17:00 清榜后就挂上这块牌匾";
 el.appendChild(sub);
 return el;
 }
@@ -2680,8 +2684,8 @@ var todayMode = results[0].todayMode;
 var own = results[1];
 var yesterdayChamp = results[2];
 lbSub.textContent = todayMode
-? "每日 24:00 清榜 · 明天重新冲"
-: "今日榜即将开启 · 先看历史最高分";
+? "每日 17:00 清榜 · 新一轮重新冲"
+: "本轮榜即将开启 · 先看历史最高分";
 var inTop = false;
 for (var i = 0; i < rows.length; i++) {
 if (playerName && rows[i].name === playerName) inTop = true;
@@ -2708,7 +2712,7 @@ lbBody.innerHTML = "";
 lbBody.appendChild(yesterdayPlaque(yesterdayChamp));
 if (!rows.length) {
 lbBody.appendChild(lbStateEl(todayMode
-? "今天还没有人上榜，<br />来打第一局，抢今日头名！"
+? "本轮还没有人上榜，<br />来打第一局，抢本轮头名！"
 : "还没有人上榜，<br />来打第一局，抢个头名！"));
 return;
 }
@@ -2760,13 +2764,13 @@ var strong = document.createElement("strong");
 strong.textContent = myRank + " 名";
 my.appendChild(strong);
 my.appendChild(document.createTextNode(todayMode
-? " · 今日最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，再冲一把！"
+? " · 本轮最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，再冲一把！"
 : " · 最高 " + own.score + " 分，再冲一把！"));
 } else if (own && todayMode && rowTodayScore(own) === 0) {
-my.textContent = "你今天还没上榜，打完一局就有名次了 · 历史最高 " + own.score + " 分。";
+my.textContent = "你本轮还没上榜，打完一局就有名次了 · 历史最高 " + own.score + " 分。";
 } else if (own) {
 my.textContent = todayMode
-? "你的今日最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，已经在榜上了。"
+? "你的本轮最高 " + rowTodayScore(own) + " 分 · 历史最高 " + own.score + " 分，已经在榜上了。"
 : "你的最高分 " + own.score + " 分，已经在榜上了。";
 } else {
 my.textContent = "你还没上榜，打完一局就有名次了。";
@@ -2899,8 +2903,9 @@ initPlayer();
 } else {
 showPassModal();
 }
-/* At 24:00 the Shanghai date rolls over: today's best resets and an
-open leaderboard reloads empty, no manual clearing needed. */
+/* At 17:00 Shanghai time the game day rolls over: this round's best
+resets and an open leaderboard reloads empty, no manual clearing
+needed. The 20s poll bounds how stale an open page can be. */
 setInterval(function () {
 var before = todayBestDate;
 ensureToday();
