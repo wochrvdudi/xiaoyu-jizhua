@@ -5265,6 +5265,12 @@
         var SB_URL = "https://klvilgkpdphendnorxcc.supabase.co";
         var SB_KEY = "sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
         var NAME_KEY = "xiaoyu_player_name";
+        /* Anti-impersonation: each player name is bound server-side to a
+           random token generated on this phone the first time the name is
+           used and kept in localStorage under a per-name key, so the same
+           name cannot be claimed (or scored under) from another phone. */
+        var NAME_TOKEN_PREFIX = "xiaoyu_name_token:";
+        var nameTokenCache = Object.create(null);
         var BEST_KEY = "xiaoyu_best_score";
         var TODAY_BEST_KEY = "xiaoyu_today_best";
         var TODAY_DATE_KEY = "xiaoyu_today_date";
@@ -5304,6 +5310,37 @@
             rpcEverSucceeded = true;
             storageSet(RPC_FLAG_KEY, "1");
           }
+        }
+        /* This phone's token for a name: generated once (32 random
+           alphanumeric characters), stored per name, and reused on every
+           later visit. The in-memory cache keeps it stable within the
+           session even where localStorage is unavailable. */
+        function nameToken(name) {
+          if (nameTokenCache[name]) return nameTokenCache[name];
+          var key = NAME_TOKEN_PREFIX + name;
+          var existing = storageGet(key);
+          if (existing) {
+            nameTokenCache[name] = existing;
+            return existing;
+          }
+          var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+          var token = "";
+          if (window.crypto && window.crypto.getRandomValues) {
+            var buf = new Uint8Array(48);
+            while (token.length < 32) {
+              window.crypto.getRandomValues(buf);
+              for (var i = 0; i < buf.length && token.length < 32; i++) {
+                if (buf[i] < 248) token += chars[buf[i] % chars.length];
+              }
+            }
+          } else {
+            while (token.length < 32) {
+              token += chars[Math.floor(Math.random() * chars.length)];
+            }
+          }
+          nameTokenCache[name] = token;
+          storageSet(key, token);
+          return token;
         }
         function saveBestLocal() { storageSet(BEST_KEY, String(best)); }
         function saveTodayLocal() {
@@ -5438,6 +5475,45 @@
           var text = (err.body || "") + " " + (err.message || "");
           return err.status === 404 || /PGRST202|Could not find the function/i.test(text);
         }
+        /* PostgREST answers a call whose argument list matches no overload
+           with PGRST202 ("Could not find the function ... in the schema
+           cache"). That -- and only that -- means the server still has the
+           old one-argument start_game, so falling back to p_name alone is
+           safe; a token rejection from the new function must never fall
+           back, or the fallback would bypass the binding check. */
+        function isParamMismatch(err) {
+          if (!err) return false;
+          var text = (err.body || "") + " " + (err.message || "");
+          return /PGRST202|Could not find the function/i.test(text);
+        }
+        /* claim_name returns a bare boolean, but accept the wrapped shapes
+           PostgREST can produce for other declarations too. Anything that
+           is not clearly true counts as not claimed. */
+        function parseClaimResult(result) {
+          if (result === true || result === "true") return true;
+          if (Array.isArray(result)) {
+            return result.length ? parseClaimResult(result[0]) : false;
+          }
+          if (result && typeof result === "object") {
+            var keys = ["claim_name", "result", "ok", "success"];
+            for (var i = 0; i < keys.length; i++) {
+              if (keys[i] in result) return parseClaimResult(result[keys[i]]);
+            }
+          }
+          return false;
+        }
+        /* Bind this name to this phone's token (or confirm it already is).
+           Resolves true when the name is ours; rejects with { taken: true }
+           when the server says it belongs to someone else, and with the
+           HTTP/network error otherwise -- callers tell a missing RPC (fall
+           back to the legacy flow) apart from a real rejection. */
+        function claimName(name) {
+          return sbRpc("claim_name", { p_name: name, p_token: nameToken(name) })
+            .then(function (result) {
+              if (parseClaimResult(result)) return true;
+              throw { taken: true };
+            });
+        }
         /* The session id may come back as a bare uuid string or wrapped in
            an object / one-row array under any of the usual key names. */
         function parseSessionId(result) {
@@ -5463,14 +5539,26 @@
            created yet, or the network is down) -- the caller then decides
            between the legacy direct write and giving up. A missing RPC is
            not retried; a transient network/5xx failure gets one retry. */
+        /* Set once the server proves it only knows the old one-argument
+           start_game (the binding SQL has not run yet); remembered for this
+           page load only, so the token form is retried on the next visit
+           and takes over as soon as the SQL lands. */
+        var startGameLegacyParams = false;
         function beginGameSession() {
           var seq = ++gameSessionSeq;
           gameSession = null;
           var name = playerName;
           var attempt = function (attemptsLeft) {
-            return sbRpc("start_game", { p_name: name })
+            var body = startGameLegacyParams
+              ? { p_name: name }
+              : { p_name: name, p_token: nameToken(name) };
+            return sbRpc("start_game", body)
               .then(function (result) { return parseSessionId(result); })
               .catch(function (err) {
+                if (!startGameLegacyParams && isParamMismatch(err)) {
+                  startGameLegacyParams = true;
+                  return attempt(attemptsLeft);
+                }
                 if (attemptsLeft > 1 && !isMissingRpc(err) &&
                     (!err.status || err.status >= 500)) {
                   return new Promise(function (resolve) { setTimeout(resolve, 700); })
@@ -5569,38 +5657,54 @@
           nameError.textContent = "";
           nameBypass.hidden = true;
 
-          var checkPath = "/rest/v1/scores?name=eq." + encodeURIComponent(name) + "&select=name";
-          sbJson(checkPath).then(function (rows) {
-            if (rows && rows.length) {
-              throw { taken: true };
-            }
-            // reserve the name right away so nobody else can take it
-            var insertName = function (withToday) {
-              var body = { name: name, score: 0 };
-              if (withToday) { body.today_score = 0; body.today_date = todayStr(); }
-              return sbFetch("/rest/v1/scores", {
-                method: "POST",
-                prefer: "return=minimal",
-                body: body
-              }).then(function (res) {
-                if (res.status === 409) throw { taken: true };
-                if (!res.ok) return httpError(res);
-                if (withToday) hasTodayCol = true;
-              }).catch(function (err) {
-                if (withToday && isMissingTodayCol(err)) {
-                  hasTodayCol = false;
-                  return insertName(false);
-                }
-                throw err;
-              });
-            };
-            return insertName(hasTodayCol !== false);
+          /* Legacy registration, used only until the claim_name SQL runs:
+             check the scores table, then reserve the name with an insert. */
+          var legacyRegister = function () {
+            var checkPath = "/rest/v1/scores?name=eq." + encodeURIComponent(name) + "&select=name";
+            return sbJson(checkPath).then(function (rows) {
+              if (rows && rows.length) {
+                throw { taken: true };
+              }
+              // reserve the name right away so nobody else can take it
+              var insertName = function (withToday) {
+                var body = { name: name, score: 0 };
+                if (withToday) { body.today_score = 0; body.today_date = todayStr(); }
+                return sbFetch("/rest/v1/scores", {
+                  method: "POST",
+                  prefer: "return=minimal",
+                  body: body
+                }).then(function (res) {
+                  if (res.status === 409) throw { taken: true };
+                  if (!res.ok) return httpError(res);
+                  if (withToday) hasTodayCol = true;
+                }).catch(function (err) {
+                  if (withToday && isMissingTodayCol(err)) {
+                    hasTodayCol = false;
+                    return insertName(false);
+                  }
+                  throw err;
+                });
+              };
+              return insertName(hasTodayCol !== false);
+            });
+          };
+          /* Bind the name to this phone's token first. True means the name
+             is ours (newly bound or already bound to this phone); false or
+             a server error means someone else holds it. Only a missing
+             claim_name RPC falls back to the legacy insert flow, so play
+             is never interrupted while the SQL is still pending. A request
+             that never reached the server (no HTTP status) is a network
+             problem, not a taken name. */
+          claimName(name).catch(function (err) {
+            if (isMissingRpc(err)) return legacyRegister();
+            if (err && !err.taken && !err.status) throw { network: true };
+            throw { taken: true };
           }).then(function () {
             adoptName(name);
             showBanner("欢迎，" + name + "！");
           }).catch(function (err) {
             if (err && err.taken) {
-              nameError.textContent = "这个名字有人用了，换一个吧。";
+              nameError.textContent = "这个名字已被别人绑定，换个名字吧。";
             } else {
               nameError.textContent = "网络不通，没法确认这个名字能不能用。检查一下网络再试。";
               nameBypass.hidden = false;
@@ -5613,6 +5717,7 @@
         nameBypass.addEventListener("click", function () {
           var name = nameInput.value.replace(/^\s+|\s+$/g, "");
           if (!name || Array.from(name).length > 10) return;
+          nameToken(name); // mint this phone's token now; binding retries on load
           adoptName(name);
           showBanner("欢迎，" + name + "！");
         });
@@ -6975,11 +7080,30 @@
           if (stored) {
             playerName = stored;
             showPlayerChip();
+            /* Returning players never pass the name form again, so bind (or
+               re-confirm) the stored name to this phone's token here --
+               this is also what claims pre-binding names for their real
+               owners. A definite rejection means the name is bound to
+               another phone: drop it and ask for a new one instead of
+               playing on under someone else's name. A missing RPC, a
+               network failure, or a server hiccup changes nothing. */
+            claimName(stored).catch(function (err) {
+              var rejected = err && (err.taken ||
+                (err.status && err.status < 500 && !isMissingRpc(err)));
+              if (!rejected || playerName !== stored) return;
+              playerName = "";
+              storageRemove(NAME_KEY);
+              showPlayerChip();
+              showNameModal();
+              nameInput.value = stored;
+              nameError.textContent = "这个名字已被别人绑定，换个名字吧。";
+            });
             // sync both ways: pull a higher cloud best down, and push a higher
             // local best up (recovers a score whose upload failed last time;
             // legacy direct write only -- once RPC submission is active a
             // score reaches the cloud solely through submit_score)
             fetchOwnRow().then(function (row) {
+              if (playerName !== stored) return; // name was bound elsewhere
               if (row && row.score > best) { best = row.score; saveBestLocal(); }
               if (row && rowTodayScore(row) > todayBest) {
                 todayBest = rowTodayScore(row); saveTodayLocal();
