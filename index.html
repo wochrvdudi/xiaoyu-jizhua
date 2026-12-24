@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225a';
+      var BUILD_VERSION = '20261225b';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -5368,6 +5368,8 @@
         var gameSessionPromise = null;
         var gameSessionSeq = 0;
         var progressReportTimer = null;
+        var progressTraceTimer = null;
+        var progressTrace = [];
 
         function storageGet(key) {
           try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -5648,54 +5650,90 @@
           return gameSessionPromise;
         }
         /* Anti-cheat process validation: while a game is running, report
-           the current score to the server every 8 seconds so submit_score
-           can check the final score against the score's real progression
-           instead of trusting elapsed time alone (waiting before
-           submitting no longer inflates the allowance). Each report also
-           carries this run's tallies (scoring catches, life-losing
-           misses, chilies eaten, player moves) so the server can
-           cross-check the score against what the catches could actually
-           have earned and whether a human was really moving. Reports
-           only go out when a session exists, never while paused (the
-           timer is stopped on pause and restarted on resume), and any
-           failure is silent so play is never disturbed. */
+           the current score to the server at a random interval of 5-11
+           seconds (never a fixed cadence an AI assistant or script can
+           pace its simulated progression to) so submit_score can check
+           the final score against the score's real progression instead
+           of trusting elapsed time alone (waiting before submitting no
+           longer inflates the allowance). Each report also carries this
+           run's tallies (scoring catches, life-losing misses, chilies
+           eaten, player moves) and p_trace, the catcher's horizontal
+           position sampled once a second over the interval since the
+           last report (integers 0-1000 across the stage width), so the
+           server can cross-check the score against what the catches
+           could actually have earned and whether a human was really
+           moving the catcher through the positions those catches
+           required. Reports only go out when a session exists, never
+           while paused (the timers are stopped on pause and restarted
+           on resume), and any failure is silent so play is never
+           disturbed. */
         /* Which report_progress signature the server knows, learned from
-           parameter mismatches: 0 = full tallies including p_moves,
-           1 = tallies without p_moves, 2 = the old two-argument form.
-           Remembered for this page load only, so the full form is
-           retried on the next visit and takes over as soon as the SQL
-           lands. Only a parameter mismatch (PGRST202) steps down -- a
-           validation rejection from a newer function must never be
-           routed around. */
+           parameter mismatches: 0 = full tallies including p_moves and
+           p_trace, 1 = full tallies without p_trace, 2 = tallies
+           without p_moves, 3 = the old two-argument form. Remembered
+           for this page load only, so the full form is retried on the
+           next visit and takes over as soon as the SQL lands. Only a
+           parameter mismatch (PGRST202) steps down -- a validation
+           rejection from a newer function must never be routed
+           around. */
         var progressParamTier = 0;
-        function reportProgress() {
+        function sampleProgressTrace() {
+          if (state !== "playing") return;
+          var ratio = W > 0 ? plate.x / W : 0.5;
+          progressTrace.push(clamp(Math.round(ratio * 1000), 0, 1000));
+          /* Intervals run 5-11s, so a trace holds about that many
+             samples; cap it anyway so a stalled timer can never grow
+             the payload without bound. */
+          if (progressTrace.length > 20) progressTrace.shift();
+        }
+        function reportProgress(traceSnapshot) {
+          /* Snapshot (and clear) the trace even when this report cannot
+             go out -- no session yet, or a step-down retry reusing the
+             snapshot it was handed -- so every trace covers exactly
+             the interval since the previous report. */
+          var trace = traceSnapshot || progressTrace;
+          if (!traceSnapshot) progressTrace = [];
           if (state !== "playing" || !gameSession) return;
           var session = gameSession;
           try {
             var body = { p_session: session, p_score: score };
-            if (progressParamTier < 2) {
+            if (progressParamTier < 3) {
               body.p_catches = runCatches;
               body.p_misses = runMisses;
               body.p_chilis = runChilis;
             }
-            if (progressParamTier < 1) body.p_moves = runMoves;
+            if (progressParamTier < 2) body.p_moves = runMoves;
+            if (progressParamTier < 1) body.p_trace = trace;
             sbRpc("report_progress", body).catch(function (err) {
-              if (progressParamTier < 2 && isParamMismatch(err)) {
+              if (progressParamTier < 3 && isParamMismatch(err)) {
                 progressParamTier += 1;
-                reportProgress();
+                reportProgress(trace);
               }
               /* otherwise silent: never disturb play */
             });
           } catch (err) { /* silent: never disturb play */ }
         }
+        function scheduleProgressReport() {
+          progressReportTimer = setTimeout(function () {
+            progressReportTimer = null;
+            reportProgress();
+            if (state === "playing") scheduleProgressReport();
+          }, 5000 + Math.random() * 6000);
+        }
         function startProgressReports() {
           stopProgressReports();
-          progressReportTimer = setInterval(reportProgress, 8000);
+          progressTrace = [];
+          progressTraceTimer = setInterval(sampleProgressTrace, 1000);
+          scheduleProgressReport();
         }
         function stopProgressReports() {
           if (progressReportTimer !== null) {
-            clearInterval(progressReportTimer);
+            clearTimeout(progressReportTimer);
             progressReportTimer = null;
+          }
+          if (progressTraceTimer !== null) {
+            clearInterval(progressTraceTimer);
+            progressTraceTimer = null;
           }
         }
         function fetchOwnRow() {
