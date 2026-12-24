@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>小雨炸鸡爪大作战</title>
     <script>
-      var BUILD_VERSION = '20261225dz6';
+      var BUILD_VERSION = '20261225dz7';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -4946,6 +4946,55 @@
       .ladder-cell { font-size: 11.5px; padding: 9px 2px 8px; }
       .ladder-cell b { font-size: 16px; }
       .ladder-cell:nth-child(7) { grid-column: span 2; }
+      /* ---------- 弹窗顶栏固定：标题/金币/X 不随内容滚动 ----------
+         商城/活动/我的：面板改纵向 flex，顶栏 flex:none 钉在顶部，
+         下面 .panel-body 单独滚动；标题在顶栏内完整显示不裁切。
+         排行榜顶栏同样钉住（列表区滚动），海报图区自适应、按钮钉底。
+         树洞本来就是顶栏固定 + 内容滚动，保持不变。 */
+      .shop-panel, .activity-panel, .my-panel {
+        display: flex; flex-direction: column;
+        max-height: 100%; min-height: 0;
+        overflow: hidden; padding: 0;
+      }
+      .shop-head, .my-head {
+        flex: none; position: relative; z-index: 2;
+        padding: 20px 20px 14px;
+        background: linear-gradient(180deg, rgba(20,38,102,0.72), rgba(10,22,64,0.55));
+        border-bottom: 1.5px solid rgba(232,190,106,0.5);
+        box-shadow: 0 12px 24px rgba(2,6,28,0.45);
+      }
+      .shop-head-text h3, .my-head-text h3 { line-height: 1.28; padding-top: 2px; overflow: visible; }
+      .shop-head .coin-balance, .shop-head .hole-close, .my-head .hole-close { flex: none; }
+      .panel-body {
+        flex: 1 1 auto; min-height: 0;
+        overflow-y: auto; overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch; touch-action: pan-y;
+        padding: 16px 20px 22px;
+      }
+      .panel-body > .shop-layout, .panel-body > .activity-layout,
+      .panel-body > .my-stats { margin-top: 0; }
+      /* 左侧分类/活动列表在内容区滚动时也钉住，方便切换 */
+      .shop-tabs { position: sticky; top: 0; align-self: start; }
+      .activity-side { top: 0; }
+      #actSignin, #newbieGift, #actCalendar { scroll-margin-top: 8px; }
+      /* 排行榜：标题/副题/模式页签/关闭键固定，只有榜单滚动 */
+      #lbModal .kicker, #lbModal h3, #lbModal .lb-sub,
+      #lbModal .lb-tabs, #lbModal .close-btn { flex: none; }
+      #lbModal h3 { line-height: 1.28; overflow: visible; }
+      /* 海报：图片自适应高度，提示和按钮固定在底部不被滚走 */
+      .poster-panel {
+        display: flex; flex-direction: column; align-items: center;
+        max-height: 100%; min-height: 0; overflow: hidden;
+      }
+      .poster-panel img { flex: 0 1 auto; min-height: 0; object-fit: contain; }
+      .poster-hint, .poster-actions { flex: none; }
+      .poster-actions { align-self: stretch; }
+      @media (max-width: 430px) {
+        .shop-head, .my-head { padding: 16px 14px 12px; gap: 8px; }
+        .panel-body { padding: 14px 14px 20px; }
+        .shop-head-text h3 { font-size: 24px; }
+        .shop-head .coin-balance { padding: 6px 12px 6px 8px; gap: 6px; }
+      }
     </style>
   </head>
   <body>
@@ -5367,6 +5416,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
           </button>
         </div>
+        <div class="panel-body">
         <div class="my-stats">
           <div class="my-stat"><span>限时60秒 · 本轮</span><strong id="myTimedToday">0</strong></div>
           <div class="my-stat"><span>限时60秒 · 历史</span><strong id="myTimedBest">0</strong></div>
@@ -5380,6 +5430,7 @@
           <button class="feature-btn" id="myNoticeBtn" type="button"><span class="f-text"><b>摊位公告</b><small>出摊与优惠</small></span></button>
           <button class="feature-btn" id="myDouyinBtn" type="button"><span class="f-text"><b>复制抖音号</b><small>小雨要当鸡爪大王</small></span></button>
           <button class="feature-btn wide" id="myNavBtn" type="button"><span class="f-text"><b>导航到西门夜市</b><small>河北师大西门夜市 · 每晚 17:30–22:30 · 打开地图导航</small></span></button>
+        </div>
         </div>
       </div>
     </div>
@@ -5395,6 +5446,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
           </button>
         </div>
+        <div class="panel-body">
         <div class="shop-layout">
         <div class="shop-tabs" role="group" aria-label="商城分类">
           <button class="shop-tab on" type="button" data-shop-tab="prop">道具</button>
@@ -5406,6 +5458,7 @@
         <div class="shop-main">
         <div class="shop-status" id="shopStatus" role="status" aria-live="polite"></div>
         <div class="shop-grid" id="shopGrid"></div>
+        </div>
         </div>
         </div>
       </div>
@@ -5423,6 +5476,7 @@
           </button>
         </div>
 
+        <div class="panel-body">
         <div class="activity-layout">
           <nav class="activity-side" aria-label="活动列表">
             <button class="act-side-btn on has-dot" type="button" data-act-target="actSignin">每日签到<small>领金币</small></button>
@@ -5451,6 +5505,7 @@
         <div class="cal-head" id="actCalendar"><b id="calTitle">签到日历</b><span>绿色 = 已签到</span></div>
         <div class="cal-grid" id="calGrid"></div>
           </div>
+        </div>
         </div>
       </div>
     </div>
