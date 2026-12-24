@@ -3322,6 +3322,10 @@
         }
         function startGame() {
           if (!playerName) { showNameModal(); return; }
+          /* Ask the server to open a scored session for this game (see
+             beginGameSession below). Fire-and-forget: play starts now, the
+             session is only needed when the score is submitted. */
+          beginGameSession();
           ensureAudio();
           ensureToday();
           todayBestAtStart = todayBest;
@@ -3391,7 +3395,9 @@
           if (playerName) {
             rankLine.textContent = "本局 " + score + " 分上传中…";
             rankLine.classList.add("show");
-            uploadScoreAndRank(score);
+            /* Capture this game's session promise now: restarting right
+               away opens a new session and must not steal this upload. */
+            uploadScoreAndRank(score, gameSessionPromise);
           }
         }
 
@@ -4816,6 +4822,20 @@
            the older logic so the game never breaks. */
         var hasTodayCol = null;
         var hasYesterdayCol = null;
+        /* Anti-cheat score submission: start_game opens a server-side
+           session when a game begins and submit_score validates the final
+           score against that session's real duration before writing the
+           scores row, so a score can no longer be forged by writing the
+           table directly. Until the owner runs the SQL creating those
+           RPCs, start_game fails and uploads fall back to the old direct
+           write below so the game never breaks; once an RPC has succeeded
+           on this phone (remembered across visits) the direct write is
+           never used again. */
+        var RPC_FLAG_KEY = "xiaoyu_rpc_score_v1";
+        var rpcEverSucceeded = false;
+        var gameSession = null;
+        var gameSessionPromise = null;
+        var gameSessionSeq = 0;
 
         function storageGet(key) {
           try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -4825,6 +4845,13 @@
         }
         function storageRemove(key) {
           try { window.localStorage.removeItem(key); } catch (err) {}
+        }
+        rpcEverSucceeded = storageGet(RPC_FLAG_KEY) === "1";
+        function markRpcSucceeded() {
+          if (!rpcEverSucceeded) {
+            rpcEverSucceeded = true;
+            storageSet(RPC_FLAG_KEY, "1");
+          }
         }
         function saveBestLocal() { storageSet(BEST_KEY, String(best)); }
         function saveTodayLocal() {
@@ -4933,6 +4960,78 @@
             if (!res.ok) return httpError(res);
             return res.json();
           });
+        }
+        /* POST a Postgres function via PostgREST. The return shape depends
+           on how the function was declared (bare scalar, object, one-row
+           table, or empty for void), so read text first and parse leniently
+           instead of assuming JSON. */
+        function sbRpc(fnName, body) {
+          return sbFetch("/rest/v1/rpc/" + fnName, { method: "POST", body: body })
+            .then(function (res) {
+              return res.text().then(function (text) {
+                if (!res.ok) {
+                  var err = new Error("http " + res.status);
+                  err.status = res.status;
+                  err.body = text;
+                  throw err;
+                }
+                markRpcSucceeded();
+                if (!text) return null;
+                try { return JSON.parse(text); } catch (parseErr) { return text; }
+              });
+            });
+        }
+        function isMissingRpc(err) {
+          if (!err) return false;
+          var text = (err.body || "") + " " + (err.message || "");
+          return err.status === 404 || /PGRST202|Could not find the function/i.test(text);
+        }
+        /* The session id may come back as a bare uuid string or wrapped in
+           an object / one-row array under any of the usual key names. */
+        function parseSessionId(result) {
+          if (!result) return null;
+          if (typeof result === "string") {
+            var trimmed = result.replace(/^\s+|\s+$/g, "");
+            return trimmed && trimmed.length <= 200 ? trimmed : null;
+          }
+          if (Array.isArray(result)) {
+            return result.length ? parseSessionId(result[0]) : null;
+          }
+          if (typeof result === "object") {
+            var keys = ["session", "session_id", "id", "uuid", "token", "start_game"];
+            for (var i = 0; i < keys.length; i++) {
+              var value = result[keys[i]];
+              if (typeof value === "string" && value) return parseSessionId(value);
+            }
+          }
+          return null;
+        }
+        /* Open the server session for the game that is starting. Resolves
+           to the session id, or null when the RPC is unavailable (not
+           created yet, or the network is down) -- the caller then decides
+           between the legacy direct write and giving up. A missing RPC is
+           not retried; a transient network/5xx failure gets one retry. */
+        function beginGameSession() {
+          var seq = ++gameSessionSeq;
+          gameSession = null;
+          var name = playerName;
+          var attempt = function (attemptsLeft) {
+            return sbRpc("start_game", { p_name: name })
+              .then(function (result) { return parseSessionId(result); })
+              .catch(function (err) {
+                if (attemptsLeft > 1 && !isMissingRpc(err) &&
+                    (!err.status || err.status >= 500)) {
+                  return new Promise(function (resolve) { setTimeout(resolve, 700); })
+                    .then(function () { return attempt(attemptsLeft - 1); });
+                }
+                return null;
+              });
+          };
+          gameSessionPromise = attempt(2).then(function (session) {
+            if (seq === gameSessionSeq) gameSession = session;
+            return session;
+          });
+          return gameSessionPromise;
         }
         function fetchOwnRow() {
           var base = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
@@ -5134,6 +5233,14 @@
            previously failed upload is recovered on the next sync too. Sync calls
            pass no game score, so a historical best never leaks into today. */
         function uploadOnce(gameScore) {
+          /* Legacy direct write. Once the RPC path has worked on this
+             phone it must never run again, or the anti-cheat session
+             check could be bypassed through the recovery syncs. */
+          if (rpcEverSucceeded) {
+            var err = new Error("rpc score submission active");
+            err.rpcActive = true;
+            return Promise.reject(err);
+          }
           ensureToday();
           return fetchOwnRow().then(function (row) {
             var targetBest = Math.max(row ? row.score : 0, best || 0, gameScore || 0);
@@ -5150,29 +5257,148 @@
         }
         function uploadWithRetry(gameScore, attemptsLeft) {
           return uploadOnce(gameScore).catch(function (err) {
-            if (attemptsLeft <= 1) throw err;
+            if (attemptsLeft <= 1 || (err && err.rpcActive)) throw err;
             var delay = attemptsLeft >= 3 ? 900 : 2200;
             return new Promise(function (resolve) { setTimeout(resolve, delay); })
               .then(function () { return uploadWithRetry(gameScore, attemptsLeft - 1); });
           });
         }
+        /* submit_score's return shape is the server's choice, so read it
+           leniently: an explicit ok/success/accepted=false (or an error
+           string) means the score was rejected; rank and the cloud bests
+           are picked up when present and otherwise re-read from the scores
+           row, which is authoritative either way. A bare scalar return is
+           ambiguous (rank? accepted score?) and is ignored on purpose. */
+        function numOrNull(value) {
+          var n = typeof value === "number" ? value
+            : (typeof value === "string" && value !== "" ? Number(value) : NaN);
+          return isNaN(n) ? null : n;
+        }
+        function firstNum(obj, keys) {
+          for (var i = 0; i < keys.length; i++) {
+            var n = numOrNull(obj[keys[i]]);
+            if (n !== null) return n;
+          }
+          return null;
+        }
+        function parseSubmitResult(result) {
+          var info = { rank: null, score: null, todayScore: null, rejected: false };
+          if (Array.isArray(result)) result = result.length ? result[0] : null;
+          if (!result || typeof result !== "object") return info;
+          if (result.ok === false || result.success === false || result.accepted === false) {
+            info.rejected = true;
+          }
+          if (typeof result.error === "string" && result.error) info.rejected = true;
+          info.rank = firstNum(result, ["rank", "my_rank", "position"]);
+          info.score = firstNum(result, ["score", "best", "best_score", "history_best", "history_score"]);
+          info.todayScore = firstNum(result, ["today_score", "today_best", "today"]);
+          return info;
+        }
+        /* Retry only failures that may not have reached the server
+           (network drop, 5xx). A 4xx is the server's verdict on this
+           session/score and retrying cannot change it. If a retry finds
+           the session already consumed, the first attempt did land and
+           the caller reconciles against the scores row. */
+        function submitScoreRpc(session, finalScore, attemptsLeft) {
+          return sbRpc("submit_score", { p_session: session, p_score: finalScore })
+            .catch(function (err) {
+              if (attemptsLeft > 1 && (!err.status || err.status >= 500)) {
+                var delay = attemptsLeft >= 3 ? 800 : 2000;
+                return new Promise(function (resolve) { setTimeout(resolve, delay); })
+                  .then(function () { return submitScoreRpc(session, finalScore, attemptsLeft - 1); });
+              }
+              err.submitFailed = true;
+              throw err;
+            });
+        }
         var uploadSeq = 0;
-        function uploadScoreAndRank(finalScore) {
+        function uploadScoreAndRank(finalScore, sessionPromise) {
           var seq = ++uploadSeq;
           function stillCurrent() { return seq === uploadSeq && state === "over"; }
-          uploadWithRetry(finalScore, 3).then(function (cloud) {
+          function showUploaded(cloud, knownRank) {
             if (cloud.score > best) { best = cloud.score; saveBestLocal(); }
             if (cloud.todayScore > todayBest) { todayBest = cloud.todayScore; saveTodayLocal(); }
             updateHUD(false);
-            if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
             var todayMode = hasTodayCol !== false;
-            return fetchMyRank(todayMode ? cloud.todayScore : cloud.score, todayMode).then(function (rank) {
-              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + (todayMode ? "本轮榜" : "排行榜") + "第 " + rank + " 名";
+            var boardName = todayMode ? "本轮榜" : "排行榜";
+            if (knownRank && knownRank > 0) {
+              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + boardName + "第 " + knownRank + " 名";
+              return Promise.resolve(null);
+            }
+            var myValue = todayMode ? cloud.todayScore : cloud.score;
+            if (!(myValue > 0)) {
+              if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
+              return Promise.resolve(null);
+            }
+            if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
+            return fetchMyRank(myValue, todayMode).then(function (rank) {
+              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + boardName + "第 " + rank + " 名";
             }, function () {
               if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
             });
-          }).catch(function () {
-            if (stillCurrent()) rankLine.textContent = "分数没传上去，检查网络；下次打开游戏会自动补传";
+          }
+          function showRejected() {
+            if (stillCurrent()) rankLine.textContent = "本局分数未通过校验，没有计入排行榜";
+          }
+          function rpcSubmit(session) {
+            return submitScoreRpc(session, finalScore, 3).then(function (result) {
+              var info = parseSubmitResult(result);
+              if (info.rejected) { showRejected(); return null; }
+              return fetchOwnRow().then(function (row) {
+                return showUploaded({
+                  score: Math.max(row ? row.score : 0, info.score || 0),
+                  todayScore: Math.max(rowTodayScore(row), info.todayScore || 0)
+                }, info.rank);
+              }, function () {
+                if (info.score !== null || info.todayScore !== null) {
+                  return showUploaded(
+                    { score: info.score || 0, todayScore: info.todayScore || 0 }, info.rank);
+                }
+                if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
+                return null;
+              });
+            }).catch(function (err) {
+              /* The submit may have landed while its response was lost
+                 (the retry then finds the session consumed). If the cloud
+                 row already covers this score, the board is correct and
+                 the upload counts as done; a 4xx with no such row is a
+                 genuine rejection, anything else a network failure. */
+              return fetchOwnRow().then(function (row) {
+                var covered = row && (hasTodayCol === false
+                  ? row.score >= finalScore
+                  : rowTodayScore(row) >= finalScore);
+                if (covered) {
+                  return showUploaded(
+                    { score: row.score, todayScore: rowTodayScore(row) }, null);
+                }
+                throw err;
+              }, function () { throw err; });
+            });
+          }
+          /* Prefer the validated RPC submission. The legacy direct write
+             is only a fallback for while the RPCs do not exist yet: no
+             session and no RPC success ever seen on this phone. Once an
+             RPC has succeeded, a missing session or a failed submit is
+             reported, never routed around. */
+          Promise.resolve(sessionPromise).then(function (session) {
+            if (session) return rpcSubmit(session);
+            if (rpcEverSucceeded) {
+              var err = new Error("no game session");
+              err.noSession = true;
+              throw err;
+            }
+            return uploadWithRetry(finalScore, 3).then(function (cloud) {
+              return showUploaded(cloud, null);
+            });
+          }).catch(function (err) {
+            if (!stillCurrent()) return;
+            if (err && err.submitFailed && err.status >= 400 && err.status < 500) {
+              showRejected();
+            } else if (err && (err.submitFailed || err.noSession || err.rpcActive)) {
+              rankLine.textContent = "分数没传上去，检查网络，再打一局试试";
+            } else {
+              rankLine.textContent = "分数没传上去，检查网络；下次打开游戏会自动补传";
+            }
           });
         }
 
@@ -5272,10 +5498,12 @@
         function loadLeaderboard() {
           lbState("正在拉排行榜…");
           ensureToday();
-          // if this phone's bests never reached the cloud, push them before reading
+          // if this phone's bests never reached the cloud, push them before
+          // reading (legacy direct write only; once RPC submission is
+          // active, scores reach the cloud solely through submit_score)
           var syncPromise = playerName ? fetchOwnRow().then(function (row) {
-            if (!row ? (best > 0 || todayBest > 0)
-                     : (best > row.score || todayBest > rowTodayScore(row))) {
+            if (!rpcEverSucceeded && (!row ? (best > 0 || todayBest > 0)
+                     : (best > row.score || todayBest > rowTodayScore(row)))) {
               return uploadWithRetry(0, 2);
             }
             return null;
@@ -6291,15 +6519,17 @@
             playerName = stored;
             showPlayerChip();
             // sync both ways: pull a higher cloud best down, and push a higher
-            // local best up (recovers a score whose upload failed last time)
+            // local best up (recovers a score whose upload failed last time;
+            // legacy direct write only -- once RPC submission is active a
+            // score reaches the cloud solely through submit_score)
             fetchOwnRow().then(function (row) {
               if (row && row.score > best) { best = row.score; saveBestLocal(); }
               if (row && rowTodayScore(row) > todayBest) {
                 todayBest = rowTodayScore(row); saveTodayLocal();
               }
               updateHUD(false);
-              if (!row ? (best > 0 || todayBest > 0)
-                       : (best > row.score || todayBest > rowTodayScore(row))) {
+              if (!rpcEverSucceeded && (!row ? (best > 0 || todayBest > 0)
+                       : (best > row.score || todayBest > rowTodayScore(row)))) {
                 return uploadWithRetry(0, 2);
               }
             }).catch(function () { /* offline: game still works */ });

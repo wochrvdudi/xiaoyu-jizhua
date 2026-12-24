@@ -33,7 +33,7 @@ const URL_="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/scores?select=name,
 const KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function enter(){
-  const v=document.getElementById("pw").value.trim();
+  const v=document.getElementById("pw").value.trim();window._pw=v;
   if(await sha(v)!=="a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
@@ -67,14 +67,18 @@ async function loadPosts(){
     +"<button style='flex:1;margin:0;padding:10px;letter-spacing:0' onclick=\"delPost('"+d.id+"')\">删帖</button></div></div>").join("");
 }
 async function pinPost(id,val){
-  const r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"PATCH",headers:H,body:JSON.stringify({pinned:val})});
+  let r=await fetch(BASE+"rpc/admin_pin_post",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_id:id,p_pinned:val})});
+  if(!r.ok)r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"PATCH",headers:H,body:JSON.stringify({pinned:val})});
   if(r.ok)loadPosts();else alert("置顶失败，可能还没开通");
 }
 async function delPost(id){
   if(!confirm("确定删掉这条帖子？删了就没了"))return;
-  await fetch(BASE+"treehole_comments?post_id=eq."+id,{method:"DELETE",headers:H});
-  await fetch(BASE+"treehole_likes?post_id=eq."+id,{method:"DELETE",headers:H});
-  const r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"DELETE",headers:H});
+  let r=await fetch(BASE+"rpc/admin_delete_post",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_id:id})});
+  if(!r.ok){
+    await fetch(BASE+"treehole_comments?post_id=eq."+id,{method:"DELETE",headers:H});
+    await fetch(BASE+"treehole_likes?post_id=eq."+id,{method:"DELETE",headers:H});
+    r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"DELETE",headers:H});
+  }
   if(r.ok)loadPosts();else alert("删帖失败，可能还没开通");
 }
 </script></body></html>
