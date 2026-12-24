@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225d';
+      var BUILD_VERSION = '20261225e';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -265,8 +265,9 @@
         100% { opacity: 0; transform: translate(-50%, -62%) scale(0.99); }
       }
 
-      /* human challenge prompt: a compact pill tucked under the HUD so it
-         never covers the falling items, with a 2s countdown bar */
+      /* human challenge prompt: a big urgent pill tucked under the HUD so
+         it never covers the falling items, with a 2s countdown bar.
+         Failing costs a life, so it has to be impossible to miss. */
       .challenge {
         position: absolute;
         left: 50%;
@@ -274,43 +275,60 @@
         transform: translateX(-50%);
         z-index: 7;
         pointer-events: none;
-        padding: 7px 20px 10px;
+        max-width: 94%;
+        padding: 9px 26px 12px;
         border-radius: 999px;
-        border: 3px solid #fff1cf;
+        border: 4px solid #ffe45c;
         background: linear-gradient(180deg, #ff9a3c 0%, #f06423 55%, #d63a1f 100%);
         color: #fffdf4;
         font-family: var(--serif);
-        font-size: clamp(21px, 6vw, 27px);
+        font-size: clamp(24px, 6.8vw, 32px);
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
+        text-align: center;
         white-space: nowrap;
         text-shadow: 0 2px 0 rgba(140, 40, 8, 0.65);
         box-shadow:
           inset 0 3px 0 rgba(255, 240, 200, 0.65),
           inset 0 -8px 14px rgba(140, 29, 16, 0.35),
           0 6px 0 rgba(140, 29, 16, 0.9),
+          0 0 0 3px rgba(214, 58, 31, 0.75),
+          0 0 38px rgba(255, 228, 92, 0.75),
           0 18px 34px rgba(20, 6, 26, 0.5);
       }
       .challenge[hidden] { display: none; }
-      .challenge.show { animation: challengePop 0.22s ease, challengePulse 0.5s ease 0.22s infinite alternate; }
+      .challenge.show { animation: challengePop 0.22s ease, challengePulse 0.38s ease 0.22s infinite alternate; }
       @keyframes challengePop {
         from { transform: translateX(-50%) scale(0.7); opacity: 0; }
         to { transform: translateX(-50%) scale(1); opacity: 1; }
       }
       @keyframes challengePulse {
         from { transform: translateX(-50%) scale(1); }
-        to { transform: translateX(-50%) scale(1.07); }
+        to { transform: translateX(-50%) scale(1.09); }
+      }
+      .challenge-sub {
+        display: block;
+        margin-top: 1px;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-indent: 0.14em;
+        color: #ffe9b0;
+        text-shadow: 0 1px 0 rgba(140, 40, 8, 0.8);
       }
       .challenge.pass { background: linear-gradient(180deg, #57b84a, #2e7d32); animation: none; }
       .challenge.fail {
-        background: linear-gradient(180deg, rgba(70, 58, 96, 0.94), rgba(42, 34, 66, 0.94));
+        background: linear-gradient(180deg, #8c1d10, #5c0f08);
+        border-color: #ff9d85;
         animation: none;
-        font-size: 18px;
+        font-size: clamp(21px, 6vw, 27px);
       }
+      .challenge.pass .challenge-sub, .challenge.fail .challenge-sub { display: none; }
       .challenge-bar {
         display: block;
-        height: 5px;
-        margin-top: 4px;
+        height: 7px;
+        margin-top: 5px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.35);
         overflow: hidden;
@@ -2996,7 +3014,7 @@
       <section class="stage" id="stage">
         <canvas id="game" aria-label="接炸鸡爪游戏画面：左右拖动奶娃，张大嘴接住掉落的炸鸡爪，躲开辣椒"></canvas>
         <div class="banner" id="banner"></div>
-        <div class="challenge" id="challenge" role="status" aria-live="assertive" hidden><span id="challengeText"></span><span class="challenge-bar" aria-hidden="true"><i></i></span></div>
+        <div class="challenge" id="challenge" role="status" aria-live="assertive" hidden><span id="challengeText"></span><span class="challenge-sub">2 秒内完成 · 失败扣一条命</span><span class="challenge-bar" aria-hidden="true"><i></i></span></div>
         <div class="challenge-ring" id="challengeRing" hidden aria-hidden="true"></div>
         <div class="challenge-zone" id="challengeZone" hidden aria-hidden="true"></div>
         <div class="hud-bar" id="hudBar" aria-label="游戏状态">
@@ -3021,7 +3039,7 @@
         <div class="overlay" id="overlay" data-state="ready">
           <div class="kicker" id="ovKicker">小雨炸鸡爪</div>
           <h2 id="ovTitle">接炸鸡爪</h2>
-          <p class="desc" id="ovDesc">拖动奶娃张大嘴接住炸鸡爪，火候越旺掉得越快，撑得越久分越高！</p>
+          <p class="desc" id="ovDesc">拖动奶娃张大嘴接住炸鸡爪，火候越旺掉得越快！随机真人挑战要在 2 秒内完成，失败扣一条命。</p>
           <div class="player-chip" id="playerChip" hidden>玩家 · <strong id="playerNameText"></strong></div>
           <div class="best-line" id="bestLine">本轮最高 <b>0</b> · 历史最高 <b>0</b></div>
           <div class="rules" id="ovRules">
@@ -3041,7 +3059,7 @@
               <span class="ico" aria-hidden="true">
                 <svg viewBox="0 0 48 48"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a66"/><stop offset=".55" stop-color="#e83a2e"/><stop offset="1" stop-color="#c02218"/></linearGradient></defs><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="url(#hg)" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="16.5" cy="16" rx="4.4" ry="2.8" fill="#ffffff" opacity=".55" transform="rotate(-28 16.5 16)"/></svg>
               </span>
-              <span>漏接扣一条命<br /><b>共三条命</b></span>
+              <span>漏接、挑战失败<br /><b>各扣一条命</b></span>
             </div>
           </div>
           <div class="final-stats" id="finalStats">
@@ -3276,12 +3294,14 @@
            sitting beside the machine occasionally answering prompts,
            also has to keep steering the catcher into zones only the
            real screen names, at human reaction speed, all run long.
-           Failing costs nothing but the tally. */
+           Failing a challenge costs one life, same as a missed foot:
+           three fails (or misses, in any mix) end the run. */
         var runChallenges = 0, runZoneChallenges = 0;
         var runChallengeFails = 0, lastChallengeReaction = 0;
         var challengeReactions = [];
         var challenge = null, nextChallengeAt = Infinity, lastChallengeType = "";
         var challengeSeq = 0;
+        var overReason = ""; // "" | "miss" | "challenge": what took the last life
         var elapsed = 0, spawnTimer = 0, spiceTimer = 0, shake = 0, flashRed = 0, flashGold = 0;
         var items = [], particles = [], floaters = [];
         var plate = { x: 210, targetX: 210, tilt: 0, stack: 0, w: 122, chomp: 0 };
@@ -3447,8 +3467,9 @@
         function sndChili() { tone(320, 0.34, "sawtooth", 0.14, 110); sizzle(0.3, 0.07); }
         function sndMiss() { tone(150, 0.28, "sine", 0.26, 62); }
         function sndLevel() { tone(660, 0.13, "triangle", 0.2); tone(990, 0.2, "triangle", 0.2, null, 0.11); }
-        function sndChallenge() { tone(1175, 0.1, "square", 0.12); tone(1175, 0.1, "square", 0.12, null, 0.14); }
+        function sndChallenge() { tone(1175, 0.1, "square", 0.13); tone(1175, 0.1, "square", 0.13, null, 0.14); tone(1568, 0.14, "square", 0.13, null, 0.28); }
         function sndChallengePass() { tone(880, 0.1, "triangle", 0.2); tone(1319, 0.16, "triangle", 0.2, null, 0.08); }
+        function sndChallengeFail() { tone(440, 0.16, "sawtooth", 0.16, 330); tone(294, 0.3, "sawtooth", 0.16, 185, 0.15); }
         function sndStart() { tone(523, 0.12, "triangle", 0.2); tone(659, 0.12, "triangle", 0.2, null, 0.1); tone(784, 0.22, "triangle", 0.22, null, 0.2); }
         function sndOver() { tone(392, 0.24, "triangle", 0.2); tone(330, 0.24, "triangle", 0.2, null, 0.22); tone(262, 0.42, "triangle", 0.22, null, 0.44); }
         function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
@@ -3737,9 +3758,10 @@
            a leaderboard-worthy run is at stake. Most prompts are
            position challenges -- move the baby into the left, centre
            or right third of its range within 2 seconds -- with tap
-           and swipe prompts mixed in. The game does not pause and
-           failing costs no points or lives -- only the tally is kept.
-           Passes and reaction times are reported with report_progress
+           and swipe prompts mixed in. The game does not pause, and
+           failing to answer in 2 seconds costs one life; losing the
+           last life this way ends the run. Passes and reaction times
+           are reported with report_progress
            so the server can check that a human was really at the
            screen, steering to named zones, all run. */
         function scheduleNextChallenge(fromElapsed) {
@@ -3849,6 +3871,7 @@
             challengeZone.hidden = true;
           }
           sndChallenge();
+          buzz([40, 50, 40]);
         }
         function finishChallenge(passed, reactionMs) {
           if (!challenge) return;
@@ -3868,14 +3891,31 @@
             sndChallengePass();
             buzz(25);
           } else {
+            /* A missed prompt costs one life, exactly like a dropped
+               foot. Losing the last life this way ends the run after
+               a beat, so the player sees why before the settlement. */
             runChallengeFails += 1;
-            challengeText.textContent = "没赶上，没关系";
+            lives = Math.max(0, lives - 1);
+            combo = 0;
+            shake = Math.max(shake, 0.45);
+            flashRed = Math.max(flashRed, 0.5);
+            renderHearts(lives);
+            updateHUD(false);
+            challengeText.textContent = lives > 0
+              ? "挑战失败，扣一条命！还剩 " + lives + " 条"
+              : "挑战失败，最后一条命没了！";
             challengeEl.classList.add("fail");
+            sndChallengeFail();
+            buzz(140);
+            if (lives <= 0 && overTimer < 0) {
+              overReason = "challenge";
+              overTimer = 0.95;
+            }
           }
           challengeEl.hidden = false;
           setTimeout(function () {
             if (seq === challengeSeq && !challenge) hideChallenge();
-          }, passed ? 650 : 550);
+          }, passed ? 650 : 950);
         }
         /* A pass counts only at a human reaction speed: inputs inside
            the first 120ms are anticipatory or accidental (the prompt
@@ -3913,6 +3953,12 @@
           }
         }
         function updateChallenge() {
+          if (overTimer >= 0) {
+            /* the run is already ending: an open prompt neither
+               passes nor takes another life */
+            if (challenge) clearChallenge();
+            return;
+          }
           if (challenge) {
             if (performance.now() - challenge.startedMs > 2000) {
               finishChallenge(false, 0);
@@ -3951,6 +3997,7 @@
           runChallenges = 0; runZoneChallenges = 0;
           runChallengeFails = 0; lastChallengeReaction = 0;
           challengeReactions = []; lastChallengeType = "";
+          overReason = "";
           clearChallenge();
           scheduleNextChallenge(0);
           elapsed = 0; spawnTimer = 0.35; spiceTimer = 0; shake = 0;
@@ -3984,16 +4031,25 @@
         }
         function pauseGame() {
           if (state !== "playing") return;
+          /* already losing the last life: let the settlement land
+             instead of pausing (or dodging) mid-death */
+          if (overTimer >= 0) return;
+          /* Pausing cannot be used to read a prompt at leisure (or hand
+             it to an AI): pausing mid-challenge fails it and costs a
+             life, same as letting the 2 seconds run out. If that was
+             the last life the run ends instead of pausing. */
+          var failedByPause = !!challenge;
+          if (challenge) finishChallenge(false, 0);
+          if (overTimer >= 0) return;
           state = "paused";
-          /* pausing cannot be used to read a prompt at leisure (or hand
-             it to an AI): an open challenge fails, silently */
-          if (challenge) { runChallengeFails += 1; clearChallenge(); }
           stopProgressReports();
           stopBgm();
           setPauseIcon(true);
           ovKicker.textContent = "休 息 一 下";
           ovTitle.textContent = "暂停中";
-          ovDesc.textContent = "油锅先关小火，回来接着接。";
+          ovDesc.textContent = failedByPause
+            ? "挑战中暂停，挑战失败扣一条命，还剩 " + lives + " 条。回来接着接。"
+            : "油锅先关小火，回来接着接。";
           ovRules.style.display = "none";
           finalStats.classList.remove("show");
           newRecord.classList.remove("show");
@@ -4026,11 +4082,20 @@
           if (score > todayBest) todayBest = score;
           updateHUD(false);
           ovKicker.textContent = "收 摊 啦";
-          ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
-          ovDesc.textContent =
-            score >= 500 ? "奶娃都吃撑了，隔壁摊位都看呆了。" :
-            score >= 250 ? "这手速，摊主都想请你来帮忙。" :
-            "鸡爪落地不可怕，火候还没摸透而已。";
+          if (overReason === "challenge") {
+            ovTitle.textContent = "挑战失败！";
+            ovDesc.textContent = "真人挑战没在 2 秒内完成，挑战失败扣掉最后一条命，本局结束。" +
+              (runChallengeFails > 1 ? "本局共挑战失败 " + runChallengeFails + " 次。" : "");
+          } else {
+            ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
+            ovDesc.textContent =
+              (score >= 500 ? "奶娃都吃撑了，隔壁摊位都看呆了。" :
+              score >= 250 ? "这手速，摊主都想请你来帮忙。" :
+              "鸡爪落地不可怕，火候还没摸透而已。") +
+              (runChallengeFails > 0
+                ? "本局挑战失败 " + runChallengeFails + " 次，扣了 " + runChallengeFails + " 条命。"
+                : "");
+          }
           ovRules.style.display = "none";
           finalScore.textContent = score;
           finalCombo.textContent = maxCombo;
@@ -4284,10 +4349,11 @@
             floater(item.x, counterY() - 26, "金爪溜了", "#ffd166", 18);
             return;
           }
+          if (overTimer >= 0) return; // run already ending: no more lives to take
           runMisses += 1;
           combo = 0;
           plate.stack = 0;
-          lives -= 1;
+          lives = Math.max(0, lives - 1);
           shake = Math.max(shake, 0.4);
           flashRed = Math.max(flashRed, 0.35);
           burst(item.x, counterY() + 4, ["#c97b2d", "#9a5a14", "#e8a33d"], 16, 130);
@@ -4296,7 +4362,7 @@
           sndMiss();
           buzz(90);
           updateHUD(false);
-          if (lives <= 0) overTimer = 0.65;
+          if (lives <= 0) { overReason = "miss"; overTimer = 0.65; }
         }
 
         function update(dt) {
