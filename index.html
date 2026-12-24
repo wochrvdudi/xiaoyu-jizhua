@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225c';
+      var BUILD_VERSION = '20261225d';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -341,12 +341,27 @@
         animation: challengeRing 0.45s ease infinite alternate;
       }
       .challenge-ring[hidden] { display: none; }
+      /* target band for position challenges: the third of the baby's
+         range it has to be moved into, lit up while the prompt runs */
+      .challenge-zone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 4;
+        pointer-events: none;
+        border: 3px dashed rgba(255, 228, 92, 0.95);
+        border-radius: 22px;
+        background: linear-gradient(180deg, rgba(255, 228, 92, 0.05), rgba(255, 228, 92, 0.22));
+        box-shadow: inset 0 0 34px rgba(255, 228, 92, 0.28), 0 0 26px rgba(255, 228, 92, 0.4);
+        animation: challengeRing 0.45s ease infinite alternate;
+      }
+      .challenge-zone[hidden] { display: none; }
       @keyframes challengeRing {
         from { opacity: 0.6; }
         to { opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .challenge.show, .challenge-ring { animation: none; }
+        .challenge.show, .challenge-ring, .challenge-zone { animation: none; }
       }
 
       .overlay {
@@ -2983,6 +2998,7 @@
         <div class="banner" id="banner"></div>
         <div class="challenge" id="challenge" role="status" aria-live="assertive" hidden><span id="challengeText"></span><span class="challenge-bar" aria-hidden="true"><i></i></span></div>
         <div class="challenge-ring" id="challengeRing" hidden aria-hidden="true"></div>
+        <div class="challenge-zone" id="challengeZone" hidden aria-hidden="true"></div>
         <div class="hud-bar" id="hudBar" aria-label="游戏状态">
           <div class="hud-row">
             <div class="score-box"><span>分数</span><strong id="scoreVal">0</strong></div>
@@ -3171,6 +3187,7 @@
         var challengeEl = document.getElementById("challenge");
         var challengeText = document.getElementById("challengeText");
         var challengeRing = document.getElementById("challengeRing");
+        var challengeZone = document.getElementById("challengeZone");
         var playerChip = document.getElementById("playerChip");
         var playerNameText = document.getElementById("playerNameText");
         var rankLine = document.getElementById("rankLine");
@@ -3249,15 +3266,19 @@
            movement stands out as scripted). */
         var runCatches = 0, runMisses = 0, runChilis = 0, runMoves = 0;
         var lastMoveDir = 0, lastMoveAt = 0, moveAccum = 0;
-        /* Human challenges (see startChallenge): every 20-35s of play a
-           prompt asks for a tap on the baby or a swipe one way within
-           2s. Passes and each reaction time are tallied here and ride
-           along with report_progress (p_challenges / p_reaction), so a
-           run simulated through the API -- score, tallies and movement
-           trace all fabricated on a schedule -- also has to keep
-           answering prompts it cannot see, at human reaction speed, for
-           the whole run. Failing costs nothing but the tally. */
-        var runChallenges = 0, runChallengeFails = 0, lastChallengeReaction = 0;
+        /* Human challenges (see startChallenge): every 20-35s of play
+           (12-20s once the score passes 1000) a prompt asks the player
+           to move the baby into a named third of its range, tap the
+           baby, or swipe one way, within 2s. Passes are tallied here
+           -- position-challenge passes separately -- and ride along
+           with report_progress (p_challenges / p_zone / p_reaction),
+           so a run simulated through the API, even with a human
+           sitting beside the machine occasionally answering prompts,
+           also has to keep steering the catcher into zones only the
+           real screen names, at human reaction speed, all run long.
+           Failing costs nothing but the tally. */
+        var runChallenges = 0, runZoneChallenges = 0;
+        var runChallengeFails = 0, lastChallengeReaction = 0;
         var challengeReactions = [];
         var challenge = null, nextChallengeAt = Infinity, lastChallengeType = "";
         var challengeSeq = 0;
@@ -3711,18 +3732,48 @@
         }
 
         /* ---------- human challenges ----------
-           While playing (never paused), a prompt pops up every 20-35s:
-           tap the baby, or swipe left / right, within 2 seconds. The
-           game does not pause and failing costs no points or lives --
-           only the tally is kept. Passes and reaction times are
-           reported with report_progress so the server can check that a
-           human was really at the screen answering prompts all run. */
+           While playing (never paused), a prompt pops up every 20-35s,
+           tightening to every 12-20s once the score passes 1000, when
+           a leaderboard-worthy run is at stake. Most prompts are
+           position challenges -- move the baby into the left, centre
+           or right third of its range within 2 seconds -- with tap
+           and swipe prompts mixed in. The game does not pause and
+           failing costs no points or lives -- only the tally is kept.
+           Passes and reaction times are reported with report_progress
+           so the server can check that a human was really at the
+           screen, steering to named zones, all run. */
         function scheduleNextChallenge(fromElapsed) {
-          nextChallengeAt = fromElapsed + 20 + Math.random() * 15;
+          nextChallengeAt = fromElapsed + (score > 1000
+            ? 12 + Math.random() * 8
+            : 20 + Math.random() * 15);
+        }
+        /* The baby's range split in thirds: [left, centre, right]. */
+        function challengeZoneBounds(zone) {
+          var range = plateRange();
+          var third = (range[1] - range[0]) / 3;
+          if (zone === "left") return [range[0], range[0] + third];
+          if (zone === "right") return [range[1] - third, range[1]];
+          return [range[0] + third, range[1] - third];
+        }
+        function zoneOfX(x) {
+          var range = plateRange();
+          var third = (range[1] - range[0]) / 3;
+          if (x < range[0] + third) return "left";
+          if (x > range[1] - third) return "right";
+          return "center";
+        }
+        function positionChallengeZone() {
+          if (!challenge || challenge.type.indexOf("zone-") !== 0) return;
+          var bounds = challengeZoneBounds(challenge.type.slice(5));
+          challengeZone.style.left = bounds[0] + "px";
+          challengeZone.style.width = (bounds[1] - bounds[0]) + "px";
+          challengeZone.style.top = (plateY() - 72) + "px";
+          challengeZone.style.height = "144px";
         }
         function hideChallenge() {
           challengeEl.hidden = true;
           challengeRing.hidden = true;
+          challengeZone.hidden = true;
           challengeEl.classList.remove("show", "pass", "fail");
         }
         function clearChallenge() {
@@ -3735,25 +3786,49 @@
             "translate(" + plate.x + "px," + plateY() + "px) translate(-50%,-50%)";
         }
         function startChallenge() {
-          /* never the same prompt twice in a row: the player has to
-             actually read it each time */
-          var types = ["tap", "left", "right"];
-          var choices = [];
-          for (var i = 0; i < types.length; i++) {
-            if (types[i] !== lastChallengeType) choices.push(types[i]);
+          /* Position prompts carry most of the weight (70%), tap and
+             swipe share the rest, and never the same prompt twice in
+             a row: the player has to actually read it each time. A
+             position prompt also never names the third the baby is
+             in or already heading for, so passing always takes a
+             fresh steering input after the prompt appears -- a
+             simulated run with a human only occasionally glancing at
+             the screen cannot drift through it. */
+          var here = zoneOfX(plate.x), heading = zoneOfX(plate.targetX);
+          var zones = ["left", "center", "right"].filter(function (zone) {
+            return zone !== here && zone !== heading &&
+              "zone-" + zone !== lastChallengeType;
+          });
+          var pool = [];
+          zones.forEach(function (zone) {
+            pool.push({ type: "zone-" + zone, weight: 70 / zones.length });
+          });
+          if (lastChallengeType !== "tap") pool.push({ type: "tap", weight: 15 });
+          if (lastChallengeType !== "left") pool.push({ type: "left", weight: 7.5 });
+          if (lastChallengeType !== "right") pool.push({ type: "right", weight: 7.5 });
+          var total = 0, i;
+          for (i = 0; i < pool.length; i++) total += pool[i].weight;
+          var roll = Math.random() * total, type = pool[pool.length - 1].type;
+          for (i = 0; i < pool.length; i++) {
+            roll -= pool[i].weight;
+            if (roll <= 0) { type = pool[i].type; break; }
           }
-          var type = choices[Math.floor(Math.random() * choices.length)];
           lastChallengeType = type;
           challenge = {
             type: type,
             startedMs: performance.now(),
             swipe: 0,
-            lastPointerX: null
+            lastPointerX: null,
+            inputSeen: false
           };
           scheduleNextChallenge(elapsed);
           challengeText.textContent =
             type === "tap" ? "快点奶娃！" :
-            type === "left" ? "← 向左滑！" : "向右滑！ →";
+            type === "left" ? "← 向左滑！" :
+            type === "right" ? "向右滑！ →" :
+            type === "zone-left" ? "← 把奶娃移到左边！" :
+            type === "zone-right" ? "把奶娃移到右边！ →" :
+            "把奶娃移到中间！";
           challengeEl.classList.remove("pass", "fail", "show");
           challengeEl.hidden = false;
           void challengeEl.offsetWidth;
@@ -3764,19 +3839,28 @@
             challengeRing.style.height = ringSize + "px";
             positionChallengeRing();
             challengeRing.hidden = false;
+            challengeZone.hidden = true;
+          } else if (type.indexOf("zone-") === 0) {
+            challengeRing.hidden = true;
+            positionChallengeZone();
+            challengeZone.hidden = false;
           } else {
             challengeRing.hidden = true;
+            challengeZone.hidden = true;
           }
           sndChallenge();
         }
         function finishChallenge(passed, reactionMs) {
           if (!challenge) return;
+          var wasZone = challenge.type.indexOf("zone-") === 0;
           challenge = null;
           challengeRing.hidden = true;
+          challengeZone.hidden = true;
           var seq = ++challengeSeq;
           challengeEl.classList.remove("show", "pass", "fail");
           if (passed) {
             runChallenges += 1;
+            if (wasZone) runZoneChallenges += 1;
             lastChallengeReaction = reactionMs;
             challengeReactions.push(reactionMs);
             challengeText.textContent = "✓ 好快！" + reactionMs + "ms";
@@ -3814,7 +3898,7 @@
           if (dx * dx + dy * dy <= 1) passChallengeIfReady();
         }
         function challengeSwipeInput(dx) {
-          if (!challenge || challenge.type === "tap") return;
+          if (!challenge || (challenge.type !== "left" && challenge.type !== "right")) return;
           challenge.swipe += dx;
           if ((challenge.type === "left" && challenge.swipe <= -44) ||
               (challenge.type === "right" && challenge.swipe >= 44)) {
@@ -3834,12 +3918,28 @@
               finishChallenge(false, 0);
             } else if (challenge.type === "tap") {
               positionChallengeRing();
+            } else if (challenge.type.indexOf("zone-") === 0) {
+              positionChallengeZone();
+              /* entering the named third counts only on a steering
+                 input made after the prompt appeared, so momentum or
+                 a held key from before it cannot pass on its own */
+              if (challenge.inputSeen &&
+                  zoneOfX(plate.x) === challenge.type.slice(5)) {
+                passChallengeIfReady();
+              }
             } else if ((challenge.type === "left" && challenge.swipe <= -44) ||
                        (challenge.type === "right" && challenge.swipe >= 44)) {
               passChallengeIfReady();
             }
-          } else if (elapsed >= nextChallengeAt && overTimer < 0) {
-            startChallenge();
+          } else {
+            /* crossing 1000 pulls a long pending wait into the
+               tighter 12-20s cadence right away */
+            if (score > 1000 && nextChallengeAt - elapsed > 20) {
+              scheduleNextChallenge(elapsed);
+            }
+            if (elapsed >= nextChallengeAt && overTimer < 0) {
+              startChallenge();
+            }
           }
         }
 
@@ -3848,7 +3948,8 @@
           score = 0; lives = 3; combo = 0; maxCombo = 0; level = 1;
           runCatches = 0; runMisses = 0; runChilis = 0; runMoves = 0;
           lastMoveDir = 0; lastMoveAt = 0; moveAccum = 0;
-          runChallenges = 0; runChallengeFails = 0; lastChallengeReaction = 0;
+          runChallenges = 0; runZoneChallenges = 0;
+          runChallengeFails = 0; lastChallengeReaction = 0;
           challengeReactions = []; lastChallengeType = "";
           clearChallenge();
           scheduleNextChallenge(0);
@@ -4010,6 +4111,7 @@
           if (challenge) {
             var rect = stage.getBoundingClientRect();
             var px = e.clientX - rect.left, py = e.clientY - rect.top;
+            challenge.inputSeen = true;
             if (challenge.type === "tap") challengeTap(px, py);
             else { challenge.swipe = 0; challenge.lastPointerX = px; }
           }
@@ -4023,6 +4125,7 @@
             /* swipe challenges measure raw pointer travel, not the
                clamped plate target, so swiping toward the edge the
                baby is already against still counts */
+            if (challenge) challenge.inputSeen = true;
             if (challenge && challenge.type !== "tap") {
               var px = e.clientX - stage.getBoundingClientRect().left;
               if (challenge.lastPointerX === null) {
@@ -4048,8 +4151,8 @@
             else if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
             return;
           }
-          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(-1); challengeKey(-1); } } }
-          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(1); challengeKey(1); } } }
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(-1); if (challenge) challenge.inputSeen = true; challengeKey(-1); } } }
+          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(1); if (challenge) challenge.inputSeen = true; challengeKey(1); } } }
           else if (e.key === "ArrowDown" && state === "playing") {
             /* keyboard stand-in for tapping the baby */
             e.preventDefault();
@@ -5938,8 +6041,10 @@
            position sampled once a second over the interval since the
            last report (integers 0-1000 across the stage width), and
            the human-challenge tally: p_challenges, prompts answered
-           this run, and p_reaction, the latest answer's reaction time
-           in milliseconds (0 until the first pass). Together they let
+           this run, p_zone, how many of those were position prompts
+           (steering the baby into a named third), and p_reaction, the
+           latest answer's reaction time in milliseconds (0 until the
+           first pass). Together they let
            the server cross-check the score against what the catches
            could actually have earned, whether a human was really
            moving the catcher through the positions those catches
@@ -5950,10 +6055,11 @@
            on resume), and any failure is silent so play is never
            disturbed. */
         /* Which report_progress signature the server knows, learned from
-           parameter mismatches: 0 = everything including p_challenges
-           and p_reaction, 1 = full tallies with p_moves and p_trace
-           but no challenge fields, 2 = full tallies without p_trace,
-           3 = tallies without p_moves, 4 = the old two-argument form.
+           parameter mismatches: 0 = everything including p_zone,
+           1 = p_challenges and p_reaction but no p_zone, 2 = full
+           tallies with p_moves and p_trace but no challenge fields,
+           3 = full tallies without p_trace, 4 = tallies without
+           p_moves, 5 = the old two-argument form.
            Remembered
            for this page load only, so the full form is retried on the
            next visit and takes over as soon as the SQL lands. Only a
@@ -5981,19 +6087,20 @@
           var session = gameSession;
           try {
             var body = { p_session: session, p_score: score };
-            if (progressParamTier < 4) {
+            if (progressParamTier < 5) {
               body.p_catches = runCatches;
               body.p_misses = runMisses;
               body.p_chilis = runChilis;
             }
-            if (progressParamTier < 3) body.p_moves = runMoves;
-            if (progressParamTier < 2) body.p_trace = trace;
-            if (progressParamTier < 1) {
+            if (progressParamTier < 4) body.p_moves = runMoves;
+            if (progressParamTier < 3) body.p_trace = trace;
+            if (progressParamTier < 2) {
               body.p_challenges = runChallenges;
               body.p_reaction = lastChallengeReaction;
             }
+            if (progressParamTier < 1) body.p_zone = runZoneChallenges;
             sbRpc("report_progress", body).catch(function (err) {
-              if (progressParamTier < 4 && isParamMismatch(err)) {
+              if (progressParamTier < 5 && isParamMismatch(err)) {
                 progressParamTier += 1;
                 reportProgress(trace);
               }
