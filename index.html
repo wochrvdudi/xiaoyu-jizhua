@@ -1665,7 +1665,7 @@
         appearance: none;
         cursor: pointer;
         min-height: 36px;
-        padding: 6px 12px;
+        padding: 6px 10px;
         border-radius: 999px;
         border: 2px solid #eebd72;
         background: #fff7e0;
@@ -1673,7 +1673,8 @@
         font: inherit;
         font-size: 13.5px;
         font-weight: 700;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
         transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
         touch-action: manipulation;
       }
@@ -2920,7 +2921,7 @@
                 <span class="lb-btn-text">排行榜</span>
                 <span class="lb-btn-sub">前20名 ›</span>
               </button>
-              <button class="hole-btn" id="holeBtn" type="button" aria-label="打开夜市树洞，吐槽分享、评论点赞">
+              <button class="hole-btn" id="holeBtn" type="button" aria-label="打开夜市树洞，聊日常八卦、评论点赞">
                 <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h32a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H20l-9.5 8.5V11a2 2 0 0 1 2-2z" fill="rgba(255,246,223,0.28)"/><circle cx="16" cy="20.5" r="2.1" fill="currentColor" stroke="none"/><circle cx="24" cy="20.5" r="2.1" fill="currentColor" stroke="none"/><circle cx="32" cy="20.5" r="2.1" fill="currentColor" stroke="none"/></svg>
                 <span>夜市树洞</span>
               </button>
@@ -2963,7 +2964,7 @@
           <div class="hole-head-row">
             <div class="hole-head-text">
               <h3 class="hole-title" id="holeTitle">夜市树洞</h3>
-              <div class="hole-sub">吐槽、分享、求助、日常，什么都能聊。说说你的经历，也给别人点个赞。</div>
+              <div class="hole-sub">日常、感情经历、八卦、摊位、互助，什么都能聊。说说你的经历，也给别人点个赞。</div>
             </div>
             <button class="hole-close" id="holeClose" type="button" aria-label="关闭树洞，回到游戏">
               <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
@@ -2974,7 +2975,7 @@
           <form class="hole-composer" id="holeForm">
             <div class="hole-cats" id="holeCats" role="group" aria-label="选择分类"></div>
             <textarea class="hole-textarea" id="holeText" maxlength="280" rows="3"
-                      placeholder="今天想吐槽点什么？或者分享一段你的经历…" aria-label="树洞内容"></textarea>
+                      placeholder="今天想聊点什么？日常、感情经历、八卦都可以…" aria-label="树洞内容"></textarea>
             <div class="hole-composer-foot">
               <label class="hole-anon">
                 <input type="checkbox" id="holeAnon" aria-label="匿名发帖" />
@@ -5992,7 +5993,12 @@
            leaderboard: treehole_posts, treehole_comments, treehole_likes.
            Until those tables exist the panel says so plainly instead of
            pretending a post went through. */
-        var HOLE_CATEGORIES = ["吐槽", "分享", "日常", "求助", "摊位"];
+        var HOLE_CATEGORIES = ["日常", "感情经历", "八卦", "摊位", "互助"];
+        /* posts written under the old category names keep a sensible tag */
+        var HOLE_LEGACY_CATEGORIES = { "吐槽": "日常", "分享": "八卦", "求助": "互助" };
+        function holeCategoryLabel(cat) {
+          return HOLE_LEGACY_CATEGORIES[cat] || cat || "日常";
+        }
         var holeCategory = HOLE_CATEGORIES[0];
         var holePosts = [];
         var holeSort = "new"; /* new | hot */
@@ -6331,7 +6337,7 @@
           }
           var tag = document.createElement("span");
           tag.className = "hole-tag";
-          holeAppendHighlighted(tag, post.category || "日常");
+          holeAppendHighlighted(tag, holeCategoryLabel(post.category));
           top.appendChild(tag);
           card.appendChild(top);
 
@@ -6463,7 +6469,7 @@
           }
           if (holeSearchPosts === null && !holePosts.length) {
             holeFeed.appendChild(holeStateEl("树洞还空着",
-              "第一个来吐槽、分享经历的人就是你，在上面写一句发出去吧。", false));
+              "第一个来聊日常、八卦的人就是你，在上面写一句发出去吧。", false));
             return;
           }
           holeDisplayPosts().forEach(function (post) {
@@ -6520,7 +6526,7 @@
             holeFeed.innerHTML = "";
             if (holeIsMissingTable(err)) {
               holeFeed.appendChild(holeStateEl("树洞正在开窗",
-                "马上就能在这里吐槽、分享、评论和点赞了，稍后再来看看。", true));
+                "马上就能在这里聊日常、八卦、评论和点赞了，稍后再来看看。", true));
             } else {
               holeFeed.appendChild(holeStateEl("没打开树洞",
                 "网络好像不通，检查一下再重新加载。", true));
@@ -6769,7 +6775,7 @@
           if (!playerName) { pendingHoleOpen = true; closeTreehole(); showNameModal(); return; }
           var content = holeText.value.replace(/^\s+|\s+$/g, "");
           if (!content) {
-            holeSetStatus("先写点什么吧，吐槽、分享、日常都可以。", "err");
+            holeSetStatus("先写点什么吧，日常、感情经历、八卦都可以。", "err");
             holeText.focus();
             return;
           }
