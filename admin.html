@@ -24,7 +24,7 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;backg
 <div class="card"><div class="num" id="topToday">-</div><div class="lab">今日最高分</div></div>
 <div class="card"><div class="num" id="topAll">-</div><div class="lab">历史最高分</div></div>
 </div>
-<table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
 <h1 style="margin-top:28px">夜市树洞管理</h1>
 <div id="posts" style="max-width:640px;margin:10px auto"></div>
 </div>
@@ -50,7 +50,7 @@ async function load(){
   document.getElementById("today").textContent=todayRows.length;
   document.getElementById("topToday").textContent=todayRows.length?Math.max(...todayRows.map(d=>d.today_score)):0;
   document.getElementById("topAll").textContent=data.length?Math.max(...data.map(d=>d.score)):0;
-  document.getElementById("rows").innerHTML=data.map(d=>"<tr><td>"+d.name.replace(/</g,"&lt;")+"</td><td>"+(d.today_date===today?d.today_score:0)+"</td><td>"+d.score+"</td></tr>").join("");
+  document.getElementById("rows").innerHTML=data.map(d=>"<tr><td>"+d.name.replace(/</g,"&lt;")+"</td><td>"+(d.today_date===today?d.today_score:0)+"</td><td>"+d.score+"</td><td><button style='margin:0;padding:6px 12px;letter-spacing:0' onclick=\"delPlayer('"+d.name.replace(/'/g,"\\'")+"')\">清掉</button></td></tr>").join("");
 }
 
 const BASE="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/";
@@ -82,5 +82,10 @@ async function delPost(id){
     r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"DELETE",headers:H});
   }
   if(r.ok)loadPosts();else alert("删帖失败，可能还没开通");
+}
+async function delPlayer(name){
+  if(!confirm("确定把玩家「"+name+"」从排行榜清掉？删了就没了"))return;
+  let r=await fetch(BASE+"rpc/admin_delete_player",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_name:name})});
+  if(r.ok)load();else alert("清人失败，可能还没开通");
 }
 </script></body></html>
