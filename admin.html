@@ -34,7 +34,7 @@ const KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function enter(){
   const v=document.getElementById("pw").value.trim();
-  if(await sha(v)!=="92ba5e62bc16b6a3e5e7669dd48035dd0a4cb9151d28b9efbe9bfe89b3fa3c45"){document.getElementById("err").textContent="口令不对";return}
+  if(await sha(v)!=="a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
   load();loadPosts();
@@ -56,12 +56,12 @@ const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json
 function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 async function loadPosts(){
   const box=document.getElementById("posts");
-  let r=await fetch(BASE+"treehole_posts?select=id,author,content,category,pinned,created_at&order=pinned.desc,created_at.desc&limit=100",{headers:H});
+  let r=await fetch(BASE+"treehole_posts?select=id,author_name,content,category,is_anonymous,pinned,created_at&order=pinned.desc,created_at.desc&limit=100",{headers:H});
   if(!r.ok){box.innerHTML="<p style='text-align:center;opacity:.7'>树洞管理还没开通（需要先跑一段开通代码）</p>";return}
   const data=await r.json();
   if(!data.length){box.innerHTML="<p style='text-align:center;opacity:.7'>还没有帖子</p>";return}
   box.innerHTML=data.map(d=>"<div style='background:#141a2e;border:1px solid #232a44;border-radius:14px;padding:14px;margin-bottom:10px'>"
-    +"<div style='font-size:13px;opacity:.75'>"+esc(d.author||"匿名")+" · "+esc(d.category||"")+(d.pinned?" · <b style='color:#ffd977'>置顶中</b>":"")+"</div>"
+    +"<div style='font-size:13px;opacity:.75'>"+esc(d.is_anonymous?"匿名":(d.author_name||"匿名"))+" · "+esc(d.category||"")+(d.pinned?" · <b style='color:#ffd977'>置顶中</b>":"")+"</div>"
     +"<div style='margin:8px 0;line-height:1.5'>"+esc(d.content)+"</div>"
     +"<div style='display:flex;gap:10px'><button style='flex:1;margin:0;padding:10px;letter-spacing:0;background:#8a6d2f;color:#fff' onclick=\"pinPost('"+d.id+"',"+(!d.pinned)+")\">"+(d.pinned?"取消置顶":"置顶")+"</button>"
     +"<button style='flex:1;margin:0;padding:10px;letter-spacing:0' onclick=\"delPost('"+d.id+"')\">删帖</button></div></div>").join("");
