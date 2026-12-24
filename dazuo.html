@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>小雨炸鸡爪大作战</title>
     <script>
-      var BUILD_VERSION = '20261225dz5';
+      var BUILD_VERSION = '20261225dz6';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -5253,8 +5253,7 @@
               </button>
             </div>
           </div>
-          <section class="feature-hub" id="featureHub" aria-label="每日任务、表扬区和摊位入口">
-            <div class="daily-card" id="dailyLine" role="status"></div>
+          <section class="feature-hub" id="featureHub" aria-label="表扬区和摊位入口">
             <button class="praise-card" id="praiseBtn" type="button" aria-label="表扬区，点开查看排行榜">
               <span class="praise-head"><b>表扬区</b><span>查看排行榜 ›</span></span>
               <span class="praise-line" id="praiseYesterday">昨日榜首 · 加载中…</span>
@@ -5375,7 +5374,6 @@
           <div class="my-stat"><span>无尽模式 · 历史</span><strong id="myEndlessBest">0</strong></div>
         </div>
         <div class="my-coins" id="myCoins">金币余额 · 加载中…</div>
-        <div class="daily-card my-daily" id="myDaily"></div>
         <div class="feature-grid my-grid">
           <button class="feature-btn accent" id="myChallengeBtn" type="button"><span class="f-text"><b>好友对战</b><small>复制挑战链接</small></span></button>
           <button class="feature-btn accent2" id="myPosterBtn" type="button"><span class="f-text"><b>分享海报</b><small>生成成绩图</small></span></button>
@@ -5430,8 +5428,6 @@
             <button class="act-side-btn on has-dot" type="button" data-act-target="actSignin">每日签到<small>领金币</small></button>
             <button class="act-side-btn has-dot" type="button" data-act-target="newbieGift">新手礼<small>7天连领</small></button>
             <button class="act-side-btn" type="button" data-act-target="actCalendar">签到日历<small>本月记录</small></button>
-            <button class="act-side-btn" type="button" data-act-target="activityDaily">每日任务<small>送淀粉肠</small></button>
-            <button class="act-side-btn" type="button" data-act-target="actStall">摊位活动<small>限时奖励</small></button>
           </nav>
           <div class="activity-main">
             <section class="activity-poster" aria-label="签到活动海报">
@@ -5454,21 +5450,6 @@
         <section class="signin-card" id="newbieGift" aria-label="新手7天登录礼"></section>
         <div class="cal-head" id="actCalendar"><b id="calTitle">签到日历</b><span>绿色 = 已签到</span></div>
         <div class="cal-grid" id="calGrid"></div>
-        <div class="daily-card activity-daily" id="activityDaily"></div>
-        <div class="cal-head" id="actStall"><b>摊位活动</b><span>领金币奖励</span></div>
-        <div class="activity-list" id="activityList"></div>
-        <button class="admin-toggle" id="adminToggle" type="button">摊主发布活动</button>
-        <form class="admin-form" id="adminForm" hidden>
-          <label>后台口令<input id="adminPw" type="password" autocomplete="off" placeholder="输入后台口令" /></label>
-          <label>活动标题<input id="adminTitle" type="text" maxlength="60" placeholder="比如：周末双倍金币" /></label>
-          <label>活动内容<textarea id="adminContent" rows="3" maxlength="500" placeholder="活动说明，玩家能看到"></textarea></label>
-          <div class="admin-row">
-            <label>奖励金币<input id="adminReward" type="number" min="0" max="10000" step="1" value="50" /></label>
-            <label>持续天数<input id="adminDays" type="number" min="1" max="90" step="1" value="7" /></label>
-          </div>
-          <button class="admin-publish" id="adminPublish" type="submit">发布活动</button>
-          <div class="shop-status" id="adminStatus" role="status" aria-live="polite"></div>
-        </form>
           </div>
         </div>
       </div>
@@ -6497,7 +6478,6 @@
           if (score > todayBest) todayBest = score;
           updateHUD(false);
           ovKicker.textContent = "收 摊 啦";
-          renderDaily();
           var coinEl = document.getElementById("coinLine");
           if (coinEl) {
             coinEl.hidden = false;
@@ -6775,7 +6755,6 @@
             else if (combo >= 5) gain += 5;
             if (doubleTimer > 0) gain *= 2;
             score += gain;
-            addDailyCatch();
             comboMilestone(combo);
             if (score > best) { best = score; saveBestLocal(); }
             ensureToday();
@@ -10229,7 +10208,7 @@
           }
         }
 
-        /* ---------- 大作战 additions: modes, powerups, daily task,
+        /* ---------- 大作战 additions: modes, powerups,
            friend challenge, share poster, stall links ---------- */
         var gameMode = "timed"; /* timed = 限时60秒 | endless = 无尽模式 */
         var runMode = "timed"; /* mode of the run in progress / just ended */
@@ -10243,7 +10222,6 @@
         var modeTimedBtn = document.getElementById("modeTimed");
         var modeEndlessBtn = document.getElementById("modeEndless");
         var vsLine = document.getElementById("vsLine");
-        var dailyLine = document.getElementById("dailyLine");
         var timePill = document.getElementById("timePill");
         var timeVal = document.getElementById("timeVal");
         var powerPill = document.getElementById("powerPill");
@@ -10376,62 +10354,6 @@
           ensureToday();
           if (score > todayBest) { todayBest = score; saveTodayLocal(); }
           updateHUD(true);
-        }
-        /* daily task: catch 500 feet in one game day (17:00 rollover),
-           the stall honours the code shown here for a free 淀粉肠 */
-        var DAILY_KEY = "xiaoyu2_daily_catches";
-        var DAILY_DATE_KEY = "xiaoyu2_daily_date";
-        function dailyCatches() {
-          if (storageGet(DAILY_DATE_KEY) !== todayStr()) return 0;
-          var n = parseInt(storageGet(DAILY_KEY), 10);
-          return isNaN(n) ? 0 : n;
-        }
-        function dailyCode() {
-          var seed = (playerName || "食客") + "|" + todayStr();
-          var h = 0;
-          for (var i = 0; i < seed.length; i++) h = (h * 33 + seed.charCodeAt(i)) >>> 0;
-          var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-          var code = "";
-          for (var j = 0; j < 4; j++) { code += chars[h % chars.length]; h = Math.floor(h / chars.length) + 7; }
-          return "XY-" + code;
-        }
-        function dailyCardHtml(n) {
-          var pct = Math.min(100, Math.round(n / 500 * 100));
-          var html = '<div class="daily-head"><span class="daily-title">每日任务 · 送淀粉肠</span>' +
-            '<span class="daily-count">' + Math.min(n, 500) + ' / 500</span></div>';
-          if (n >= 500) {
-            html += '<div class="daily-sub">今日任务完成！到河北师大西门夜市摊位报码，送淀粉肠一根。</div>' +
-              '<div class="daily-bar"><div class="daily-fill" style="width:100%"></div></div>' +
-              '<div class="daily-code-row"><span class="daily-code">' + dailyCode() + '</span>' +
-              '<button class="daily-copy" type="button">复制兑换码</button></div>';
-          } else {
-            html += '<div class="daily-sub">接满 500 个送淀粉肠一根 · 还差 ' + (500 - n) + ' 个</div>' +
-              '<div class="daily-bar"><div class="daily-fill" style="width:' + pct + '%"></div></div>';
-          }
-          return html;
-        }
-        function renderDaily() {
-          var n = dailyCatches();
-          var html = dailyCardHtml(n);
-          [dailyLine, document.getElementById("myDaily")].forEach(function (el) {
-            if (!el) return;
-            el.innerHTML = html;
-            el.classList.toggle("done", n >= 500);
-          });
-        }
-        document.addEventListener("click", function (e) {
-          if (e.target && e.target.classList && e.target.classList.contains("daily-copy")) {
-            copyText(dailyCode(), "兑换码已复制，到摊位报码送淀粉肠");
-          }
-        });
-        function addDailyCatch() {
-          var n = dailyCatches() + 1;
-          storageSet(DAILY_DATE_KEY, todayStr());
-          storageSet(DAILY_KEY, String(n));
-          if (n === 500) {
-            showBanner("任务完成 · 送淀粉肠！");
-            renderDaily();
-          }
         }
         /* friend challenge: ?vs=名字&vscore=分数&vmode=timed|endless */
         function parseVs() {
@@ -10642,7 +10564,6 @@
           document.getElementById("myTimedBest").textContent = timed.best;
           document.getElementById("myEndlessToday").textContent = endless.today;
           document.getElementById("myEndlessBest").textContent = endless.best;
-          renderDaily();
           renderCoinBalances();
           document.getElementById("myTitleLine").textContent =
             equippedTitle ? "称号 · " + equippedTitle : "";
@@ -10704,7 +10625,7 @@
         /* ---------- coins / shop / skins / activity ----------
            Coins are granted only inside submit_score2 on the server
            (10 score = 1 coin); buying, equipping, consuming, signing
-           in and claiming activity rewards are token-checked RPCs.
+           in are token-checked RPCs.
            Prices here only mirror the server catalog for display. */
         var equippedBaby = "baby_default";
         var equippedFoot = "foot_default";
@@ -11235,7 +11156,7 @@
             });
           });
 
-        /* activity page: sign-in calendar + daily task + activities */
+        /* activity page: daily sign-in, newbie gift, sign-in calendar */
         var activityModal = document.getElementById("activityModal");
         var activityState = null;
         var SIGNIN_REWARDS = [10, 15, 20, 25, 30, 40, 60];
@@ -11354,77 +11275,10 @@
             loadActivity();
           });
         }
-        function renderActivities(list) {
-          var wrap = document.getElementById("activityList");
-          wrap.innerHTML = "";
-          if (!list || !list.length) {
-            var empty = document.createElement("div");
-            empty.className = "activity-empty";
-            empty.textContent = "暂时没有进行中的活动，摊主上新活动会出现在这里。";
-            wrap.appendChild(empty);
-            return;
-          }
-          var claimed = {};
-          ((activityState && activityState.claimed_activity_ids) || [])
-            .forEach(function (id) { claimed[id] = true; });
-          list.forEach(function (act) {
-            var card = document.createElement("div");
-            card.className = "activity-card";
-            var h = document.createElement("h4");
-            h.textContent = act.title;
-            card.appendChild(h);
-            if (act.content) {
-              var p = document.createElement("p");
-              p.textContent = act.content;
-              card.appendChild(p);
-            }
-            var meta = document.createElement("div");
-            meta.className = "activity-meta";
-            var end = act.ends_at ? new Date(act.ends_at) : null;
-            meta.textContent = "奖励 " + (act.reward_coins || 0) + " 金币" +
-              (end && !isNaN(end.getTime())
-                ? " · " + (end.getMonth() + 1) + "月" + end.getDate() + "日截止" : "");
-            card.appendChild(meta);
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "activity-claim";
-            if (claimed[act.id]) {
-              btn.disabled = true;
-              btn.textContent = "已领取";
-            } else {
-              btn.textContent = "领取 " + (act.reward_coins || 0) + " 金币";
-              btn.addEventListener("click", function () {
-                btn.disabled = true;
-                btn.textContent = "领取中…";
-                sbRpc("claim_activity2", {
-                  p_name: playerName, p_token: nameToken(playerName),
-                  p_activity: act.id
-                }).then(function (data) {
-                  if (typeof data.coins === "number") shopState.coins = data.coins;
-                  renderCoinBalances();
-                  showToast(data.already ? "这个活动已经领过了"
-                    : "领到了 " + (data.reward_coins || 0) + " 金币");
-                  loadActivity();
-                }).catch(function () {
-                  showToast("没领成，检查网络再试");
-                  loadActivity();
-                });
-              });
-            }
-            card.appendChild(btn);
-            wrap.appendChild(card);
-          });
-        }
         function loadActivity() {
           renderSigninLadder();
           renderCalendar();
           renderNewbieGift();
-          var dailyEl = document.getElementById("activityDaily");
-          if (dailyEl) {
-            var n = dailyCatches();
-            dailyEl.innerHTML = dailyCardHtml(n);
-            dailyEl.classList.toggle("done", n >= 500);
-          }
           if (!playerName) return;
           sbRpc("get_activity2", {
             p_name: playerName, p_token: nameToken(playerName)
@@ -11435,21 +11289,7 @@
             renderSigninLadder();
             renderCalendar();
             renderNewbieGift();
-            return sbJson("/rest/v1/activities?select=id,title,content,reward_coins,starts_at,ends_at" +
-              "&order=created_at.desc&limit=20");
-          }).then(function (list) {
-            renderActivities(list || []);
-          }).catch(function (err) {
-            var wrap = document.getElementById("activityList");
-            if (wrap) {
-              wrap.innerHTML = "";
-              var empty = document.createElement("div");
-              empty.className = "activity-empty";
-              empty.textContent = isMissingRpc(err)
-                ? "活动还没开通，摊主跑完开通代码就能签到领金币了。"
-                : "活动没加载出来，检查网络再试。";
-              wrap.appendChild(empty);
-            }
+          }).catch(function () {
             var btn = document.getElementById("signinBtn");
             if (btn) { btn.disabled = true; btn.textContent = "签到暂未开通"; }
           });
@@ -11484,40 +11324,6 @@
             loadActivity();
           });
         });
-        document.getElementById("adminToggle").addEventListener("click", function () {
-          var form = document.getElementById("adminForm");
-          form.hidden = !form.hidden;
-        });
-        document.getElementById("adminForm").addEventListener("submit", function (e) {
-          e.preventDefault();
-          var status = document.getElementById("adminStatus");
-          var title = document.getElementById("adminTitle").value.trim();
-          var days = Math.max(1, Math.min(90,
-            parseInt(document.getElementById("adminDays").value, 10) || 7));
-          var now = new Date();
-          var ends = new Date(now.getTime() + days * 86400000);
-          status.textContent = "发布中…";
-          status.className = "shop-status";
-          sbRpc("admin_publish_activity", {
-            p_pw: document.getElementById("adminPw").value,
-            p_title: title,
-            p_content: document.getElementById("adminContent").value,
-            p_reward: parseInt(document.getElementById("adminReward").value, 10) || 0,
-            p_starts: now.toISOString(),
-            p_ends: ends.toISOString()
-          }).then(function () {
-            status.textContent = "发布成功，玩家在活动页能看到了。";
-            document.getElementById("adminTitle").value = "";
-            document.getElementById("adminContent").value = "";
-            loadActivity();
-          }).catch(function (err) {
-            status.textContent = /bad pw/i.test((err && err.body) || "")
-              ? "口令不对，没发布。"
-              : "没发布成，检查内容和网络再试。";
-            status.className = "shop-status err";
-          });
-        });
-
         /* leaderboard mode tabs */
         var lbTabTimed = document.getElementById("lbTabTimed");
         var lbTabEndless = document.getElementById("lbTabEndless");
@@ -11534,7 +11340,6 @@
           lbMode = "endless"; syncLbTabs(); loadLeaderboard();
         });
         parseVs();
-        renderDaily();
         syncLbTabs();
         loadPraise();
         renderCoinBalances();
