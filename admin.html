@@ -34,7 +34,7 @@ const KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function enter(){
   const v=document.getElementById("pw").value.trim();window._pw=v;
-  if(await sha(v)!=="a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3"){document.getElementById("err").textContent="口令不对";return}
+  if(await sha(v)!=="21180183530043eae31ac17a579719893f9c1534adfbeeade5eefc1522b7c08c"){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
   load();loadPosts();
