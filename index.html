@@ -6069,8 +6069,8 @@
             var fetchTop = function (todayMode) {
               var path = todayMode
                 ? "/rest/v1/scores?select=name,score,today_score,today_date&today_date=eq." + todayStr() +
-                  "&today_score=gt.0&order=today_score.desc,updated_at.asc&limit=20"
-                : "/rest/v1/scores?select=name,score&order=score.desc,updated_at.asc&limit=20";
+                  "&today_score=gt.0&order=today_score.desc,name.asc&limit=20"
+                : "/rest/v1/scores?select=name,score&order=score.desc,name.asc&limit=20";
               return sbJson(path).then(function (rows) {
                 if (todayMode) hasTodayCol = true;
                 return { rows: rows || [], todayMode: todayMode };
