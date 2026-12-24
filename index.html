@@ -6,6 +6,41 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
+    <script>
+      var BUILD_VERSION = '20261224c';
+      /* Self-update against WeChat's stale page cache: fetch this page fresh
+         (random query + no-store), compare its version with the one running,
+         and jump once to ?v=<new version> when they differ. Bump the version
+         above on every release and players update themselves. Any failure is
+         silent so the game is never affected. */
+      (function () {
+        try {
+          if (!window.fetch || !/^https?:$/.test(location.protocol)) return;
+          var probe = new URL(location.href);
+          probe.searchParams.set(
+            "_fresh",
+            Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+          );
+          fetch(probe.toString(), { cache: "no-store", credentials: "same-origin" })
+            .then(function (res) { return res.ok ? res.text() : null; })
+            .then(function (html) {
+              if (!html) return;
+              var match = html.match(/BUILD_VERSION\s*=\s*'([^']+)'/);
+              if (!match || !match[1] || match[1] === BUILD_VERSION) return;
+              var remote = match[1];
+              try {
+                if (sessionStorage.getItem("xy-autoupdate") === remote) return;
+                sessionStorage.setItem("xy-autoupdate", remote);
+              } catch (err) { /* storage blocked: still jump once this load */ }
+              var next = new URL(location.href);
+              next.searchParams.delete("_fresh");
+              next.searchParams.set("v", remote);
+              location.replace(next.toString());
+            })
+            .catch(function () { /* offline or blocked: play on as-is */ });
+        } catch (err) { /* never let the update check break the game */ }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
