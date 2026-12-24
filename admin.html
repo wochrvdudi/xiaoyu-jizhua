@@ -24,11 +24,11 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;backg
 <div class="card"><div class="num" id="topToday">-</div><div class="lab">今日最高分</div></div>
 <div class="card"><div class="num" id="topAll">-</div><div class="lab">历史最高分</div></div>
 </div>
-<table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
+<div style="max-height:420px;overflow-y:auto;border:1px solid #232a44;border-radius:14px"><table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
 <h1 style="margin-top:28px">屏蔽词管理</h1>
 <div style="max-width:640px;margin:10px auto"><div style="display:flex;gap:10px"><input id="bwInput" placeholder="输入屏蔽词" style="flex:1"><button style="margin:0;padding:10px 18px;letter-spacing:0" onclick="addBw()">添加</button></div><div id="bwList" style="margin-top:10px"></div></div>
 <h1 style="margin-top:28px">夜市树洞管理</h1>
-<div id="posts" style="max-width:640px;margin:10px auto"></div>
+<div id="posts" style="max-width:640px;margin:10px auto;max-height:520px;overflow-y:auto;padding-right:4px"></div>
 </div>
 <script>
 const URL_="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/scores?select=name,score,today_score,today_date&order=score.desc";
