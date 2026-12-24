@@ -2673,6 +2673,46 @@
         #loader *, #loader *::before, #loader *::after { animation: none !important; }
         #loader, #loader .ld-inner { transition: opacity 0.2s ease; }
       }
+
+      /* Phone / short screens: the "手机拖动盘子" hint flows below the
+         menu buttons instead of pinning to the screen bottom, where it
+         covered the 排行榜 / 夜市树洞 row. The menu may scroll as a
+         fallback so no button is ever clipped out of reach. */
+      @media (max-width: 560px), (max-height: 760px) {
+        .overlay {
+          padding-top: calc(env(safe-area-inset-top, 0px) + 108px);
+          padding-bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 16px);
+          overflow-y: auto;
+          touch-action: pan-y;
+          justify-content: center;
+          justify-content: safe center;
+          scrollbar-width: none;
+        }
+        .overlay::-webkit-scrollbar { display: none; }
+        .overlay > * { flex: none; }
+        .overlay .menu-hint {
+          position: static;
+          transform: none;
+          margin-top: 14px;
+          max-width: 100%;
+          white-space: normal;
+          line-height: 1.5;
+        }
+      }
+      @media (max-height: 700px) {
+        .overlay .kicker { margin-bottom: 5px; }
+        .overlay h2 { font-size: clamp(34px, 9vw, 42px); padding: 6px 28px 9px; }
+        .overlay .desc { margin-top: 9px; padding: 5px 14px; font-size: 13px; line-height: 1.55; }
+        .player-chip { margin-top: 8px; padding: 4px 14px 5px; }
+        .best-line { margin-top: 6px; }
+        .rules { margin-top: 10px; }
+        .rules .row { padding: 7px 5px 6px; font-size: 12px; }
+        .rules .ico { width: 34px; height: 34px; }
+        .rules .ico svg { width: 25px; height: 25px; }
+        .ov-actions { margin-top: 12px; gap: 9px; }
+        .ov-actions .big-btn, .lb-btn, .hole-btn { min-height: 50px; }
+        .overlay .menu-hint { margin-top: 11px; }
+      }
     </style>
   </head>
   <body>
