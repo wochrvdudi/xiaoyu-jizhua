@@ -25,6 +25,8 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;backg
 <div class="card"><div class="num" id="topAll">-</div><div class="lab">历史最高分</div></div>
 </div>
 <table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th></tr></thead><tbody id="rows"></tbody></table>
+<h1 style="margin-top:28px">夜市树洞管理</h1>
+<div id="posts" style="max-width:640px;margin:10px auto"></div>
 </div>
 <script>
 const URL_="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/scores?select=name,score,today_score,today_date&order=score.desc";
@@ -35,7 +37,7 @@ async function enter(){
   if(await sha(v)!=="92ba5e62bc16b6a3e5e7669dd48035dd0a4cb9151d28b9efbe9bfe89b3fa3c45"){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
-  load();
+  load();loadPosts();
 }
 async function load(){
   const r=await fetch(URL_,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
@@ -47,5 +49,32 @@ async function load(){
   document.getElementById("topToday").textContent=todayRows.length?Math.max(...todayRows.map(d=>d.today_score)):0;
   document.getElementById("topAll").textContent=data.length?Math.max(...data.map(d=>d.score)):0;
   document.getElementById("rows").innerHTML=data.map(d=>"<tr><td>"+d.name.replace(/</g,"&lt;")+"</td><td>"+(d.today_date===today?d.today_score:0)+"</td><td>"+d.score+"</td></tr>").join("");
+}
+
+const BASE="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/";
+const H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"};
+function esc(t){return String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+async function loadPosts(){
+  const box=document.getElementById("posts");
+  let r=await fetch(BASE+"treehole_posts?select=id,author,content,category,pinned,created_at&order=pinned.desc,created_at.desc&limit=100",{headers:H});
+  if(!r.ok){box.innerHTML="<p style='text-align:center;opacity:.7'>树洞管理还没开通（需要先跑一段开通代码）</p>";return}
+  const data=await r.json();
+  if(!data.length){box.innerHTML="<p style='text-align:center;opacity:.7'>还没有帖子</p>";return}
+  box.innerHTML=data.map(d=>"<div style='background:#141a2e;border:1px solid #232a44;border-radius:14px;padding:14px;margin-bottom:10px'>"
+    +"<div style='font-size:13px;opacity:.75'>"+esc(d.author||"匿名")+" · "+esc(d.category||"")+(d.pinned?" · <b style='color:#ffd977'>置顶中</b>":"")+"</div>"
+    +"<div style='margin:8px 0;line-height:1.5'>"+esc(d.content)+"</div>"
+    +"<div style='display:flex;gap:10px'><button style='flex:1;margin:0;padding:10px;letter-spacing:0;background:#8a6d2f;color:#fff' onclick=\"pinPost('"+d.id+"',"+(!d.pinned)+")\">"+(d.pinned?"取消置顶":"置顶")+"</button>"
+    +"<button style='flex:1;margin:0;padding:10px;letter-spacing:0' onclick=\"delPost('"+d.id+"')\">删帖</button></div></div>").join("");
+}
+async function pinPost(id,val){
+  const r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"PATCH",headers:H,body:JSON.stringify({pinned:val})});
+  if(r.ok)loadPosts();else alert("置顶失败，可能还没开通");
+}
+async function delPost(id){
+  if(!confirm("确定删掉这条帖子？删了就没了"))return;
+  await fetch(BASE+"treehole_comments?post_id=eq."+id,{method:"DELETE",headers:H});
+  await fetch(BASE+"treehole_likes?post_id=eq."+id,{method:"DELETE",headers:H});
+  const r=await fetch(BASE+"treehole_posts?id=eq."+id,{method:"DELETE",headers:H});
+  if(r.ok)loadPosts();else alert("删帖失败，可能还没开通");
 }
 </script></body></html>
