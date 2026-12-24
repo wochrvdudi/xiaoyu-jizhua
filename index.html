@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225e';
+      var BUILD_VERSION = '20261225f';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -2452,6 +2452,115 @@
         line-height: 1.8;
         color: rgba(122, 82, 40, 0.75);
       }
+      /* post detail: comments live here, not expanded in the feed, so a
+         post with many comments never buries the next one in the list */
+      .hole-post.clickable {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 0.13s ease, box-shadow 0.13s ease;
+      }
+      .hole-post.clickable:active { transform: scale(0.99); }
+      .hole-feed.no-anim .hole-post { animation: none; }
+      .hole-comments-head {
+        margin-bottom: 10px;
+        font-family: var(--serif);
+        font-size: 15px;
+        letter-spacing: 0.12em;
+        color: var(--brown-deep);
+      }
+      .hole-detail {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        background:
+          radial-gradient(rgba(214, 58, 31, 0.07) 1.6px, transparent 1.7px) 0 0 / 22px 22px,
+          linear-gradient(180deg, #fffaf0, var(--cream) 55%, #ffeec9);
+        animation: holeDetailIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.05);
+      }
+      .hole-detail[hidden] { display: none; }
+      @keyframes holeDetailIn {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      .hole-detail-head {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 16px 14px 13px;
+        color: #fff6df;
+        background:
+          radial-gradient(80% 130% at 18% 0%, rgba(255, 209, 102, 0.35), transparent 55%),
+          linear-gradient(180deg, #e8482c 0%, #c62f1a 62%, #a81f10 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 220, 180, 0.5), 0 6px 18px rgba(140, 29, 16, 0.35);
+      }
+      .hole-detail-head::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 9px;
+        background: repeating-linear-gradient(90deg, #d63a1f 0 34px, #fff1cf 34px 68px);
+      }
+      .hole-back {
+        flex: none;
+        appearance: none;
+        cursor: pointer;
+        min-height: 44px;
+        padding: 8px 17px 8px 13px;
+        border-radius: 999px;
+        border: 2.5px solid rgba(255, 241, 207, 0.9);
+        background: rgba(90, 16, 8, 0.35);
+        color: #fff6df;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 rgba(90, 16, 8, 0.8);
+        transition: transform 0.13s ease, filter 0.13s ease;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .hole-back svg { width: 18px; height: 18px; display: block; }
+      .hole-back:hover { filter: brightness(1.15); }
+      .hole-back:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(90, 16, 8, 0.8); }
+      .hole-back:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+      .hole-detail-title {
+        flex: 1;
+        min-width: 0;
+        font-family: var(--serif);
+        font-size: 21px;
+        letter-spacing: 0.16em;
+        text-shadow: 0 2px 0 rgba(110, 19, 12, 0.85);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hole-detail-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        padding: 14px 14px 18px;
+      }
+      .hole-detail-foot {
+        flex: none;
+        padding: 10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        border-top: 2px solid #f0d9a8;
+        background: linear-gradient(180deg, #fffaf0, #ffeec9);
+        box-shadow: 0 -8px 20px rgba(120, 70, 20, 0.14);
+      }
+      .hole-detail-foot .hole-comment-form { margin-top: 0; }
+      .hole-detail-status { min-height: 0; margin-top: 6px; }
+      .hole-detail-status:empty { margin-top: 0; }
       @media (max-width: 430px) {
         #holeModal { padding-left: 8px; padding-right: 8px; }
         .hole-head { padding: 18px 15px 13px; }
@@ -2461,7 +2570,7 @@
         .hole-comment-anon span { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
-        #holeModal .panel, .hole-post { animation: none; }
+        #holeModal .panel, .hole-post, .hole-detail { animation: none; }
         .hole-refresh.spin svg { animation: none; }
       }
 
@@ -3170,6 +3279,33 @@
           <div class="hole-feed" id="holeFeed"></div>
           <div class="hole-foot-note">文明留言，友善互动 · 河北师大西门夜市 · 每晚 17:30–22:30 出摊</div>
         </div>
+        <div class="hole-detail" id="holeDetail" hidden role="dialog" aria-modal="true" aria-label="帖子详情">
+          <div class="hole-detail-head">
+            <button class="hole-back" id="holeDetailBack" type="button" aria-label="返回帖子列表">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L8 12l6.5 7"/></svg>
+              <span>返回</span>
+            </button>
+            <div class="hole-detail-title">帖子详情</div>
+            <button class="hole-close" id="holeDetailClose" type="button" aria-label="关闭树洞，回到游戏">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+            </button>
+          </div>
+          <div class="hole-detail-scroll" id="holeDetailScroll">
+            <div id="holeDetailBody"></div>
+          </div>
+          <form class="hole-detail-foot" id="holeDetailForm">
+            <div class="hole-comment-form">
+              <input class="hole-comment-input" id="holeDetailInput" type="text" maxlength="160"
+                     placeholder="写下你的评论…" aria-label="评论内容" enterkeyhint="send" />
+              <label class="hole-comment-anon" title="匿名评论">
+                <input type="checkbox" id="holeDetailAnon" aria-label="匿名评论" />
+                <span>匿名</span>
+              </label>
+              <button class="hole-send" id="holeDetailSend" type="submit">发送</button>
+            </div>
+            <div class="hole-status hole-detail-status" id="holeDetailStatus" role="status" aria-live="polite"></div>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -3240,6 +3376,16 @@
         var holeSearchClear = document.getElementById("holeSearchClear");
         var holeSearchBtn = document.getElementById("holeSearchBtn");
         var holeSearchMeta = document.getElementById("holeSearchMeta");
+        var holeDetail = document.getElementById("holeDetail");
+        var holeDetailBack = document.getElementById("holeDetailBack");
+        var holeDetailClose = document.getElementById("holeDetailClose");
+        var holeDetailScroll = document.getElementById("holeDetailScroll");
+        var holeDetailBody = document.getElementById("holeDetailBody");
+        var holeDetailForm = document.getElementById("holeDetailForm");
+        var holeDetailInput = document.getElementById("holeDetailInput");
+        var holeDetailAnon = document.getElementById("holeDetailAnon");
+        var holeDetailSend = document.getElementById("holeDetailSend");
+        var holeDetailStatus = document.getElementById("holeDetailStatus");
         var hudBar = document.getElementById("hudBar");
         var safeProbe = document.getElementById("safeProbe");
 
@@ -3247,6 +3393,7 @@
         var nameModalOpen = false;
         var lbModalOpen = false;
         var holeModalOpen = false;
+        var holeDetailOpen = false;
         var pendingHoleOpen = false;
 
         var HEART_SVG =
@@ -4212,7 +4359,10 @@
 
         window.addEventListener("keydown", function (e) {
           if (nameModalOpen || lbModalOpen || holeModalOpen) {
-            if (e.key === "Escape" && holeModalOpen) closeTreehole();
+            if (e.key === "Escape" && holeModalOpen) {
+              if (holeDetailOpen) closeHoleDetail();
+              else closeTreehole();
+            }
             else if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
             return;
           }
@@ -6848,6 +6998,13 @@
         var holeHasPinned = null;
         var holeLastPostAt = 0;
         var holeLastCommentAt = 0;
+        /* the post open in the detail page; comments only render there */
+        var holeDetailPost = null;
+        /* blockwords pulled from Supabase each time the tree hole opens;
+           a post / comment containing one displays as same-length stars */
+        var holeBlockwords = [];
+        var holeBlockwordsSeq = 0;
+        var holeDetailDraftPostId = null;
         var HOLE_AVATAR_COLORS = [
           "linear-gradient(180deg,#ff9a3c,#e8482c)",
           "linear-gradient(180deg,#3cb56b,#17703c)",
@@ -6870,6 +7027,11 @@
         function holeSetStatus(text, kind) {
           holeStatus.textContent = text || "";
           holeStatus.className = "hole-status" + (kind ? " " + kind : "");
+        }
+        function holeDetailSetStatus(text, kind) {
+          holeDetailStatus.textContent = text || "";
+          holeDetailStatus.className =
+            "hole-status hole-detail-status" + (kind ? " " + kind : "");
         }
         function holeIsMissingTable(err) {
           var text = err ? (err.body || "") + " " + (err.message || "") : "";
@@ -6903,7 +7065,6 @@
           row.comments = [];
           row.likeCount = 0;
           row.likedByMe = false;
-          row.expanded = false;
           row.pinned = !!row.pinned;
           return row;
         }
@@ -6985,6 +7146,77 @@
           }
           if (start < value.length) el.appendChild(document.createTextNode(value.slice(start)));
           if (!value.length) el.appendChild(document.createTextNode(""));
+        }
+        function holeIsBlocked(value) {
+          if (!holeBlockwords.length || !value) return false;
+          var lower = value.toLowerCase();
+          for (var i = 0; i < holeBlockwords.length; i++) {
+            if (lower.indexOf(holeBlockwords[i]) !== -1) return true;
+          }
+          return false;
+        }
+        /* Post / comment body text: if it contains a blockword the whole
+           segment becomes asterisks of the same length, otherwise it
+           renders normally (with any search keyword highlighted). */
+        function holeAppendContent(el, text) {
+          var value = String(text == null ? "" : text);
+          if (holeIsBlocked(value)) {
+            el.appendChild(document.createTextNode(
+              new Array(Array.from(value).length + 1).join("*")));
+            return;
+          }
+          holeAppendHighlighted(el, value);
+        }
+        /* Pull the blockword list (blockwords table) when the tree hole
+           opens. The word column name is read leniently so the table can
+           call it word / keyword / text / content. A missing table or a
+           network failure just leaves the current list in place -- the
+           tree hole itself must keep working. When the list changes,
+           whatever is on screen (feed, search results, open detail)
+           re-renders so already-visible posts get masked too. */
+        function loadHoleBlockwords() {
+          var seq = ++holeBlockwordsSeq;
+          sbJson("/rest/v1/blockwords?select=*&limit=1000").then(function (rows) {
+            if (seq !== holeBlockwordsSeq) return;
+            var seen = {};
+            var words = [];
+            (rows || []).forEach(function (row) {
+              var word = "";
+              if (typeof row === "string") {
+                word = row;
+              } else if (row && typeof row === "object") {
+                var keys = ["word", "keyword", "text", "content", "name", "value"];
+                for (var i = 0; i < keys.length && !word; i++) {
+                  if (typeof row[keys[i]] === "string") word = row[keys[i]];
+                }
+                if (!word) {
+                  for (var key in row) {
+                    if (key !== "id" && key !== "created_at" &&
+                        typeof row[key] === "string" && row[key]) {
+                      word = row[key];
+                      break;
+                    }
+                  }
+                }
+              }
+              word = String(word || "").replace(/^\s+|\s+$/g, "").toLowerCase();
+              if (word && !seen[word]) { seen[word] = true; words.push(word); }
+            });
+            if (words.join("\n") === holeBlockwords.join("\n")) return;
+            holeBlockwords = words;
+            if (!holeModalOpen) return;
+            if (holeLoaded || holeSearchPosts !== null) {
+              var top = holeScroll.scrollTop;
+              renderTreeholeFeed(true);
+              holeScroll.scrollTop = top;
+            }
+            if (holeDetailOpen && holeDetailPost) {
+              var detailTop = holeDetailScroll.scrollTop;
+              holeDetailBody.innerHTML = "";
+              holeDetailBody.appendChild(holePostEl(holeDetailPost, true));
+              holeDetailScroll.scrollTop = detailTop;
+            }
+          }).catch(function () { /* no blockwords table yet: show as-is */ });
         }
         function holeRefreshHeatEl(fromEl, post) {
           var node = fromEl;
@@ -7259,15 +7491,21 @@
           meta.appendChild(time);
           var text = document.createElement("div");
           text.className = "hole-comment-text";
-          holeAppendHighlighted(text, comment.content);
+          holeAppendContent(text, comment.content);
           body.appendChild(meta);
           body.appendChild(text);
           row.appendChild(body);
           return row;
         }
-        function holePostEl(post) {
+        /* One post card, two modes. In the feed (inDetail false) it shows
+           only the post, its like count and its comment count -- tapping
+           the card or the comment button opens the detail page. In the
+           detail page the same card carries the full comment list; the
+           comment form lives in the detail footer, always in reach. */
+        function holePostEl(post, inDetail) {
           var card = document.createElement("article");
-          card.className = "hole-post" + (post.pinned ? " pinned" : "");
+          card.className = "hole-post" + (post.pinned ? " pinned" : "") +
+            (inDetail ? "" : " clickable");
 
           var top = document.createElement("div");
           top.className = "hole-post-top";
@@ -7304,7 +7542,7 @@
 
           var content = document.createElement("div");
           content.className = "hole-content";
-          holeAppendHighlighted(content, post.content);
+          holeAppendContent(content, post.content);
           card.appendChild(content);
 
           var actions = document.createElement("div");
@@ -7325,19 +7563,22 @@
           likeBtn.appendChild(likeNum);
           if (post.likedByMe) likeBtn.disabled = true;
           likeBtn.addEventListener("click", function () {
-            likeTreeholePost(post, likeBtn, likeLabel, likeNum);
+            likeTreeholePost(post, likeBtn, likeLabel, likeNum,
+              inDetail ? holeDetailSetStatus : null);
           });
           actions.appendChild(likeBtn);
 
           var commentBtn = document.createElement("button");
           commentBtn.type = "button";
-          commentBtn.className = "hole-act" + (post.expanded ? " open" : "");
-          commentBtn.setAttribute("aria-expanded", post.expanded ? "true" : "false");
+          commentBtn.className = "hole-act" + (inDetail ? " open" : "");
+          commentBtn.setAttribute("aria-label", inDetail
+            ? "写评论"
+            : "查看评论，共 " + post.comments.length + " 条");
           commentBtn.innerHTML = HOLE_COMMENT_SVG;
           var commentLabel = document.createElement("span");
           commentLabel.textContent = "评论";
           var commentNum = document.createElement("span");
-          commentNum.className = "hole-act-num";
+          commentNum.className = "hole-act-num hole-comment-num";
           commentNum.textContent = post.comments.length;
           commentBtn.appendChild(commentLabel);
           commentBtn.appendChild(commentNum);
@@ -7356,71 +7597,46 @@
           }
           card.appendChild(actions);
 
-          var commentsBox = document.createElement("div");
-          commentsBox.className = "hole-comments";
-          commentsBox.hidden = !post.expanded;
-          var commentList = document.createElement("div");
-          commentList.className = "hole-comment-list";
-          if (post.comments.length) {
-            post.comments.forEach(function (comment) {
-              commentList.appendChild(holeCommentEl(comment));
+          if (inDetail) {
+            var commentsBox = document.createElement("div");
+            commentsBox.className = "hole-comments";
+            var commentsHead = document.createElement("div");
+            commentsHead.className = "hole-comments-head";
+            commentsHead.textContent = "全部评论";
+            commentsBox.appendChild(commentsHead);
+            var commentList = document.createElement("div");
+            commentList.className = "hole-comment-list";
+            if (post.comments.length) {
+              post.comments.forEach(function (comment) {
+                commentList.appendChild(holeCommentEl(comment));
+              });
+            } else {
+              var none = document.createElement("div");
+              none.className = "hole-no-comment";
+              none.textContent = "还没有评论，来留第一句吧。";
+              commentList.appendChild(none);
+            }
+            commentsBox.appendChild(commentList);
+            card.appendChild(commentsBox);
+            commentBtn.addEventListener("click", function () {
+              holeDetailInput.focus();
             });
           } else {
-            var none = document.createElement("div");
-            none.className = "hole-no-comment";
-            none.textContent = "还没有评论，来留第一句吧。";
-            commentList.appendChild(none);
+            commentBtn.addEventListener("click", function () {
+              openHoleDetail(post);
+            });
+            card.addEventListener("click", function (e) {
+              /* the like / comment buttons handle their own taps */
+              if (e.target.closest &&
+                  e.target.closest("button, a, input, textarea, label, form")) return;
+              openHoleDetail(post);
+            });
           }
-          commentsBox.appendChild(commentList);
-
-          var form = document.createElement("form");
-          form.className = "hole-comment-form";
-          var input = document.createElement("input");
-          input.className = "hole-comment-input";
-          input.type = "text";
-          input.maxLength = 160;
-          input.placeholder = "写下你的评论…";
-          input.setAttribute("aria-label", "评论内容");
-          input.setAttribute("enterkeyhint", "send");
-          var anonLabel = document.createElement("label");
-          anonLabel.className = "hole-comment-anon";
-          anonLabel.title = "匿名评论";
-          var anonInput = document.createElement("input");
-          anonInput.type = "checkbox";
-          anonInput.setAttribute("aria-label", "匿名评论");
-          var anonText = document.createElement("span");
-          anonText.textContent = "匿名";
-          anonLabel.appendChild(anonInput);
-          anonLabel.appendChild(anonText);
-          var send = document.createElement("button");
-          send.type = "submit";
-          send.className = "hole-send";
-          send.textContent = "发送";
-          form.appendChild(input);
-          form.appendChild(anonLabel);
-          form.appendChild(send);
-          form.addEventListener("submit", function (e) {
-            e.preventDefault();
-            submitTreeholeComment(post, input, anonInput, send, commentList, commentNum);
-          });
-          commentsBox.appendChild(form);
-          card.appendChild(commentsBox);
-
-          commentBtn.addEventListener("click", function () {
-            post.expanded = !post.expanded;
-            commentsBox.hidden = !post.expanded;
-            commentBtn.classList.toggle("open", post.expanded);
-            commentBtn.setAttribute("aria-expanded", post.expanded ? "true" : "false");
-            if (post.expanded) {
-              setTimeout(function () {
-                commentsBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
-              }, 60);
-            }
-          });
           return card;
         }
-        function renderTreeholeFeed() {
+        function renderTreeholeFeed(noAnim) {
           holeRenderSearchMeta();
+          holeFeed.classList.toggle("no-anim", !!noAnim);
           holeFeed.innerHTML = "";
           if (holeSearchPosts !== null && !holeSearchPosts.length) {
             holeFeed.appendChild(holeStateEl("没搜到「" + holeSearchQuery + "」",
@@ -7434,7 +7650,7 @@
             return;
           }
           holeDisplayPosts().forEach(function (post) {
-            holeFeed.appendChild(holePostEl(post));
+            holeFeed.appendChild(holePostEl(post, false));
           });
         }
         function loadTreehole(force) {
@@ -7475,10 +7691,6 @@
           }).then(function (posts) {
             return holeAttachCommentsLikes(posts);
           }).then(function (posts) {
-            /* keep any comment sections the player had open across a refresh */
-            var expandedIds = {};
-            holePosts.forEach(function (p) { if (p.expanded) expandedIds[p.id] = true; });
-            posts.forEach(function (p) { if (expandedIds[p.id]) p.expanded = true; });
             holePosts = posts;
             holeLoaded = true;
             renderTreeholeFeed();
@@ -7585,14 +7797,6 @@
             });
           }).then(function (found) {
             if (seq !== holeSearchSeq) return;
-            var lowerQuery = query.toLowerCase();
-            found.posts.forEach(function (post) {
-              /* open the comments when the match lives in one of them */
-              post.expanded = post.comments.some(function (comment) {
-                return String(comment.content || "").toLowerCase().indexOf(lowerQuery) !== -1 ||
-                  String(comment.author_name || "").toLowerCase().indexOf(lowerQuery) !== -1;
-              });
-            });
             holeSearchQuery = query;
             holeSearchPosts = found.posts;
             holeSearchTotal = found.posts.length;
@@ -7633,16 +7837,50 @@
           holeModal.hidden = false;
           holeRenderCats();
           holeSetStatus("以「" + playerName + "」的身份发帖，打开匿名就不会显示名字。", "");
+          loadHoleBlockwords();
           loadTreehole(false);
+        }
+        /* Detail page: covers the whole panel, list stays underneath at
+           its scroll position. Search results open it the same way. */
+        function openHoleDetail(post) {
+          holeDetailPost = post;
+          if (holeDetailDraftPostId !== post.id) {
+            holeDetailInput.value = "";
+            holeDetailDraftPostId = post.id;
+          }
+          holeDetailSetStatus("", "");
+          holeDetailBody.innerHTML = "";
+          holeDetailBody.appendChild(holePostEl(post, true));
+          holeDetail.hidden = false;
+          holeDetailOpen = true;
+          holeDetailScroll.scrollTop = 0;
+          if (holeDetailBack.focus) {
+            try { holeDetailBack.focus({ preventScroll: true }); }
+            catch (err) { holeDetailBack.focus(); }
+          }
+        }
+        function closeHoleDetail() {
+          if (!holeDetailOpen) return;
+          holeDetailOpen = false;
+          holeDetail.hidden = true;
+          holeDetailPost = null;
+          /* sync like / comment counts changed inside the detail page,
+             keeping the list where the player left it */
+          var top = holeScroll.scrollTop;
+          renderTreeholeFeed(true);
+          holeScroll.scrollTop = top;
         }
         function closeTreehole() {
           holeModalOpen = false;
+          holeDetailOpen = false;
+          holeDetail.hidden = true;
+          holeDetailPost = null;
           holeModal.hidden = true;
           if (document.activeElement && document.activeElement.blur) {
             document.activeElement.blur();
           }
         }
-        function likeTreeholePost(post, btn, label, num) {
+        function likeTreeholePost(post, btn, label, num, statusFn) {
           if (!playerName || post.likedByMe || btn.disabled) return;
           btn.disabled = true;
           post.likedByMe = true;
@@ -7663,25 +7901,26 @@
             label.textContent = "点赞";
             num.textContent = post.likeCount;
             holeRefreshHeatEl(btn, post);
-            holeSetStatus(holeIsMissingTable(err)
+            (statusFn || holeSetStatus)(holeIsMissingTable(err)
               ? "树洞正在开窗，点赞马上就能用了。"
               : "点赞没送出去，检查网络再试。", "err");
           });
         }
-        function submitTreeholeComment(post, input, anonInput, send, listEl, numEl) {
+        function submitTreeholeComment(post, input, anonInput, send, listEl, numEl, statusFn) {
+          var setStatus = statusFn || holeSetStatus;
           var content = input.value.replace(/^\s+|\s+$/g, "");
           if (!content) {
-            holeSetStatus("先写一句评论再发送吧。", "err");
+            setStatus("先写一句评论再发送吧。", "err");
             input.focus();
             return;
           }
           if (Array.from(content).length > 160) {
-            holeSetStatus("评论最多 160 个字，短一点更利落。", "err");
+            setStatus("评论最多 160 个字，短一点更利落。", "err");
             return;
           }
           var now = Date.now();
           if (now - holeLastCommentAt < 3000) {
-            holeSetStatus("发得太快啦，喘口气再发。", "err");
+            setStatus("发得太快啦，喘口气再发。", "err");
             return;
           }
           send.disabled = true;
@@ -7696,9 +7935,13 @@
             numEl.textContent = post.comments.length;
             holeRefreshHeatEl(listEl, post);
             input.value = "";
-            holeSetStatus("评论发出去啦。", "ok");
+            setStatus("评论发出去啦。", "ok");
+            /* bring the new comment into view at the end of the list */
+            holeDetailScroll.scrollTo({
+              top: holeDetailScroll.scrollHeight, behavior: "smooth"
+            });
           }).catch(function (err) {
-            holeSetStatus(holeIsMissingTable(err)
+            setStatus(holeIsMissingTable(err)
               ? "树洞正在开窗，评论马上就能用了。"
               : "评论没发出去，检查网络再试。", "err");
           }).then(function () {
@@ -7790,6 +8033,17 @@
         });
         holeBtn.addEventListener("click", openTreehole);
         holeClose.addEventListener("click", closeTreehole);
+        holeDetailBack.addEventListener("click", closeHoleDetail);
+        holeDetailClose.addEventListener("click", closeTreehole);
+        holeDetailForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!holeDetailPost) return;
+          var listEl = holeDetailBody.querySelector(".hole-comment-list");
+          var numEl = holeDetailBody.querySelector(".hole-comment-num");
+          if (!listEl || !numEl) return;
+          submitTreeholeComment(holeDetailPost, holeDetailInput,
+            holeDetailAnon, holeDetailSend, listEl, numEl, holeDetailSetStatus);
+        });
         holeModal.addEventListener("click", function (e) {
           if (e.target === holeModal) closeTreehole();
         });

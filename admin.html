@@ -25,6 +25,8 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;backg
 <div class="card"><div class="num" id="topAll">-</div><div class="lab">历史最高分</div></div>
 </div>
 <table><thead><tr><th>玩家</th><th>今日最高</th><th>历史最高</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table>
+<h1 style="margin-top:28px">屏蔽词管理</h1>
+<div style="max-width:640px;margin:10px auto"><div style="display:flex;gap:10px"><input id="bwInput" placeholder="输入屏蔽词" style="flex:1"><button style="margin:0;padding:10px 18px;letter-spacing:0" onclick="addBw()">添加</button></div><div id="bwList" style="margin-top:10px"></div></div>
 <h1 style="margin-top:28px">夜市树洞管理</h1>
 <div id="posts" style="max-width:640px;margin:10px auto"></div>
 </div>
@@ -39,7 +41,7 @@ async function enter(){
   if(ok!==true){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
-  load();loadPosts();
+  load();loadPosts();loadBw();
 }
 async function load(){
   const r=await fetch(URL_,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});
@@ -87,5 +89,21 @@ async function delPlayer(name){
   if(!confirm("确定把玩家「"+name+"」从排行榜清掉？删了就没了"))return;
   let r=await fetch(BASE+"rpc/admin_delete_player",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_name:name})});
   if(r.ok)load();else alert("清人失败，可能还没开通");
+}
+async function loadBw(){
+  let r=await fetch(BASE+"blockwords?select=word&order=word",{headers:H});
+  const box=document.getElementById("bwList");
+  if(!r.ok){box.innerHTML="<p style='opacity:.7'>屏蔽词还没开通（需要先跑一段开通代码）</p>";return}
+  const data=await r.json();
+  box.innerHTML=data.length?data.map(d=>"<span style='display:inline-block;background:#141a2e;border:1px solid #232a44;border-radius:999px;padding:6px 12px;margin:0 8px 8px 0'>"+esc(d.word)+" <a href='#' onclick=\"delBw('"+d.word.replace(/'/g,"\\'")+"');return false\" style='color:#ff8a8a'>×</a></span>").join(""):"<p style='opacity:.7'>还没有屏蔽词</p>";
+}
+async function addBw(){
+  const w=document.getElementById("bwInput").value.trim();if(!w)return;
+  let r=await fetch(BASE+"rpc/admin_blockword",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_word:w,p_add:true})});
+  if(r.ok){document.getElementById("bwInput").value="";loadBw()}else alert("添加失败");
+}
+async function delBw(w){
+  let r=await fetch(BASE+"rpc/admin_blockword",{method:"POST",headers:H,body:JSON.stringify({p_pw:window._pw,p_word:w,p_add:false})});
+  if(r.ok)loadBw();else alert("删除失败");
 }
 </script></body></html>
