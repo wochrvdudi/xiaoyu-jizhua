@@ -31,10 +31,12 @@ button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;backg
 <script>
 const URL_="https://klvilgkpdphendnorxcc.supabase.co/rest/v1/scores?select=name,score,today_score,today_date&order=score.desc";
 const KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
-async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+
 async function enter(){
   const v=document.getElementById("pw").value.trim();window._pw=v;
-  if(await sha(v)!=="0bec69fbba2c30d8dd107aa264eb6f607802852bb613a04700a1d36bc89d9017"){document.getElementById("err").textContent="口令不对";return}
+  let r=await fetch(BASE+"rpc/admin_check",{method:"POST",headers:H,body:JSON.stringify({p_pw:v})});
+  let ok=false;try{ok=await r.json()}catch(e){}
+  if(ok!==true){document.getElementById("err").textContent="口令不对";return}
   document.getElementById("gate").style.display="none";
   document.getElementById("main").style.display="block";
   load();loadPosts();
