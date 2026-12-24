@@ -1517,6 +1517,632 @@
       }
 
       /* ============================================================
+         Night-market tree hole: entry button + community panel.
+         Posts / comments / likes live in the same Supabase project
+         as the leaderboard (treehole_* tables).
+         ============================================================ */
+      .ov-sub-actions { display: flex; gap: 10px; width: 100%; }
+      .ov-sub-actions .lb-btn { flex: 1.02; width: auto; min-width: 0; }
+      .ov-sub-actions .lb-btn .lb-btn-sub { display: none; }
+      .hole-btn {
+        position: relative;
+        appearance: none;
+        cursor: pointer;
+        flex: 0.98;
+        min-width: 0;
+        min-height: 56px;
+        padding: 12px 10px;
+        border-radius: 999px;
+        border: 3px solid #fff1cf;
+        background: linear-gradient(180deg, #3cb56b 0%, #249653 58%, #17703c 100%);
+        color: #fffdf4;
+        font-family: var(--serif);
+        font-size: 20px;
+        letter-spacing: 0.12em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        text-shadow: 0 2px 0 rgba(10, 70, 36, 0.65);
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.45),
+          inset 0 -8px 14px rgba(10, 70, 36, 0.35),
+          0 7px 0 #0f5529,
+          0 20px 36px rgba(20, 6, 26, 0.45);
+        transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .hole-btn svg { flex: none; width: 24px; height: 24px; display: block; }
+      .hole-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+      .hole-btn:active {
+        transform: translateY(5px);
+        box-shadow:
+          inset 0 3px 0 rgba(255, 255, 255, 0.4),
+          inset 0 -6px 12px rgba(10, 70, 36, 0.35),
+          0 2px 0 #0f5529,
+          0 10px 20px rgba(20, 6, 26, 0.45);
+      }
+      .hole-btn:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+      @media (max-height: 720px) {
+        .hole-btn { min-height: 52px; font-size: 19px; }
+      }
+
+      #holeModal { z-index: 70; }
+      #holeModal .panel {
+        width: min(580px, 100%);
+        height: 100%;
+        max-height: 100%;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        animation: holeIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.08);
+      }
+      @keyframes holeIn {
+        from { opacity: 0; transform: translateY(26px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .hole-head {
+        position: relative;
+        flex: none;
+        padding: 20px 18px 15px;
+        color: #fff6df;
+        background:
+          radial-gradient(80% 130% at 18% 0%, rgba(255, 209, 102, 0.35), transparent 55%),
+          linear-gradient(180deg, #e8482c 0%, #c62f1a 62%, #a81f10 100%);
+        box-shadow: inset 0 3px 0 rgba(255, 220, 180, 0.5), 0 6px 18px rgba(140, 29, 16, 0.35);
+      }
+      .hole-head::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 9px;
+        background: repeating-linear-gradient(90deg, #d63a1f 0 34px, #fff1cf 34px 68px);
+      }
+      .hole-head-row { display: flex; align-items: flex-start; gap: 12px; }
+      .hole-head-text { flex: 1; min-width: 0; }
+      .hole-title {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 31px;
+        line-height: 1.15;
+        letter-spacing: 0.14em;
+        text-shadow: 0 3px 0 rgba(110, 19, 12, 0.85);
+      }
+      .hole-sub {
+        margin-top: 5px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        line-height: 1.55;
+        color: rgba(255, 241, 207, 0.92);
+      }
+      .hole-close {
+        flex: none;
+        appearance: none;
+        cursor: pointer;
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(255, 241, 207, 0.9);
+        background: rgba(90, 16, 8, 0.35);
+        color: #fff6df;
+        display: grid;
+        place-items: center;
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 4px 0 rgba(90, 16, 8, 0.8);
+        transition: transform 0.13s ease, filter 0.13s ease;
+        touch-action: manipulation;
+      }
+      .hole-close svg { width: 19px; height: 19px; display: block; }
+      .hole-close:hover { filter: brightness(1.15); }
+      .hole-close:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 1px 0 rgba(90, 16, 8, 0.8); }
+      .hole-close:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+
+      .hole-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        padding: 14px 14px 20px;
+        background:
+          radial-gradient(rgba(214, 58, 31, 0.07) 1.6px, transparent 1.7px) 0 0 / 22px 22px,
+          linear-gradient(180deg, #fffaf0, var(--cream) 55%, #ffeec9);
+      }
+      .hole-composer {
+        padding: 13px 13px 12px;
+        border: 2.5px solid var(--brown);
+        border-radius: 20px;
+        background: linear-gradient(180deg, #ffffff, #fff8e8);
+        box-shadow: inset 0 2px 0 #ffffff, 0 5px 0 rgba(64, 35, 12, 0.85), 0 16px 28px rgba(120, 70, 20, 0.16);
+      }
+      .hole-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+      .hole-cat {
+        appearance: none;
+        cursor: pointer;
+        min-height: 36px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 2px solid #eebd72;
+        background: #fff7e0;
+        color: #8a5a24;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+        touch-action: manipulation;
+      }
+      .hole-cat:active { transform: scale(0.96); }
+      .hole-cat.on {
+        border-color: var(--chili-deep);
+        background: linear-gradient(180deg, #ff9a3c, #e8482c);
+        color: #fffdf4;
+        box-shadow: 0 3px 0 var(--chili-deep);
+        text-shadow: 0 1px 0 rgba(140, 40, 8, 0.6);
+      }
+      .hole-cat:focus-visible, .hole-tab:focus-visible, .hole-refresh:focus-visible,
+      .hole-act:focus-visible, .hole-send:focus-visible, .hole-publish:focus-visible {
+        outline: 3px solid rgba(245, 158, 11, 0.75);
+        outline-offset: 2px;
+      }
+      .hole-textarea {
+        width: 100%;
+        margin-top: 11px;
+        padding: 12px 13px;
+        border-radius: 15px;
+        border: 2px solid #ecd3a0;
+        background: #fffdf8;
+        box-shadow: inset 0 3px 8px rgba(160, 100, 30, 0.13);
+        color: var(--brown-deep);
+        font: inherit;
+        font-size: 16px;
+        line-height: 1.65;
+        resize: vertical;
+        min-height: 86px;
+        max-height: 180px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .hole-textarea::placeholder { color: rgba(122, 82, 40, 0.5); }
+      .hole-textarea:focus {
+        border-color: var(--chili);
+        box-shadow: inset 0 3px 8px rgba(160, 100, 30, 0.1), 0 0 0 4px rgba(214, 58, 31, 0.16);
+      }
+      .hole-composer-foot {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .hole-anon {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 6px 12px 6px 9px;
+        border-radius: 999px;
+        border: 2px solid #ecd3a0;
+        background: #fff7e0;
+        color: #8a5a24;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .hole-anon input {
+        appearance: none;
+        -webkit-appearance: none;
+        position: relative;
+        flex: none;
+        width: 38px; height: 22px;
+        margin: 0;
+        border: none;
+        border-radius: 999px;
+        background: #e8d3a8;
+        box-shadow: inset 0 2px 5px rgba(120, 70, 20, 0.3);
+        cursor: pointer;
+        transition: background 0.16s ease;
+      }
+      .hole-anon input::after {
+        content: "";
+        position: absolute;
+        top: 3px; left: 3px;
+        width: 16px; height: 16px;
+        border-radius: 50%;
+        background: #fffdf4;
+        box-shadow: 0 2px 5px rgba(90, 50, 10, 0.35);
+        transition: transform 0.16s ease;
+      }
+      .hole-anon input:checked { background: #249653; }
+      .hole-anon input:checked::after { transform: translateX(16px); }
+      .hole-anon input:focus-visible { outline: 3px solid rgba(245, 158, 11, 0.75); outline-offset: 2px; }
+      .hole-anon .switch { display: none; }
+      .hole-count {
+        margin-left: auto;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: rgba(122, 82, 40, 0.75);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .hole-publish {
+        appearance: none;
+        cursor: pointer;
+        flex: none;
+        min-height: 44px;
+        padding: 10px 24px;
+        border-radius: 999px;
+        border: 2.5px solid #fff1cf;
+        background: linear-gradient(180deg, #ff9a3c, #f06423 55%, #d63a1f);
+        color: #fffdf4;
+        font-family: var(--serif);
+        font-size: 18px;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        text-shadow: 0 2px 0 rgba(140, 40, 8, 0.6);
+        box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.65), 0 5px 0 var(--chili-deep), 0 12px 22px rgba(214, 58, 31, 0.3);
+        transition: transform 0.13s ease, filter 0.13s ease, opacity 0.15s ease;
+        touch-action: manipulation;
+      }
+      .hole-publish:hover:not(:disabled) { filter: brightness(1.06); }
+      .hole-publish:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.55), 0 1px 0 var(--chili-deep); }
+      .hole-publish:disabled { opacity: 0.55; cursor: wait; }
+      .hole-status {
+        min-height: 20px;
+        margin-top: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.55;
+        color: #7a5228;
+      }
+      .hole-status.err { color: #c62f1a; }
+      .hole-status.ok { color: #17703c; }
+
+      .hole-feed-head {
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hole-tabs {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        border: 2px solid #eebd72;
+        background: rgba(255, 247, 224, 0.85);
+      }
+      .hole-tab {
+        appearance: none;
+        cursor: pointer;
+        min-height: 36px;
+        padding: 6px 18px;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: #8a5a24;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        transition: background 0.14s ease, color 0.14s ease;
+        touch-action: manipulation;
+      }
+      .hole-tab.on {
+        background: linear-gradient(180deg, #5b3413, #40230c);
+        color: #ffe9b0;
+        box-shadow: 0 3px 8px rgba(64, 35, 12, 0.35);
+      }
+      .hole-refresh {
+        appearance: none;
+        cursor: pointer;
+        margin-left: auto;
+        min-height: 40px;
+        padding: 7px 15px;
+        border-radius: 999px;
+        border: 2px solid #eebd72;
+        background: #fff7e0;
+        color: #8a5a24;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: transform 0.12s ease, opacity 0.15s ease;
+        touch-action: manipulation;
+      }
+      .hole-refresh svg { width: 16px; height: 16px; display: block; }
+      .hole-refresh:active:not(:disabled) { transform: scale(0.96); }
+      .hole-refresh:disabled { opacity: 0.55; cursor: wait; }
+      .hole-refresh.spin svg { animation: holeSpin 0.7s linear infinite; }
+      @keyframes holeSpin { to { transform: rotate(360deg); } }
+
+      .hole-feed { margin-top: 12px; display: grid; gap: 12px; }
+      .hole-state {
+        padding: 34px 18px 30px;
+        border: 2px dashed #e0bd7e;
+        border-radius: 20px;
+        background: rgba(255, 253, 248, 0.75);
+        text-align: center;
+        color: #7a5228;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1.85;
+      }
+      .hole-state .hole-state-title {
+        font-family: var(--serif);
+        font-size: 21px;
+        letter-spacing: 0.1em;
+        color: var(--brown-deep);
+        margin-bottom: 4px;
+      }
+      .hole-state .ghost-btn { margin-top: 14px; min-height: 46px; padding: 9px 28px; font-size: 16px; }
+
+      .hole-post {
+        padding: 14px 14px 11px;
+        border: 2px solid #f0d9a8;
+        border-radius: 20px;
+        background: linear-gradient(180deg, #ffffff, #fffaf0);
+        box-shadow: 0 4px 0 rgba(190, 140, 70, 0.35), 0 14px 26px rgba(120, 70, 20, 0.12);
+        animation: holePostIn 0.3s ease both;
+      }
+      @keyframes holePostIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .hole-post-top { display: flex; align-items: center; gap: 10px; }
+      .hole-avatar {
+        flex: none;
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        border: 2.5px solid #fff1cf;
+        display: grid;
+        place-items: center;
+        font-family: var(--serif);
+        font-size: 19px;
+        color: #fffdf4;
+        text-shadow: 0 1px 0 rgba(60, 30, 5, 0.45);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 0 rgba(64, 35, 12, 0.55);
+      }
+      .hole-author { flex: 1; min-width: 0; }
+      .hole-author-name {
+        font-family: var(--serif);
+        font-size: 17px;
+        letter-spacing: 0.05em;
+        color: var(--brown-deep);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hole-author-name .me-tag { vertical-align: 1px; }
+      .hole-time {
+        margin-top: 1px;
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(122, 82, 40, 0.72);
+      }
+      .hole-tag {
+        flex: none;
+        padding: 3px 11px 4px;
+        border-radius: 999px;
+        border: 1.5px solid #eebd72;
+        background: #fff7e0;
+        color: #a06a2c;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+      .hole-content {
+        margin-top: 10px;
+        font-size: 15.5px;
+        line-height: 1.75;
+        color: #4a2c10;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .hole-actions {
+        margin-top: 11px;
+        padding-top: 10px;
+        border-top: 1.5px dashed #ecd3a0;
+        display: flex;
+        gap: 9px;
+      }
+      .hole-act {
+        appearance: none;
+        cursor: pointer;
+        flex: 1;
+        min-height: 42px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 2px solid #ecd3a0;
+        background: #fffaf0;
+        color: #8a5a24;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        touch-action: manipulation;
+      }
+      .hole-act svg { width: 19px; height: 19px; display: block; flex: none; }
+      .hole-act:active:not(:disabled) { transform: scale(0.97); }
+      .hole-act:disabled { cursor: default; }
+      .hole-act.liked {
+        border-color: #f2a08e;
+        background: linear-gradient(180deg, #ffe9e2, #ffd9cc);
+        color: #c62f1a;
+      }
+      .hole-act.open {
+        border-color: #8fd0a8;
+        background: linear-gradient(180deg, #e7f7ec, #d2f0dc);
+        color: #17703c;
+      }
+      .hole-act .hole-act-num { font-variant-numeric: tabular-nums; }
+
+      .hole-comments {
+        margin-top: 11px;
+        padding: 11px 11px 10px;
+        border-radius: 16px;
+        background: rgba(255, 243, 214, 0.65);
+        border: 1.5px solid #f0d9a8;
+      }
+      .hole-comments[hidden] { display: none; }
+      .hole-comment-list { display: grid; gap: 9px; }
+      .hole-comment { display: flex; gap: 8px; align-items: flex-start; }
+      .hole-comment .hole-avatar { width: 30px; height: 30px; font-size: 14px; border-width: 2px; }
+      .hole-comment-body {
+        flex: 1;
+        min-width: 0;
+        padding: 7px 11px 8px;
+        border-radius: 4px 14px 14px 14px;
+        background: #ffffff;
+        border: 1.5px solid #f3e2ba;
+      }
+      .hole-comment-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--brown-deep);
+      }
+      .hole-comment-meta time {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: rgba(122, 82, 40, 0.68);
+        white-space: nowrap;
+      }
+      .hole-comment-text {
+        margin-top: 2px;
+        font-size: 14px;
+        line-height: 1.65;
+        color: #4a2c10;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .hole-no-comment {
+        padding: 6px 2px 2px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: rgba(122, 82, 40, 0.8);
+      }
+      .hole-comment-form {
+        margin-top: 11px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .hole-comment-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 2px solid #ecd3a0;
+        background: #ffffff;
+        box-shadow: inset 0 2px 6px rgba(160, 100, 30, 0.12);
+        color: var(--brown-deep);
+        font: inherit;
+        font-size: 16px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .hole-comment-input::placeholder { color: rgba(122, 82, 40, 0.5); font-size: 14px; }
+      .hole-comment-input:focus {
+        border-color: #249653;
+        box-shadow: inset 0 2px 6px rgba(160, 100, 30, 0.08), 0 0 0 4px rgba(36, 150, 83, 0.16);
+      }
+      .hole-comment-anon {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 44px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #8a5a24;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .hole-comment-anon input {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 21px; height: 21px;
+        margin: 0;
+        border-radius: 7px;
+        border: 2px solid #d9a94f;
+        background: #fffdf8;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .hole-comment-anon input:checked {
+        background: #249653;
+        border-color: #17703c;
+      }
+      .hole-comment-anon input:checked::after {
+        content: "";
+        width: 11px; height: 6px;
+        border-left: 3px solid #fffdf4;
+        border-bottom: 3px solid #fffdf4;
+        transform: rotate(-45deg) translate(1px, -1px);
+      }
+      .hole-send {
+        appearance: none;
+        cursor: pointer;
+        flex: none;
+        min-height: 44px;
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: 2.5px solid #fff1cf;
+        background: linear-gradient(180deg, #3cb56b, #249653 58%, #17703c);
+        color: #fffdf4;
+        font-family: var(--serif);
+        font-size: 16px;
+        letter-spacing: 0.12em;
+        text-indent: 0.12em;
+        text-shadow: 0 1px 0 rgba(10, 70, 36, 0.6);
+        box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 4px 0 #0f5529;
+        transition: transform 0.12s ease, opacity 0.15s ease;
+        touch-action: manipulation;
+      }
+      .hole-send:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 1px 0 #0f5529; }
+      .hole-send:disabled { opacity: 0.55; cursor: wait; }
+      .hole-foot-note {
+        margin-top: 16px;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        line-height: 1.8;
+        color: rgba(122, 82, 40, 0.75);
+      }
+      @media (max-width: 430px) {
+        #holeModal { padding-left: 8px; padding-right: 8px; }
+        .hole-head { padding: 18px 15px 13px; }
+        .hole-title { font-size: 28px; }
+        .hole-scroll { padding: 12px 11px 18px; }
+        .hole-publish { padding: 10px 19px; }
+        .hole-comment-anon span { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #holeModal .panel, .hole-post { animation: none; }
+        .hole-refresh.spin svg { animation: none; }
+      }
+
+      /* ============================================================
          Entry loading screen: night-market splash, progress bar.
          ============================================================ */
       #loader {
@@ -2078,11 +2704,17 @@
           <div class="rank-line" id="rankLine"></div>
           <div class="ov-actions">
             <button class="big-btn" id="startBtn" type="button">开始摆摊</button>
-            <button class="lb-btn" id="lbBtn" type="button" aria-label="查看排行榜">
-              <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v6c0 8-4.5 13-10 13S14 20 14 12V6z" fill="rgba(245,158,11,0.35)"/><path d="M14 10H8c0 7 3.4 10.6 8.4 11M34 10h6c0 7-3.4 10.6-8.4 11"/><path d="M24 25v6M17 40h14M20 31h8l1.6 9H18.4L20 31z" fill="rgba(245,158,11,0.35)"/></svg>
-              <span class="lb-btn-text">排行榜</span>
-              <span class="lb-btn-sub">前20名 ›</span>
-            </button>
+            <div class="ov-sub-actions">
+              <button class="lb-btn" id="lbBtn" type="button" aria-label="查看排行榜">
+                <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v6c0 8-4.5 13-10 13S14 20 14 12V6z" fill="rgba(245,158,11,0.35)"/><path d="M14 10H8c0 7 3.4 10.6 8.4 11M34 10h6c0 7-3.4 10.6-8.4 11"/><path d="M24 25v6M17 40h14M20 31h8l1.6 9H18.4L20 31z" fill="rgba(245,158,11,0.35)"/></svg>
+                <span class="lb-btn-text">排行榜</span>
+                <span class="lb-btn-sub">前20名 ›</span>
+              </button>
+              <button class="hole-btn" id="holeBtn" type="button" aria-label="打开夜市树洞，吐槽分享、评论点赞">
+                <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h32a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H20l-9.5 8.5V11a2 2 0 0 1 2-2z" fill="rgba(255,246,223,0.28)"/><circle cx="16" cy="20.5" r="2.1" fill="currentColor" stroke="none"/><circle cx="24" cy="20.5" r="2.1" fill="currentColor" stroke="none"/><circle cx="32" cy="20.5" r="2.1" fill="currentColor" stroke="none"/></svg>
+                <span>夜市树洞</span>
+              </button>
+            </div>
           </div>
           <div class="menu-hint">手机拖动盘子 · 电脑鼠标 / 方向键 · 空格暂停</div>
         </div>
@@ -2112,6 +2744,52 @@
         <div class="lb-sub" id="lbSub">每日 17:00 清榜 · 新一轮重新冲</div>
         <div id="lbBody"></div>
         <button class="ghost-btn close-btn" id="lbClose" type="button">关 闭</button>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="holeModal" hidden role="dialog" aria-modal="true" aria-labelledby="holeTitle">
+      <div class="panel">
+        <div class="hole-head">
+          <div class="hole-head-row">
+            <div class="hole-head-text">
+              <h3 class="hole-title" id="holeTitle">夜市树洞</h3>
+              <div class="hole-sub">吐槽、分享、求助、日常，什么都能聊。说说你的经历，也给别人点个赞。</div>
+            </div>
+            <button class="hole-close" id="holeClose" type="button" aria-label="关闭树洞，回到游戏">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="hole-scroll" id="holeScroll">
+          <form class="hole-composer" id="holeForm">
+            <div class="hole-cats" id="holeCats" role="group" aria-label="选择分类"></div>
+            <textarea class="hole-textarea" id="holeText" maxlength="280" rows="3"
+                      placeholder="今天想吐槽点什么？或者分享一段你的经历…" aria-label="树洞内容"></textarea>
+            <div class="hole-composer-foot">
+              <label class="hole-anon">
+                <input type="checkbox" id="holeAnon" aria-label="匿名发帖" />
+                <span class="switch" aria-hidden="true"></span>
+                <span>匿名发</span>
+              </label>
+              <span class="hole-count" id="holeCount">0 / 280</span>
+              <button class="hole-publish" id="holePublish" type="submit">发出去</button>
+            </div>
+            <div class="hole-status" id="holeStatus" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="hole-feed-head">
+            <div class="hole-tabs" role="group" aria-label="帖子排序">
+              <button class="hole-tab on" id="holeTabNew" type="button" aria-pressed="true">最新</button>
+              <button class="hole-tab" id="holeTabHot" type="button" aria-pressed="false">最热</button>
+            </div>
+            <button class="hole-refresh" id="holeRefresh" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>刷新</span>
+            </button>
+          </div>
+          <div class="hole-feed" id="holeFeed"></div>
+          <div class="hole-foot-note">文明留言，友善互动 · 河北师大北门夜市 · 每晚 17:30–22:30 出摊</div>
+        </div>
       </div>
     </div>
 
@@ -2158,12 +2836,29 @@
         var lbBody = document.getElementById("lbBody");
         var lbSub = document.getElementById("lbSub");
         var lbClose = document.getElementById("lbClose");
+        var holeBtn = document.getElementById("holeBtn");
+        var holeModal = document.getElementById("holeModal");
+        var holeClose = document.getElementById("holeClose");
+        var holeScroll = document.getElementById("holeScroll");
+        var holeForm = document.getElementById("holeForm");
+        var holeCats = document.getElementById("holeCats");
+        var holeText = document.getElementById("holeText");
+        var holeAnon = document.getElementById("holeAnon");
+        var holeCount = document.getElementById("holeCount");
+        var holePublish = document.getElementById("holePublish");
+        var holeStatus = document.getElementById("holeStatus");
+        var holeFeed = document.getElementById("holeFeed");
+        var holeTabNew = document.getElementById("holeTabNew");
+        var holeTabHot = document.getElementById("holeTabHot");
+        var holeRefresh = document.getElementById("holeRefresh");
         var hudBar = document.getElementById("hudBar");
         var safeProbe = document.getElementById("safeProbe");
 
         var playerName = "";
         var nameModalOpen = false;
         var lbModalOpen = false;
+        var holeModalOpen = false;
+        var pendingHoleOpen = false;
 
         var HEART_SVG =
           '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="#e83a2e" stroke="#9c1f14" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="16.5" cy="16" rx="4.4" ry="2.8" fill="#ffffff" opacity="0.55" transform="rotate(-28 16.5 16)"/></svg>';
@@ -2516,8 +3211,9 @@
         stage.addEventListener("pointercancel", endPointer);
 
         window.addEventListener("keydown", function (e) {
-          if (nameModalOpen || lbModalOpen) {
-            if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
+          if (nameModalOpen || lbModalOpen || holeModalOpen) {
+            if (e.key === "Escape" && holeModalOpen) closeTreehole();
+            else if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
             return;
           }
           if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") e.preventDefault(); }
@@ -2536,7 +3232,7 @@
           if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
         });
         document.addEventListener("touchmove", function (e) {
-          if (e.target.closest && e.target.closest(".lb-list, .panel")) return;
+          if (e.target.closest && e.target.closest(".lb-list, .hole-scroll, .panel")) return;
           e.preventDefault();
         }, { passive: false });
         document.addEventListener("visibilitychange", function () {
@@ -4074,6 +4770,10 @@
           storageSet(NAME_KEY, name);
           showPlayerChip();
           hideNameModal();
+          if (pendingHoleOpen) {
+            pendingHoleOpen = false;
+            setTimeout(openTreehole, 80);
+          }
         }
 
         nameForm.addEventListener("submit", function (e) {
@@ -4478,6 +5178,542 @@
         lbClose.addEventListener("click", closeLeaderboard);
         lbModal.addEventListener("click", function (e) {
           if (e.target === lbModal) closeLeaderboard();
+        });
+
+        /* ---------- night-market tree hole (posts / comments / likes) ----------
+           Shared by every player through the same Supabase project as the
+           leaderboard: treehole_posts, treehole_comments, treehole_likes.
+           Until those tables exist the panel says so plainly instead of
+           pretending a post went through. */
+        var HOLE_CATEGORIES = ["吐槽", "分享", "日常", "求助", "摊位"];
+        var holeCategory = HOLE_CATEGORIES[0];
+        var holePosts = [];
+        var holeSort = "new"; /* new | hot */
+        var holeLoaded = false;
+        var holeLoading = false;
+        var holeLastPostAt = 0;
+        var holeLastCommentAt = 0;
+        var HOLE_AVATAR_COLORS = [
+          "linear-gradient(180deg,#ff9a3c,#e8482c)",
+          "linear-gradient(180deg,#3cb56b,#17703c)",
+          "linear-gradient(180deg,#5b8def,#2f56b8)",
+          "linear-gradient(180deg,#b07fe8,#7a3fc4)",
+          "linear-gradient(180deg,#f2b33d,#d97706)",
+          "linear-gradient(180deg,#ef7fa8,#c93a6e)",
+          "linear-gradient(180deg,#3db8b0,#147d78)",
+          "linear-gradient(180deg,#8a6a4a,#5b3413)"
+        ];
+        var HOLE_HEART_SVG =
+          '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" opacity="0.92"/></svg>';
+        var HOLE_COMMENT_SVG =
+          '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h32a2 2 0 0 1 2 2v19a2 2 0 0 1-2 2H20l-9.5 8.5V11a2 2 0 0 1 2-2z"/></svg>';
+
+        function holeSetStatus(text, kind) {
+          holeStatus.textContent = text || "";
+          holeStatus.className = "hole-status" + (kind ? " " + kind : "");
+        }
+        function holeIsMissingTable(err) {
+          var text = err ? (err.body || "") + " " + (err.message || "") : "";
+          return (err && err.status === 404) || /PGRST205|treehole_|schema cache/i.test(text);
+        }
+        function holeAuthorName(anonymous) {
+          return anonymous ? "匿名食客" : playerName;
+        }
+        function holeAvatarEl(name, anonymous) {
+          var el = document.createElement("div");
+          el.className = "hole-avatar";
+          el.setAttribute("aria-hidden", "true");
+          var label = anonymous ? "匿" : (Array.from(name || "?")[0] || "?");
+          el.textContent = label;
+          var hash = 0;
+          var seed = anonymous ? "匿名食客" : (name || "");
+          for (var i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+          el.style.background = anonymous
+            ? "linear-gradient(180deg,#7d7468,#4c463e)"
+            : HOLE_AVATAR_COLORS[hash % HOLE_AVATAR_COLORS.length];
+          return el;
+        }
+        function holeTimeText(iso) {
+          var then = new Date(iso).getTime();
+          if (isNaN(then)) return "";
+          var diff = Math.max(0, Date.now() - then);
+          var minute = 60 * 1000, hour = 60 * minute, day = 24 * hour;
+          if (diff < minute) return "刚刚";
+          if (diff < hour) return Math.floor(diff / minute) + " 分钟前";
+          if (diff < day) return Math.floor(diff / hour) + " 小时前";
+          if (diff < 7 * day) return Math.floor(diff / day) + " 天前";
+          var d = new Date(then);
+          return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
+            ("0" + d.getDate()).slice(-2);
+        }
+        function holeRenderCats() {
+          holeCats.innerHTML = "";
+          HOLE_CATEGORIES.forEach(function (cat) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "hole-cat" + (cat === holeCategory ? " on" : "");
+            btn.textContent = cat;
+            btn.setAttribute("aria-pressed", cat === holeCategory ? "true" : "false");
+            btn.addEventListener("click", function () {
+              holeCategory = cat;
+              holeRenderCats();
+            });
+            holeCats.appendChild(btn);
+          });
+        }
+        function holeStateEl(title, text, retry) {
+          var div = document.createElement("div");
+          div.className = "hole-state";
+          if (title) {
+            var t = document.createElement("div");
+            t.className = "hole-state-title";
+            t.textContent = title;
+            div.appendChild(t);
+          }
+          var p = document.createElement("div");
+          p.textContent = text;
+          div.appendChild(p);
+          if (retry) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ghost-btn";
+            btn.textContent = "重新加载";
+            btn.addEventListener("click", function () { loadTreehole(true); });
+            div.appendChild(btn);
+          }
+          return div;
+        }
+        function holeSortedPosts() {
+          var list = holePosts.slice();
+          if (holeSort === "hot") {
+            list.sort(function (a, b) {
+              var scoreDiff = (b.likeCount * 3 + b.comments.length * 2) -
+                (a.likeCount * 3 + a.comments.length * 2);
+              if (scoreDiff) return scoreDiff;
+              return new Date(b.created_at) - new Date(a.created_at);
+            });
+          } else {
+            list.sort(function (a, b) {
+              return new Date(b.created_at) - new Date(a.created_at);
+            });
+          }
+          return list;
+        }
+        function holeCommentEl(comment) {
+          var row = document.createElement("div");
+          row.className = "hole-comment";
+          row.appendChild(holeAvatarEl(comment.author_name, comment.is_anonymous));
+          var body = document.createElement("div");
+          body.className = "hole-comment-body";
+          var meta = document.createElement("div");
+          meta.className = "hole-comment-meta";
+          var name = document.createElement("span");
+          name.textContent = comment.author_name;
+          meta.appendChild(name);
+          if (!comment.is_anonymous && playerName && comment.author_name === playerName) {
+            var tag = document.createElement("span");
+            tag.className = "me-tag";
+            tag.textContent = "你";
+            meta.appendChild(tag);
+          }
+          var time = document.createElement("time");
+          time.textContent = holeTimeText(comment.created_at);
+          meta.appendChild(time);
+          var text = document.createElement("div");
+          text.className = "hole-comment-text";
+          text.textContent = comment.content;
+          body.appendChild(meta);
+          body.appendChild(text);
+          row.appendChild(body);
+          return row;
+        }
+        function holePostEl(post) {
+          var card = document.createElement("article");
+          card.className = "hole-post";
+
+          var top = document.createElement("div");
+          top.className = "hole-post-top";
+          top.appendChild(holeAvatarEl(post.author_name, post.is_anonymous));
+          var author = document.createElement("div");
+          author.className = "hole-author";
+          var authorName = document.createElement("div");
+          authorName.className = "hole-author-name";
+          authorName.textContent = post.author_name;
+          if (!post.is_anonymous && playerName && post.author_name === playerName) {
+            var meTag = document.createElement("span");
+            meTag.className = "me-tag";
+            meTag.textContent = "你";
+            authorName.appendChild(meTag);
+          }
+          var time = document.createElement("div");
+          time.className = "hole-time";
+          time.textContent = holeTimeText(post.created_at);
+          author.appendChild(authorName);
+          author.appendChild(time);
+          top.appendChild(author);
+          var tag = document.createElement("span");
+          tag.className = "hole-tag";
+          tag.textContent = post.category || "日常";
+          top.appendChild(tag);
+          card.appendChild(top);
+
+          var content = document.createElement("div");
+          content.className = "hole-content";
+          content.textContent = post.content;
+          card.appendChild(content);
+
+          var actions = document.createElement("div");
+          actions.className = "hole-actions";
+
+          var likeBtn = document.createElement("button");
+          likeBtn.type = "button";
+          likeBtn.className = "hole-act" + (post.likedByMe ? " liked" : "");
+          likeBtn.setAttribute("aria-pressed", post.likedByMe ? "true" : "false");
+          likeBtn.setAttribute("aria-label", post.likedByMe ? "已点赞" : "给这条点赞");
+          likeBtn.innerHTML = HOLE_HEART_SVG;
+          var likeLabel = document.createElement("span");
+          likeLabel.textContent = post.likedByMe ? "已点赞" : "点赞";
+          var likeNum = document.createElement("span");
+          likeNum.className = "hole-act-num";
+          likeNum.textContent = post.likeCount;
+          likeBtn.appendChild(likeLabel);
+          likeBtn.appendChild(likeNum);
+          if (post.likedByMe) likeBtn.disabled = true;
+          likeBtn.addEventListener("click", function () {
+            likeTreeholePost(post, likeBtn, likeLabel, likeNum);
+          });
+          actions.appendChild(likeBtn);
+
+          var commentBtn = document.createElement("button");
+          commentBtn.type = "button";
+          commentBtn.className = "hole-act" + (post.expanded ? " open" : "");
+          commentBtn.setAttribute("aria-expanded", post.expanded ? "true" : "false");
+          commentBtn.innerHTML = HOLE_COMMENT_SVG;
+          var commentLabel = document.createElement("span");
+          commentLabel.textContent = "评论";
+          var commentNum = document.createElement("span");
+          commentNum.className = "hole-act-num";
+          commentNum.textContent = post.comments.length;
+          commentBtn.appendChild(commentLabel);
+          commentBtn.appendChild(commentNum);
+          actions.appendChild(commentBtn);
+          card.appendChild(actions);
+
+          var commentsBox = document.createElement("div");
+          commentsBox.className = "hole-comments";
+          commentsBox.hidden = !post.expanded;
+          var commentList = document.createElement("div");
+          commentList.className = "hole-comment-list";
+          if (post.comments.length) {
+            post.comments.forEach(function (comment) {
+              commentList.appendChild(holeCommentEl(comment));
+            });
+          } else {
+            var none = document.createElement("div");
+            none.className = "hole-no-comment";
+            none.textContent = "还没有评论，来留第一句吧。";
+            commentList.appendChild(none);
+          }
+          commentsBox.appendChild(commentList);
+
+          var form = document.createElement("form");
+          form.className = "hole-comment-form";
+          var input = document.createElement("input");
+          input.className = "hole-comment-input";
+          input.type = "text";
+          input.maxLength = 160;
+          input.placeholder = "写下你的评论…";
+          input.setAttribute("aria-label", "评论内容");
+          input.setAttribute("enterkeyhint", "send");
+          var anonLabel = document.createElement("label");
+          anonLabel.className = "hole-comment-anon";
+          anonLabel.title = "匿名评论";
+          var anonInput = document.createElement("input");
+          anonInput.type = "checkbox";
+          anonInput.setAttribute("aria-label", "匿名评论");
+          var anonText = document.createElement("span");
+          anonText.textContent = "匿名";
+          anonLabel.appendChild(anonInput);
+          anonLabel.appendChild(anonText);
+          var send = document.createElement("button");
+          send.type = "submit";
+          send.className = "hole-send";
+          send.textContent = "发送";
+          form.appendChild(input);
+          form.appendChild(anonLabel);
+          form.appendChild(send);
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            submitTreeholeComment(post, input, anonInput, send, commentList, commentNum);
+          });
+          commentsBox.appendChild(form);
+          card.appendChild(commentsBox);
+
+          commentBtn.addEventListener("click", function () {
+            post.expanded = !post.expanded;
+            commentsBox.hidden = !post.expanded;
+            commentBtn.classList.toggle("open", post.expanded);
+            commentBtn.setAttribute("aria-expanded", post.expanded ? "true" : "false");
+            if (post.expanded) {
+              setTimeout(function () {
+                commentsBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
+              }, 60);
+            }
+          });
+          return card;
+        }
+        function renderTreeholeFeed() {
+          holeFeed.innerHTML = "";
+          if (!holePosts.length) {
+            holeFeed.appendChild(holeStateEl("树洞还空着",
+              "第一个来吐槽、分享经历的人就是你，在上面写一句发出去吧。", false));
+            return;
+          }
+          holeSortedPosts().forEach(function (post) {
+            holeFeed.appendChild(holePostEl(post));
+          });
+        }
+        function loadTreehole(force) {
+          if (holeLoading) return;
+          if (holeLoaded && !force) { renderTreeholeFeed(); return; }
+          holeLoading = true;
+          holeRefresh.disabled = true;
+          holeRefresh.classList.add("spin");
+          if (!holeLoaded) {
+            holeFeed.innerHTML = "";
+            holeFeed.appendChild(holeStateEl("", "正在打开树洞…", false));
+          }
+          var postsPath = "/rest/v1/treehole_posts" +
+            "?select=id,author_name,category,content,is_anonymous,created_at" +
+            "&order=created_at.desc&limit=50";
+          sbJson(postsPath).then(function (rows) {
+            var posts = (rows || []).map(function (row) {
+              row.comments = [];
+              row.likeCount = 0;
+              row.likedByMe = false;
+              row.expanded = false;
+              return row;
+            });
+            if (!posts.length) return posts;
+            var ids = posts.map(function (p) { return p.id; }).join(",");
+            var commentsPath = "/rest/v1/treehole_comments" +
+              "?select=id,post_id,author_name,content,is_anonymous,created_at" +
+              "&post_id=in.(" + ids + ")&order=created_at.asc&limit=500";
+            var likesPath = "/rest/v1/treehole_likes" +
+              "?select=post_id,player_name&post_id=in.(" + ids + ")&limit=2000";
+            return Promise.all([sbJson(commentsPath), sbJson(likesPath)]).then(function (results) {
+              var byId = {};
+              posts.forEach(function (p) { byId[p.id] = p; });
+              (results[0] || []).forEach(function (comment) {
+                if (byId[comment.post_id]) byId[comment.post_id].comments.push(comment);
+              });
+              (results[1] || []).forEach(function (like) {
+                var post = byId[like.post_id];
+                if (!post) return;
+                post.likeCount++;
+                if (playerName && like.player_name === playerName) post.likedByMe = true;
+              });
+              return posts;
+            });
+          }).then(function (posts) {
+            /* keep any comment sections the player had open across a refresh */
+            var expandedIds = {};
+            holePosts.forEach(function (p) { if (p.expanded) expandedIds[p.id] = true; });
+            posts.forEach(function (p) { if (expandedIds[p.id]) p.expanded = true; });
+            holePosts = posts;
+            holeLoaded = true;
+            renderTreeholeFeed();
+          }).catch(function (err) {
+            holeFeed.innerHTML = "";
+            if (holeIsMissingTable(err)) {
+              holeFeed.appendChild(holeStateEl("树洞正在开窗",
+                "马上就能在这里吐槽、分享、评论和点赞了，稍后再来看看。", true));
+            } else {
+              holeFeed.appendChild(holeStateEl("没打开树洞",
+                "网络好像不通，检查一下再重新加载。", true));
+            }
+          }).then(function () {
+            holeLoading = false;
+            holeRefresh.disabled = false;
+            holeRefresh.classList.remove("spin");
+          });
+        }
+        function openTreehole() {
+          if (!playerName) {
+            pendingHoleOpen = true;
+            showNameModal();
+            return;
+          }
+          holeModalOpen = true;
+          holeModal.hidden = false;
+          holeRenderCats();
+          holeSetStatus("以「" + playerName + "」的身份发帖，打开匿名就不会显示名字。", "");
+          loadTreehole(false);
+        }
+        function closeTreehole() {
+          holeModalOpen = false;
+          holeModal.hidden = true;
+          if (document.activeElement && document.activeElement.blur) {
+            document.activeElement.blur();
+          }
+        }
+        function likeTreeholePost(post, btn, label, num) {
+          if (!playerName || post.likedByMe || btn.disabled) return;
+          btn.disabled = true;
+          post.likedByMe = true;
+          post.likeCount++;
+          btn.classList.add("liked");
+          btn.setAttribute("aria-pressed", "true");
+          btn.setAttribute("aria-label", "已点赞");
+          label.textContent = "已点赞";
+          num.textContent = post.likeCount;
+          sbFetch("/rest/v1/treehole_likes", {
+            method: "POST",
+            prefer: "return=minimal",
+            body: { post_id: post.id, player_name: playerName }
+          }).then(function (res) {
+            if (res.ok || res.status === 409) return; /* 409 = already liked */
+            return httpError(res);
+          }).catch(function (err) {
+            post.likedByMe = false;
+            post.likeCount = Math.max(0, post.likeCount - 1);
+            btn.disabled = false;
+            btn.classList.remove("liked");
+            btn.setAttribute("aria-pressed", "false");
+            btn.setAttribute("aria-label", "给这条点赞");
+            label.textContent = "点赞";
+            num.textContent = post.likeCount;
+            holeSetStatus(holeIsMissingTable(err)
+              ? "树洞正在开窗，点赞马上就能用了。"
+              : "点赞没送出去，检查网络再试。", "err");
+          });
+        }
+        function submitTreeholeComment(post, input, anonInput, send, listEl, numEl) {
+          var content = input.value.replace(/^\s+|\s+$/g, "");
+          if (!content) {
+            holeSetStatus("先写一句评论再发送吧。", "err");
+            input.focus();
+            return;
+          }
+          if (Array.from(content).length > 160) {
+            holeSetStatus("评论最多 160 个字，短一点更利落。", "err");
+            return;
+          }
+          var now = Date.now();
+          if (now - holeLastCommentAt < 3000) {
+            holeSetStatus("发得太快啦，喘口气再发。", "err");
+            return;
+          }
+          send.disabled = true;
+          send.textContent = "发送中";
+          var anonymous = !!anonInput.checked;
+          sbJson("/rest/v1/treehole_comments", {
+            method: "POST",
+            prefer: "return=representation",
+            body: {
+              post_id: post.id,
+              author_name: holeAuthorName(anonymous),
+              content: content,
+              is_anonymous: anonymous
+            }
+          }).then(function (rows) {
+            var comment = rows && rows.length ? rows[0] : {
+              author_name: holeAuthorName(anonymous),
+              content: content,
+              is_anonymous: anonymous,
+              created_at: new Date().toISOString()
+            };
+            holeLastCommentAt = Date.now();
+            post.comments.push(comment);
+            var none = listEl.querySelector(".hole-no-comment");
+            if (none) listEl.removeChild(none);
+            listEl.appendChild(holeCommentEl(comment));
+            numEl.textContent = post.comments.length;
+            input.value = "";
+            holeSetStatus("评论发出去啦。", "ok");
+          }).catch(function (err) {
+            holeSetStatus(holeIsMissingTable(err)
+              ? "树洞正在开窗，评论马上就能用了。"
+              : "评论没发出去，检查网络再试。", "err");
+          }).then(function () {
+            send.disabled = false;
+            send.textContent = "发送";
+          });
+        }
+        holeText.addEventListener("input", function () {
+          holeCount.textContent = Array.from(holeText.value).length + " / 280";
+        });
+        holeForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!playerName) { pendingHoleOpen = true; closeTreehole(); showNameModal(); return; }
+          var content = holeText.value.replace(/^\s+|\s+$/g, "");
+          if (!content) {
+            holeSetStatus("先写点什么吧，吐槽、分享、日常都可以。", "err");
+            holeText.focus();
+            return;
+          }
+          if (Array.from(content).length > 280) {
+            holeSetStatus("最多 280 个字，分两次发也行。", "err");
+            return;
+          }
+          var now = Date.now();
+          if (now - holeLastPostAt < 8000) {
+            holeSetStatus("刚发过一条，歇几秒再发下一条。", "err");
+            return;
+          }
+          holePublish.disabled = true;
+          holePublish.textContent = "发送中";
+          holeSetStatus("", "");
+          var anonymous = !!holeAnon.checked;
+          sbJson("/rest/v1/treehole_posts", {
+            method: "POST",
+            prefer: "return=representation",
+            body: {
+              author_name: holeAuthorName(anonymous),
+              category: holeCategory,
+              content: content,
+              is_anonymous: anonymous
+            }
+          }).then(function (rows) {
+            var post = rows && rows.length ? rows[0] : null;
+            if (!post) throw new Error("post not returned");
+            holeLastPostAt = Date.now();
+            post.comments = [];
+            post.likeCount = 0;
+            post.likedByMe = false;
+            post.expanded = false;
+            holePosts.unshift(post);
+            holeLoaded = true;
+            if (holeSort !== "new") setHoleSort("new");
+            renderTreeholeFeed();
+            holeText.value = "";
+            holeCount.textContent = "0 / 280";
+            holeSetStatus("发出去啦，大家都能看到。", "ok");
+            holeScroll.scrollTo({ top: 0, behavior: "smooth" });
+          }).catch(function (err) {
+            holeSetStatus(holeIsMissingTable(err)
+              ? "树洞正在开窗，发帖马上就能用了，先把这段话留好。"
+              : "没发出去，检查网络再试，你写的内容还在。", "err");
+          }).then(function () {
+            holePublish.disabled = false;
+            holePublish.textContent = "发出去";
+          });
+        });
+        function setHoleSort(sort) {
+          holeSort = sort;
+          holeTabNew.classList.toggle("on", sort === "new");
+          holeTabHot.classList.toggle("on", sort === "hot");
+          holeTabNew.setAttribute("aria-pressed", sort === "new" ? "true" : "false");
+          holeTabHot.setAttribute("aria-pressed", sort === "hot" ? "true" : "false");
+          if (holeLoaded) renderTreeholeFeed();
+        }
+        holeTabNew.addEventListener("click", function () { setHoleSort("new"); });
+        holeTabHot.addEventListener("click", function () { setHoleSort("hot"); });
+        holeRefresh.addEventListener("click", function () { loadTreehole(true); });
+        holeBtn.addEventListener("click", openTreehole);
+        holeClose.addEventListener("click", closeTreehole);
+        holeModal.addEventListener("click", function (e) {
+          if (e.target === holeModal) closeTreehole();
         });
 
         function initPlayer() {
