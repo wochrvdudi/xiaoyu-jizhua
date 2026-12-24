@@ -1515,9 +1515,512 @@
       @media (prefers-reduced-motion: reduce) {
         .overlay h2 { animation: none; }
       }
+
+      /* ============================================================
+         Entry loading screen: night-market splash, progress bar.
+         ============================================================ */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        color: #fff6df;
+        background:
+          radial-gradient(90% 55% at 50% 34%, rgba(245, 158, 11, 0.28), transparent 62%),
+          radial-gradient(120% 80% at 50% 112%, rgba(214, 58, 31, 0.32), transparent 60%),
+          linear-gradient(180deg, #2c1a4e 0%, #1b1138 52%, #0d0822 100%);
+        transition: opacity 0.45s ease, visibility 0.45s;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+      #loader .ld-inner {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 64px 20px 12px;
+        transition: transform 0.45s ease;
+      }
+      #loader.done .ld-inner { transform: translateY(-14px) scale(0.985); }
+
+      /* red-and-cream stall awning with a scalloped hem */
+      .ld-awning {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 52px;
+        background: repeating-linear-gradient(90deg, #d63a1f 0 54px, #fff1cf 54px 108px);
+        box-shadow: 0 14px 30px rgba(6, 3, 18, 0.55);
+      }
+      .ld-awning::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; top: 100%;
+        height: 27px;
+        background:
+          radial-gradient(circle at 27px -6px, #d63a1f 26px, transparent 27px) 0 0 / 108px 27px repeat-x,
+          radial-gradient(circle at 81px -6px, #fff1cf 26px, transparent 27px) 0 0 / 108px 27px repeat-x;
+        filter: drop-shadow(0 8px 10px rgba(6, 3, 18, 0.4));
+      }
+
+      .ld-lights {
+        position: absolute;
+        top: 66px; left: 50%;
+        transform: translateX(-50%);
+        width: min(620px, 104vw);
+        pointer-events: none;
+      }
+      .ld-lights svg { display: block; width: 100%; height: auto; overflow: visible; }
+      .ld-lights .bulb { animation: ldTwinkle 1.6s ease-in-out infinite alternate; }
+      .ld-lights .bulb:nth-child(odd) { animation-delay: 0.8s; }
+      @keyframes ldTwinkle { from { opacity: 0.55; } to { opacity: 1; } }
+
+      .ld-lantern {
+        position: absolute;
+        top: 84px;
+        width: 52px; height: 62px;
+        border-radius: 50% / 46%;
+        background:
+          repeating-linear-gradient(90deg, rgba(140, 29, 16, 0.35) 0 2px, transparent 2px 11px),
+          radial-gradient(90% 90% at 50% 42%, #ffb03a, #e8482c 62%, #b3271e);
+        border: 2px solid rgba(255, 233, 176, 0.75);
+        box-shadow: 0 0 34px rgba(245, 130, 32, 0.65), inset 0 0 18px rgba(255, 220, 150, 0.55);
+        transform-origin: 50% -46px;
+        animation: ldSwing 3.4s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+      .ld-lantern::before,
+      .ld-lantern::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24px; height: 8px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, #ffe08a, #d9a94f);
+        border: 1.5px solid rgba(91, 52, 19, 0.65);
+      }
+      .ld-lantern::before { top: -8px; }
+      .ld-lantern::after { bottom: -8px; }
+      .ld-lantern .ld-string {
+        position: absolute;
+        left: 50%; bottom: 100%;
+        width: 2px; height: 46px;
+        margin-left: -1px;
+        background: rgba(255, 241, 207, 0.5);
+      }
+      .ld-lantern.left { left: max(18px, 6vw); }
+      .ld-lantern.right { right: max(18px, 6vw); animation-delay: -1.7s; }
+      @keyframes ldSwing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+      /* bouncing chicken-foot badge */
+      .ld-badge {
+        position: relative;
+        width: 148px; height: 148px;
+        border-radius: 50%;
+        border: 4px solid var(--brown);
+        background: radial-gradient(120% 120% at 50% 24%, #fffdf4, var(--cream) 58%, var(--cream-2));
+        box-shadow:
+          inset 0 3px 0 #ffffff,
+          0 7px 0 rgba(64, 35, 12, 0.9),
+          0 26px 48px rgba(8, 4, 24, 0.55),
+          0 0 54px rgba(245, 158, 11, 0.35);
+        display: grid;
+        place-items: center;
+        animation: ldBadgeIn 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+      }
+      @keyframes ldBadgeIn {
+        from { opacity: 0; transform: translateY(26px) scale(0.8); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .ld-badge::before {
+        content: "";
+        position: absolute;
+        inset: 9px;
+        border-radius: 50%;
+        border: 2.5px dashed rgba(214, 58, 31, 0.45);
+        animation: ldSpin 14s linear infinite;
+      }
+      @keyframes ldSpin { to { transform: rotate(360deg); } }
+      .ld-foot {
+        width: 104px; height: 104px;
+        filter: drop-shadow(0 8px 8px rgba(140, 70, 10, 0.35));
+        animation: ldBounce 0.92s ease-in-out infinite;
+        transform-origin: 50% 88%;
+      }
+      @keyframes ldBounce {
+        0%, 100% { transform: translateY(3px) scale(1.04, 0.94) rotate(-2deg); }
+        45% { transform: translateY(-13px) scale(0.97, 1.04) rotate(2.5deg); }
+        70% { transform: translateY(-4px) scale(1, 1) rotate(0deg); }
+      }
+      .ld-shadow {
+        position: absolute;
+        left: 50%; bottom: 13px;
+        width: 74px; height: 13px;
+        margin-left: -37px;
+        border-radius: 50%;
+        background: radial-gradient(50% 50% at 50% 50%, rgba(120, 64, 12, 0.4), transparent 72%);
+        animation: ldShadow 0.92s ease-in-out infinite;
+      }
+      @keyframes ldShadow {
+        0%, 100% { transform: scaleX(1.12); opacity: 0.9; }
+        45% { transform: scaleX(0.72); opacity: 0.5; }
+      }
+      .ld-steam {
+        position: absolute;
+        left: 50%; bottom: calc(100% - 6px);
+        transform: translateX(-50%);
+        width: 92px; height: 46px;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .ld-steam path {
+        fill: none;
+        stroke: rgba(255, 241, 207, 0.85);
+        stroke-width: 4.5;
+        stroke-linecap: round;
+        stroke-dasharray: 7 9;
+        animation: ldSteam 1.5s linear infinite;
+      }
+      .ld-steam path:nth-child(2) { animation-delay: -0.5s; stroke: rgba(255, 217, 138, 0.9); }
+      .ld-steam path:nth-child(3) { animation-delay: -1s; }
+      @keyframes ldSteam {
+        from { stroke-dashoffset: 32; opacity: 0.25; }
+        50% { opacity: 0.95; }
+        to { stroke-dashoffset: 0; opacity: 0.25; }
+      }
+      .ld-spark {
+        position: absolute;
+        color: #ffe45c;
+        text-shadow: 0 0 12px rgba(255, 209, 102, 0.9);
+        animation: ldSpark 1.3s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+      .ld-spark.s1 { left: -30px; top: 16px; font-size: 22px; }
+      .ld-spark.s2 { right: -34px; top: 44px; font-size: 17px; animation-delay: -0.45s; }
+      .ld-spark.s3 { right: -18px; bottom: 6px; font-size: 13px; animation-delay: -0.9s; }
+      @keyframes ldSpark {
+        from { transform: scale(0.6) rotate(-14deg); opacity: 0.35; }
+        to { transform: scale(1.15) rotate(14deg); opacity: 1; }
+      }
+
+      /* sticker title, letters pop in one by one */
+      .ld-title {
+        margin: 30px 0 0;
+        padding: 8px 36px 13px;
+        border-radius: 24px;
+        border: 3.5px solid #fff1cf;
+        background: linear-gradient(180deg, #e8482c 0%, #c62f1a 58%, #a81f10 100%);
+        box-shadow:
+          inset 0 3px 0 rgba(255, 220, 180, 0.55),
+          inset 0 0 0 5px rgba(255, 241, 207, 0.16),
+          0 7px 0 var(--chili-deep),
+          0 24px 44px rgba(8, 4, 24, 0.55);
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: clamp(46px, 13vw, 68px);
+        line-height: 1.18;
+        letter-spacing: 0.06em;
+        color: #fff6df;
+        text-shadow: 0 3px 0 rgba(110, 19, 12, 0.9), 0 6px 18px rgba(60, 8, 4, 0.45);
+        white-space: nowrap;
+        transform: rotate(-1.4deg);
+      }
+      .ld-title span {
+        display: inline-block;
+        animation: ldLetter 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+      }
+      .ld-title span:nth-child(1) { animation-delay: 0.12s; }
+      .ld-title span:nth-child(2) { animation-delay: 0.24s; }
+      .ld-title span:nth-child(3) { animation-delay: 0.36s; }
+      .ld-title span:nth-child(4) { animation-delay: 0.48s; }
+      .ld-title span:nth-child(5) { animation-delay: 0.6s; }
+      @keyframes ldLetter {
+        from { opacity: 0; transform: translateY(24px) scale(0.6) rotate(-8deg); }
+        to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+      }
+      .ld-sub {
+        margin-top: 18px;
+        padding: 5px 20px 6px;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 233, 176, 0.8);
+        background: rgba(43, 24, 54, 0.72);
+        box-shadow: 0 3px 0 rgba(20, 10, 34, 0.55);
+        font-family: var(--serif);
+        font-size: 16px;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        color: #ffe9b0;
+        white-space: nowrap;
+        animation: ldFadeUp 0.5s ease 0.72s both;
+      }
+      @keyframes ldFadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* progress bar along the bottom */
+      .ld-progress {
+        width: min(440px, 86vw);
+        padding: 0 0 calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 34px);
+        animation: ldFadeUp 0.5s ease 0.85s both;
+      }
+      .ld-progress-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 9px;
+        padding: 0 4px;
+      }
+      .ld-tip {
+        font-size: 14.5px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: rgba(255, 241, 207, 0.92);
+        text-shadow: 0 2px 10px rgba(6, 3, 18, 0.8);
+        white-space: nowrap;
+      }
+      .ld-tip .ld-dots::after {
+        content: "";
+        animation: ldDots 1.2s steps(4) infinite;
+      }
+      @keyframes ldDots {
+        0% { content: ""; }
+        25% { content: "·"; }
+        50% { content: "··"; }
+        75% { content: "···"; }
+      }
+      .ld-pct {
+        font-family: var(--num);
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: #ffd166;
+        text-shadow: 0 2px 0 rgba(140, 40, 8, 0.75), 0 4px 14px rgba(6, 3, 18, 0.7);
+      }
+      .ld-track {
+        position: relative;
+        height: 27px;
+        border-radius: 999px;
+        border: 3px solid #fff1cf;
+        background: rgba(16, 10, 34, 0.78);
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.65),
+          0 5px 0 rgba(64, 35, 12, 0.85),
+          0 18px 34px rgba(6, 3, 18, 0.55);
+        overflow: visible;
+      }
+      .ld-fill {
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 0%;
+        border-radius: 999px;
+        background:
+          repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.22) 0 12px, transparent 12px 24px),
+          linear-gradient(180deg, #ffc53d 0%, #f06423 55%, #d63a1f 100%);
+        background-size: 34px 100%, 100% 100%;
+        box-shadow: inset 0 2px 0 rgba(255, 240, 200, 0.75), 0 0 18px rgba(245, 130, 32, 0.65);
+        animation: ldStripes 0.55s linear infinite;
+      }
+      @keyframes ldStripes { to { background-position: 34px 0, 0 0; } }
+      .ld-knob {
+        position: absolute;
+        top: 50%; left: 0%;
+        width: 40px; height: 40px;
+        margin: -20px 0 0 -20px;
+        border-radius: 50%;
+        border: 3px solid var(--brown);
+        background: radial-gradient(120% 120% at 50% 24%, #fffdf4, var(--cream-2));
+        box-shadow: inset 0 2px 0 #ffffff, 0 4px 0 rgba(64, 35, 12, 0.85), 0 10px 20px rgba(6, 3, 18, 0.5);
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      .ld-knob svg { width: 28px; height: 28px; display: block; animation: ldKnobWiggle 0.46s ease-in-out infinite alternate; }
+      @keyframes ldKnobWiggle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+      .ld-hours {
+        margin-top: 15px;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        text-indent: 0.22em;
+        color: rgba(255, 241, 207, 0.62);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 430px) {
+        .ld-lantern { width: 42px; height: 50px; top: 96px; }
+        .ld-badge { width: 128px; height: 128px; }
+        .ld-foot { width: 90px; height: 90px; }
+        .ld-title { padding: 6px 26px 11px; }
+        .ld-sub { font-size: 14px; }
+      }
+      @media (max-height: 680px) {
+        .ld-inner { padding-top: 52px; }
+        .ld-badge { width: 112px; height: 112px; }
+        .ld-foot { width: 78px; height: 78px; }
+        .ld-title { margin-top: 20px; font-size: clamp(38px, 11vw, 52px); }
+        .ld-sub { margin-top: 13px; }
+        .ld-lantern { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader *, #loader *::before, #loader *::after { animation: none !important; }
+        #loader, #loader .ld-inner { transition: opacity 0.2s ease; }
+      }
     </style>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="小雨炸鸡爪加载中">
+      <div class="ld-awning" aria-hidden="true"></div>
+      <div class="ld-lights" aria-hidden="true">
+        <svg viewBox="0 0 620 64">
+          <path d="M-10 4 Q 155 58 310 30 Q 465 58 630 4" fill="none" stroke="rgba(255,241,207,0.4)" stroke-width="2"/>
+          <g>
+            <circle class="bulb" cx="52" cy="25" r="6" fill="#ffd166"/>
+            <circle class="bulb" cx="128" cy="40" r="6" fill="#ff8a5c"/>
+            <circle class="bulb" cx="208" cy="41" r="6" fill="#ffe9b0"/>
+            <circle class="bulb" cx="310" cy="32" r="6.5" fill="#ffd166"/>
+            <circle class="bulb" cx="412" cy="41" r="6" fill="#ffe9b0"/>
+            <circle class="bulb" cx="492" cy="40" r="6" fill="#ff8a5c"/>
+            <circle class="bulb" cx="568" cy="25" r="6" fill="#ffd166"/>
+          </g>
+        </svg>
+      </div>
+      <div class="ld-lantern left" aria-hidden="true"><span class="ld-string"></span></div>
+      <div class="ld-lantern right" aria-hidden="true"><span class="ld-string"></span></div>
+      <div class="ld-inner">
+        <div class="ld-badge" aria-hidden="true">
+          <svg class="ld-steam" viewBox="0 0 92 46">
+            <path d="M22 44 C 14 34, 30 28, 22 18 C 16 10, 24 6, 22 0"/>
+            <path d="M46 44 C 38 34, 54 28, 46 18 C 40 10, 48 6, 46 0"/>
+            <path d="M70 44 C 62 34, 78 28, 70 18 C 64 10, 72 6, 70 0"/>
+          </svg>
+          <span class="ld-spark s1">✦</span>
+          <span class="ld-spark s2">✦</span>
+          <span class="ld-spark s3">✦</span>
+          <svg class="ld-foot" viewBox="0 0 48 48"><defs><linearGradient id="ldFg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8c25e"/><stop offset=".55" stop-color="#e8932c"/><stop offset="1" stop-color="#c46a12"/></linearGradient></defs><g stroke="#8a4a0c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 21 L6.5 35c-1.8 2.6-.4 5.8 2.6 6.4 2.6.5 4.9-1 6.1-3.5l4-8.6z" fill="url(#ldFg)"/><path d="M31.5 21 L41.5 35c1.8 2.6.4 5.8-2.6 6.4-2.6.5-4.9-1-6.1-3.5l-4-8.6z" fill="url(#ldFg)"/><path d="M19.8 24 L19.2 39.5c-.1 3 2 5.2 4.8 5.2s4.9-2.2 4.8-5.2l-.6-15.5z" fill="url(#ldFg)"/><path d="M18.5 7h11l1.6 13.5c.5 4.6-2.4 8-7.1 8s-7.6-3.4-7.1-8z" fill="url(#ldFg)"/></g><g fill="#f8eed6" stroke="#c9a86a" stroke-width="1.8"><circle cx="20" cy="6" r="3.6"/><circle cx="28" cy="6" r="3.6"/></g><g fill="#a85a10" opacity=".65"><circle cx="21" cy="14" r="1.3"/><circle cx="27" cy="18" r="1.2"/><circle cx="23" cy="22" r="1.1"/><circle cx="14" cy="31" r="1.1"/><circle cx="34" cy="31" r="1.1"/><circle cx="24" cy="33" r="1.1"/></g><g fill="#d63a1f"><circle cx="25" cy="12" r="1.2"/><circle cx="20" cy="19" r="1.1"/><circle cx="29" cy="24" r="1.1"/></g><ellipse cx="21" cy="13" rx="2" ry="5" fill="#fff7e0" opacity=".55" transform="rotate(12 21 13)"/></svg>
+          <span class="ld-shadow"></span>
+        </div>
+        <h1 class="ld-title" aria-label="小雨炸鸡爪"><span>小</span><span>雨</span><span>炸</span><span>鸡</span><span>爪</span></h1>
+        <div class="ld-sub">接炸鸡爪 · 河北师大北门夜市</div>
+      </div>
+      <div class="ld-progress">
+        <div class="ld-progress-head">
+          <span class="ld-tip"><span id="ldTip">正在支摊子</span><span class="ld-dots" aria-hidden="true"></span></span>
+          <span class="ld-pct" id="ldPct">0%</span>
+        </div>
+        <div class="ld-track" id="ldTrack" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="ld-fill" id="ldFill"></div>
+          <div class="ld-knob" id="ldKnob" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><g stroke="#8a4a0c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 21 L6.5 35c-1.8 2.6-.4 5.8 2.6 6.4 2.6.5 4.9-1 6.1-3.5l4-8.6z" fill="url(#ldFg)"/><path d="M31.5 21 L41.5 35c1.8 2.6.4 5.8-2.6 6.4-2.6.5-4.9-1-6.1-3.5l-4-8.6z" fill="url(#ldFg)"/><path d="M19.8 24 L19.2 39.5c-.1 3 2 5.2 4.8 5.2s4.9-2.2 4.8-5.2l-.6-15.5z" fill="url(#ldFg)"/><path d="M18.5 7h11l1.6 13.5c.5 4.6-2.4 8-7.1 8s-7.6-3.4-7.1-8z" fill="url(#ldFg)"/></g><g fill="#f8eed6" stroke="#c9a86a" stroke-width="1.8"><circle cx="20" cy="6" r="3.6"/><circle cx="28" cy="6" r="3.6"/></g></svg>
+          </div>
+        </div>
+        <div class="ld-hours">每晚 17:30 – 22:30 出摊</div>
+      </div>
+    </div>
+    <script>
+      /* entry loading screen: runs the progress bar, then hands over to the menu */
+      (function () {
+        "use strict";
+        var loader = document.getElementById("loader");
+        if (!loader) return;
+        var fill = document.getElementById("ldFill");
+        var knob = document.getElementById("ldKnob");
+        var pct = document.getElementById("ldPct");
+        var tip = document.getElementById("ldTip");
+        var track = document.getElementById("ldTrack");
+        var tips = [
+          [0, "正在支摊子"],
+          [26, "油锅烧热中"],
+          [52, "鸡爪下锅啦"],
+          [76, "撒上辣椒面"],
+          [92, "摆好盘子，马上开摊"],
+          [100, "开摊啦！"]
+        ];
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var MIN_MS = reduced ? 500 : 1650;   /* let the splash play */
+        var CAP_MS = 3000;                   /* never trap the player here */
+        var start = performance.now();
+        var fontsReady = !(document.fonts && document.fonts.ready);
+        if (!fontsReady) {
+          document.fonts.ready.then(function () { fontsReady = true; });
+        }
+        var finishAt = 0;
+        var done = false;
+        var lastTip = "";
+        var lastPct = -1;
+
+        function render(p) {
+          var shown = Math.round(p);
+          fill.style.width = p + "%";
+          knob.style.left = p + "%";
+          if (shown !== lastPct) {
+            lastPct = shown;
+            pct.textContent = shown + "%";
+            track.setAttribute("aria-valuenow", String(shown));
+          }
+          var text = tips[0][1];
+          for (var i = 0; i < tips.length; i++) {
+            if (p >= tips[i][0]) text = tips[i][1];
+          }
+          if (text !== lastTip) { lastTip = text; tip.textContent = text; }
+        }
+
+        function dismiss() {
+          if (done) return;
+          done = true;
+          loader.classList.add("done");
+          setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+            /* a first-time player lands on the name prompt: focus it now */
+            var nameModal = document.getElementById("nameModal");
+            var nameInput = document.getElementById("nameInput");
+            if (nameModal && !nameModal.hidden && nameInput) {
+              try { nameInput.focus(); } catch (err) {}
+            }
+          }, 500);
+        }
+
+        function tick(now) {
+          var elapsed = now - start;
+          var p;
+          if (elapsed < MIN_MS) {
+            var t = elapsed / MIN_MS;
+            p = (1 - Math.pow(1 - t, 3)) * 92;
+          } else if (fontsReady || elapsed > CAP_MS) {
+            if (!finishAt) finishAt = now;
+            p = 92 + Math.min(8, ((now - finishAt) / 340) * 8);
+          } else {
+            p = 92;
+          }
+          render(Math.min(100, p));
+          if (p >= 100) {
+            setTimeout(dismiss, reduced ? 60 : 300);
+            return;
+          }
+          requestAnimationFrame(tick);
+        }
+        render(0);
+        requestAnimationFrame(tick);
+
+        /* impatient tap: fast-forward to the menu */
+        loader.addEventListener("pointerdown", function () {
+          fontsReady = true;
+          var target = performance.now() - MIN_MS;
+          if (start > target) start = target;
+        });
+      })();
+    </script>
     <main class="wrap">
       <section class="stage" id="stage">
         <canvas id="game" aria-label="接炸鸡爪游戏画面：左右拖动盘子接住掉落的炸鸡爪，躲开辣椒"></canvas>
@@ -3556,7 +4059,10 @@
           nameModal.hidden = false;
           nameError.textContent = "";
           nameBypass.hidden = true;
-          setTimeout(function () { try { nameInput.focus(); } catch (err) {} }, 60);
+          /* while the entry loader is up it focuses the input when it lifts */
+          if (!document.getElementById("loader")) {
+            setTimeout(function () { try { nameInput.focus(); } catch (err) {} }, 60);
+          }
         }
         function hideNameModal() {
           nameModalOpen = false;
