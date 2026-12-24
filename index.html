@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261224c';
+      var BUILD_VERSION = '20261224d';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -3618,6 +3618,7 @@
           rankLine.textContent = "";
           resetGame();
           state = "playing";
+          startProgressReports();
           overlay.setAttribute("data-state", "playing");
           overlay.classList.add("hidden");
           pauseBtn.disabled = false;
@@ -3629,6 +3630,7 @@
         function pauseGame() {
           if (state !== "playing") return;
           state = "paused";
+          stopProgressReports();
           stopBgm();
           setPauseIcon(true);
           ovKicker.textContent = "休 息 一 下";
@@ -3647,12 +3649,14 @@
           ensureAudio();
           overlay.setAttribute("data-state", "playing");
           state = "playing";
+          startProgressReports();
           setPauseIcon(false);
           overlay.classList.add("hidden");
           startBgm(false);
         }
         function gameOver() {
           state = "over";
+          stopProgressReports();
           stopBgm();
           pauseBtn.disabled = true;
           setPauseIcon(false);
@@ -5329,6 +5333,7 @@
         var gameSession = null;
         var gameSessionPromise = null;
         var gameSessionSeq = 0;
+        var progressReportTimer = null;
 
         function storageGet(key) {
           try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -5607,6 +5612,31 @@
             return session;
           });
           return gameSessionPromise;
+        }
+        /* Anti-cheat process validation: while a game is running, report
+           the current score to the server every 8 seconds so submit_score
+           can check the final score against the score's real progression
+           instead of trusting elapsed time alone (waiting before
+           submitting no longer inflates the allowance). Reports only go
+           out when a session exists, never while paused (the timer is
+           stopped on pause and restarted on resume), and any failure is
+           silent so play is never disturbed. */
+        function reportProgress() {
+          if (state !== "playing" || !gameSession) return;
+          try {
+            sbRpc("report_progress", { p_session: gameSession, p_score: score })
+              .catch(function () { /* silent: never disturb play */ });
+          } catch (err) { /* silent: never disturb play */ }
+        }
+        function startProgressReports() {
+          stopProgressReports();
+          progressReportTimer = setInterval(reportProgress, 8000);
+        }
+        function stopProgressReports() {
+          if (progressReportTimer !== null) {
+            clearInterval(progressReportTimer);
+            progressReportTimer = null;
+          }
         }
         function fetchOwnRow() {
           var base = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
