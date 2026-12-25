@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>小雨炸鸡爪大作战</title>
     <script>
-      var BUILD_VERSION = '20261225dz11';
+      var BUILD_VERSION = '20261225dz12';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -6734,7 +6734,7 @@
             if (soundOn && (!audioCtx || audioCtx.state !== "running")) ensureAudio();
             /* preview behaviour: background music runs in the lobby and
                on the settle page too, from the first tap anywhere */
-            if (soundOn && (state === "ready" || state === "over")) startBgm(false);
+            if (soundOn && (state === "ready" || state === "over")) startBgm(false, "lobby");
           }, true);
         });
         // WeChat's own ready signal also counts as an unlock opportunity
@@ -6795,24 +6795,36 @@
 
         /* ---------- background music ----------
            Synthesized night-market loops (no audio files), scheduled with
-           a lookahead timer so the timing stays tight. There are several
-           little tracks — different keys, melodies, drum grooves and
-           timbres — and each new game draws one at random (never the
-           same as the previous game), so coming back in always sounds
-           fresh; the 开摊 banner names the track that was drawn. Each
-           火候档 raises the tempo and thickens the drums on top of the
-           track's own base speed, so the second and third rounds
-           literally sound faster and tenser; 辣上头 and being down to
-           the last life push it a little further. The tempo glides
-           toward its target instead of jumping, so a档位 change feels
-           like the band leaning in rather than a track switch. Plays
-           only while a game is running: it fades out on pause and game
-           over, and follows the sound toggle.
-           groove: 0 四四拍 · 1 摇摆 · 2 切分 · 3 进行曲
-           bpm: the track's offset from the shared 火候 tempo ladder. */
+           a lookahead timer so the timing stays tight. Two separate
+           musics: the lobby (home / 活动 / 商城 / 结算 and every other
+           non-game page) plays one dedicated soothing track at a fixed
+           tempo that never speeds up, whatever the last game's 火候档
+           was; a game switches to a different track drawn at random
+           from BGM_TRACKS (never the same as the previous game), and
+           only that in-game music leans in as the 火候档 rises — each
+           档 raises the tempo and thickens the drums, 辣上头 and being
+           down to the last life push it a little further, gliding
+           toward its target instead of jumping. Entering a game
+           switches to the game music, game over / back to the lobby
+           switches back to the fixed lobby music; pause fades out and
+           the sound toggle is followed throughout.
+           groove: 0 四四拍 · 1 摇摆 · 2 切分 · 3 进行曲 · 4 大厅舒缓
+           bpm: a game track's offset from the shared 火候 tempo ladder. */
         var bgmGain = null, bgmTimer = null, bgmNoise = null;
         var bgmStep = 0, bgmNextTime = 0, bgmBpm = 102, bgmTrack = null;
-        var BGM_BPM = [102, 118, 134, 148, 160, 170]; // by 火候档 1..6+
+        var bgmMode = "lobby"; // "lobby" (fixed tempo) | "game" (火候 ladder)
+        var lastGameTrack = null;
+        var BGM_BPM = [102, 118, 134, 148, 160, 170]; // game only, by 火候档 1..6+
+        var LOBBY_BPM = 76; // lobby tempo: fixed, never follows 火候/辣上头/命数
+        var LOBBY_TRACK = { name: "晚风夜市", groove: 4, bpm: 0, wave: "sine", melVol: 0.16,
+          roots: [41, 38, 46, 48], // F Dm Bb C
+          chords: [[53, 57, 60], [50, 53, 57], [58, 62, 65], [55, 60, 64]],
+          melody: [
+            69, 0, 0, 0, 72, 0, 0, 0, 74, 0, 72, 0, 69, 0, 0, 0,
+            69, 0, 0, 0, 65, 0, 0, 0, 69, 0, 0, 0, 72, 0, 0, 0,
+            74, 0, 0, 0, 72, 0, 0, 0, 70, 0, 69, 0, 67, 0, 0, 0,
+            69, 0, 0, 0, 67, 0, 0, 0, 65, 0, 0, 0, 0, 0, 0, 0
+          ] };
         var BGM_TRACKS = [
           { name: "夜市小调", groove: 0, bpm: 0, wave: "triangle", melVol: 0.12,
             roots: [45, 41, 48, 43], // Am F C G
@@ -6869,21 +6881,25 @@
               71, 0, 0, 74, 0, 76, 0, 0, 74, 0, 71, 0, 68, 0, 0, 0
             ] }
         ];
-        /* Draw this game's track at random, never repeating the last one. */
+        /* Draw this game's track at random, never repeating the last game
+           track (the lobby track in between does not count). */
         function pickBgmTrack() {
           var i;
           do { i = Math.floor(Math.random() * BGM_TRACKS.length); }
-          while (BGM_TRACKS.length > 1 && BGM_TRACKS[i] === bgmTrack);
-          bgmTrack = BGM_TRACKS[i];
+          while (BGM_TRACKS.length > 1 && BGM_TRACKS[i] === lastGameTrack);
+          lastGameTrack = BGM_TRACKS[i];
+          bgmTrack = lastGameTrack;
           return bgmTrack;
         }
         function bgmTargetBpm() {
+          if (bgmMode === "lobby") return LOBBY_BPM; // fixed, never speeds up
           var bpm = BGM_BPM[Math.min(level, BGM_BPM.length) - 1] + (bgmTrack ? bgmTrack.bpm : 0);
           if (spiceTimer > 0) bpm += 14;
           if (lives === 1) bpm += 6;
           return bpm;
         }
         function bgmIntensity() {
+          if (bgmMode === "lobby") return 1; // lobby arrangement stays soft
           return Math.min(5, level + (spiceTimer > 0 ? 1 : 0));
         }
         function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -6935,7 +6951,16 @@
           var chord = bgmTrack.chords[bar];
           // drums + bass follow the track's groove; every groove piles on
           // extra hits as the火候 rises, so the tension build is shared.
-          if (groove === 1) { // 摇摆: half-time kick, claps, laid-back bass
+          if (groove === 4) { // 大厅舒缓: soft pulse, warm pad, no build-up
+            if (s === 0) bgmKick(time, 0.1);
+            if (s === 0) bgmNote(root, time, 0.9, 0.1, "sine");
+            else if (s === 8) bgmNote(root + 7, time, 0.7, 0.06, "sine");
+            if (s === 0 || s === 8) {
+              for (var ci = 0; ci < chord.length; ci++)
+                bgmNote(chord[ci], time, 1.1, 0.028, "sine");
+            }
+            if (s === 12) bgmNote(chord[1] + 12, time, 0.4, 0.022, "sine");
+          } else if (groove === 1) { // 摇摆: half-time kick, claps, laid-back bass
             if (s === 0 || s === 8) bgmKick(time, inten >= 3 ? 0.3 : 0.25);
             else if (inten >= 5 && s === 14) bgmKick(time, 0.18);
             if (inten >= 2 && (s === 4 || s === 12)) bgmNoiseHit(time, 0.13, 0.09, "bandpass", 1800);
@@ -6992,7 +7017,8 @@
           // melody in the track's own timbre, octave sheen once it gets hot
           var note = bgmTrack.melody[step];
           if (note) {
-            bgmNote(note, time, 0.24, bgmTrack.melVol, bgmTrack.wave);
+            bgmNote(note, time, bgmMode === "lobby" ? 0.6 : 0.24,
+              bgmTrack.melVol, bgmTrack.wave);
             if (inten >= 4) bgmNote(note + 12, time, 0.12, 0.03, "sine");
           }
         }
@@ -7007,7 +7033,13 @@
             bgmStep = (bgmStep + 1) % 64;
           }
         }
-        function startBgm(fresh) {
+        /* mode "lobby": the fixed-tempo soothing track for every non-game
+           page. mode "game": a fresh random track on a new game, the same
+           track resumed after pause, speeding up with the 火候. Switching
+           mode restarts the loop on the new track (with a brief dip so the
+           change sounds deliberate); asking for the mode already playing
+           just fades the volume back up. */
+        function startBgm(fresh, mode) {
           if (!soundOn) return;
           if (!audioCtx) ensureAudio();
           if (!audioCtx || !masterGain) return;
@@ -7017,16 +7049,36 @@
             bgmGain.gain.value = 0;
             bgmGain.connect(masterGain);
           }
+          var want = mode === "game" ? "game" : "lobby";
+          var switching = want !== bgmMode || fresh;
           var t = audioCtx.currentTime;
           bgmGain.gain.cancelScheduledValues(t);
           bgmGain.gain.setValueAtTime(bgmGain.gain.value, t);
-          bgmGain.gain.linearRampToValueAtTime(0.62, t + 0.45);
-          if (bgmTimer) return; // mid-game restart: tempo just glides back down
-          if (fresh) { pickBgmTrack(); bgmStep = 0; bgmBpm = BGM_BPM[0] + bgmTrack.bpm; }
-          else if (!bgmTrack) pickBgmTrack();
-          bgmNextTime = t + 0.08;
-          bgmTick();
-          bgmTimer = setInterval(bgmTick, 30);
+          if (switching && bgmTimer) {
+            bgmGain.gain.linearRampToValueAtTime(0.02, t + 0.14);
+            bgmGain.gain.linearRampToValueAtTime(0.62, t + 0.65);
+          } else {
+            bgmGain.gain.linearRampToValueAtTime(0.62, t + 0.45);
+          }
+          if (bgmTimer && !switching) return;
+          bgmMode = want;
+          if (want === "lobby") {
+            bgmTrack = LOBBY_TRACK;
+            bgmStep = 0;
+            bgmBpm = LOBBY_BPM; // straight to the fixed tempo, never fast
+          } else if (fresh || !lastGameTrack) {
+            pickBgmTrack();
+            bgmStep = 0;
+            bgmBpm = BGM_BPM[0] + bgmTrack.bpm;
+          } else {
+            bgmTrack = lastGameTrack; // resume this game's track
+            if (switching) { bgmStep = 0; bgmBpm = bgmTargetBpm(); }
+          }
+          bgmNextTime = t + (switching && bgmTimer ? 0.16 : 0.08);
+          if (!bgmTimer) {
+            bgmTick();
+            bgmTimer = setInterval(bgmTick, 30);
+          }
         }
         function stopBgm() {
           if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
@@ -7362,7 +7414,7 @@
           pauseBtn.disabled = false;
           setPauseIcon(false);
           sndStart();
-          startBgm(true);
+          startBgm(true, "game");
           showBanner(MODE_LABEL[runMode] + " · 开摊啦！");
           syncModeUI();
         }
@@ -7403,13 +7455,13 @@
           startProgressReports();
           setPauseIcon(false);
           overlay.classList.add("hidden");
-          startBgm(false);
+          startBgm(false, "game");
         }
         function gameOver() {
           state = "over";
           clearChallenge();
           stopProgressReports();
-          if (soundOn) startBgm(false); else stopBgm();
+          if (soundOn) startBgm(false, "lobby"); else stopBgm();
           pauseBtn.disabled = true;
           setPauseIcon(false);
           ensureToday();
@@ -7500,7 +7552,8 @@
             ensureAudio();
             tone(784, 0.12, "triangle", 0.2);
             tone(1047, 0.16, "triangle", 0.18, null, 0.1);
-            startBgm(false);
+            startBgm(false,
+              state === "playing" || state === "paused" ? "game" : "lobby");
           } else {
             stopBgm();
             if (masterGain) masterGain.gain.value = 0;
@@ -12820,7 +12873,7 @@
           state = "ready";
           clearChallenge();
           stopProgressReports();
-          if (soundOn) startBgm(false); else stopBgm();
+          if (soundOn) startBgm(false, "lobby"); else stopBgm();
           pauseBtn.disabled = true;
           setPauseIcon(false);
           finalStats.classList.remove("show");
