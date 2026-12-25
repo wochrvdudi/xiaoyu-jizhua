@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>小雨炸鸡爪大作战</title>
     <script>
-      var BUILD_VERSION = '20261226dz14';
+      var BUILD_VERSION = '20261226dz15';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -5875,7 +5875,190 @@
       .shop-card[data-item="foot_diamond"] .shop-art { filter: hue-rotate(185deg) brightness(1.25) saturate(1.3) drop-shadow(0 7px 10px rgba(0,0,0,.55)); }
       .shop-card[data-item="chili_poison"] .shop-art { filter: hue-rotate(72deg) saturate(1.7); }
     </style>
-  </head>
+  <style id="dz15-v3">
+/* ===== dz15 V3 软黏土暖橙奶白全面升级（覆盖层，不改功能/接口） ===== */
+:root{
+  --v3-cream:#fff8ec; --v3-cream2:#fff3dc; --v3-ink:#5a3410; --v3-ink2:#8a5a33;
+  --v3-orange:#f07d1e; --v3-orange2:#e0641c; --v3-coral:#ef5b4d; --v3-gold:#ffc93d;
+  --v3-line:rgba(163,99,36,.16);
+  --v3-shadow:0 10px 24px rgba(163,84,10,.16), inset 0 1px 0 rgba(255,255,255,.85);
+  --v3-shadow-sm:0 5px 14px rgba(163,84,10,.14), inset 0 1px 0 rgba(255,255,255,.8);
+  --page:#fff3dc; --page-2:#ffe3b8; --ink:#5a3410; --ink-soft:#8a5a33;
+}
+body{
+  background:
+    radial-gradient(680px 380px at 50% -120px, rgba(255,201,61,.5), transparent 62%),
+    radial-gradient(520px 420px at 88% 30%, rgba(239,91,77,.14), transparent 60%),
+    linear-gradient(180deg,#fff6e3 0%,#ffe9c4 46%,#ffdca6 100%) !important;
+  color:var(--v3-ink) !important;
+}
+body::before{background:radial-gradient(120% 90% at 50% 38%, transparent 62%, rgba(163,84,10,.12) 100%) !important;}
+/* 通用卡片/面板：奶白软黏土、细描边、软阴影 */
+.panel,.activity-card,.daily-card,.signin-card,.praise-card,.my-panel,.hole-post,.lb-row,.task-row,
+.collect-chip,.ladder-cell,.cal-day,.set-row,.coupon,.store-coupon,.poster-panel,.dz-panel,.dz-modal{
+  background:linear-gradient(175deg,#fffdf6,#fff3dc) !important;
+  border:1px solid var(--v3-line) !important;
+  border-radius:20px !important;
+  box-shadow:var(--v3-shadow-sm) !important;
+  color:var(--v3-ink) !important;
+}
+/* 按钮：半哑光烤漆 + 按下回弹（100ms压/160ms弹） */
+button,.big-btn,.mode-btn,.bn-btn,.shop-buy,.activity-claim,.task-claim,.signin-btn,.dz-modal-ok,.hole-btn,.lb-btn,.stall-btn,.feature-btn,.act-side-btn,.prop-btn,.share-btn,.ghost-btn,.text-btn,.icon-btn{
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s ease, filter .16s ease !important;
+  -webkit-tap-highlight-color:transparent;
+}
+button:active,.big-btn:active,.mode-btn:active,.bn-btn:active,.shop-buy:active,.feature-btn:active,.stall-btn:active{
+  transform:scale(.96) !important; transition-duration:.1s !important;
+}
+.big-btn,.dz-modal-ok{
+  background:linear-gradient(180deg,#ffa53d,#f07d1e 55%,#e0641c) !important;
+  border:1px solid rgba(163,84,10,.35) !important; border-radius:22px !important;
+  box-shadow:0 12px 26px rgba(224,100,28,.35), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(163,84,10,.28) !important;
+  color:#fff8ec !important; text-shadow:0 1px 0 rgba(163,84,10,.45);
+}
+/* 大厅顶部信息卡/金币栏 */
+.lobby-player,.lobby-coin,.coin-balance,.my-coins,.player-chip{
+  background:linear-gradient(175deg,rgba(255,253,246,.96),rgba(255,240,214,.94)) !important;
+  border:1px solid var(--v3-line) !important; border-radius:18px !important;
+  box-shadow:var(--v3-shadow-sm) !important; color:var(--v3-ink) !important;
+}
+.lobby-name,.my-name{color:var(--v3-ink) !important;}
+.lobby-tier,.tier-badge{border-radius:999px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.7) !important;}
+/* 大厅主角区 35-40% + 聚光 */
+.hero-baby{width:min(72vw,300px) !important;height:auto !important;filter:drop-shadow(0 18px 22px rgba(163,84,10,.28));}
+.hero-halo,.hero-ring{background:radial-gradient(circle,rgba(255,217,138,.85),rgba(255,217,138,0) 68%) !important;}
+/* 双模式主次按钮 */
+.mode-btn{border-radius:22px !important;border:1px solid var(--v3-line) !important;box-shadow:var(--v3-shadow) !important;}
+.mode-switch .mode-btn:first-child,.mode-btn.on{
+  background:linear-gradient(180deg,#ffa53d,#f07d1e 58%,#e0641c) !important;color:#fff8ec !important;
+  box-shadow:0 14px 28px rgba(224,100,28,.38), inset 0 2px 0 rgba(255,255,255,.55) !important;
+}
+.mode-btn:not(.on){background:linear-gradient(175deg,#fffdf6,#ffe9c9) !important;color:var(--v3-ink) !important;}
+/* 底部五Tab：奶白托盘，选中橙色上浮 */
+.bottom-nav{
+  background:linear-gradient(180deg,rgba(255,253,246,.97),rgba(255,238,210,.97)) !important;
+  border-top:1px solid var(--v3-line) !important; border-radius:24px 24px 0 0 !important;
+  box-shadow:0 -10px 28px rgba(163,84,10,.16) !important;
+}
+.bn-btn{color:var(--v3-ink2) !important;border-radius:16px !important;}
+.bn-btn.on,.bn-btn.active{
+  background:linear-gradient(180deg,#ffa53d,#f07d1e) !important;color:#fff8ec !important;
+  transform:translateY(-6px); box-shadow:0 10px 20px rgba(224,100,28,.35), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+.bn-btn svg{stroke-width:2.6;}
+/* 活动：单主推Banner奶油卡 + 每日任务 */
+.activity-poster,.shop-banner,.banner{
+  background:linear-gradient(120deg,#fff3dc,#ffd98a) !important;color:var(--v3-ink) !important;
+  border:1px solid var(--v3-line) !important;border-radius:20px !important;box-shadow:var(--v3-shadow-sm) !important;
+}
+.task-row{margin-bottom:8px;padding:10px 12px !important;}
+.task-fill,.daily-fill,.exp-fill{background:linear-gradient(90deg,#ffc93d,#f07d1e) !important;border-radius:999px;}
+.task-bar,.daily-bar,.exp-track{background:rgba(163,99,36,.14) !important;border-radius:999px;}
+/* 商城：浅梅紫衬托、去霓虹、品质柔和描边、限定小徽章 */
+.shop-panel,.shop-layout,.shop-main{background:linear-gradient(180deg,#4a3566,#37264f) !important;border-radius:24px;}
+.shop-card{
+  background:linear-gradient(175deg,#fffdf6,#fff0d4) !important;color:var(--v3-ink) !important;
+  border:1.5px solid rgba(163,99,36,.22) !important;border-radius:18px !important;
+  box-shadow:0 8px 18px rgba(20,10,40,.28), inset 0 1px 0 #fff !important;
+}
+.shop-card::before{display:none !important;}
+.shop-card.q-common{border-color:#d8c3a5 !important;box-shadow:0 8px 18px rgba(20,10,40,.25) !important;}
+.shop-card.q-rare{border-color:#7db8e8 !important;box-shadow:0 8px 18px rgba(20,10,40,.25),0 0 0 3px rgba(125,184,232,.18) !important;}
+.shop-card.q-epic{border-color:#b48ce8 !important;box-shadow:0 8px 18px rgba(20,10,40,.25),0 0 0 3px rgba(180,140,232,.2) !important;}
+.shop-card.q-legend{border-color:#ffc93d !important;background:linear-gradient(175deg,#fffbe9,#ffeec2) !important;
+  box-shadow:0 10px 22px rgba(20,10,40,.3),0 0 0 3px rgba(255,201,61,.28) !important;}
+.rarity,.shop-title-badge{border-radius:999px !important;box-shadow:none !important;font-size:11px !important;}
+.shop-limited{
+  background:linear-gradient(90deg,#e0483a,#ef5b4d) !important;font-size:10px !important;
+  padding:2px 7px !important;border-radius:999px !important;box-shadow:0 3px 8px rgba(224,72,58,.35) !important;
+  max-width:fit-content;margin-left:auto;margin-right:auto;
+}
+.shop-tab{border-radius:999px !important;padding:10px 14px !important;margin-right:8px;
+  background:rgba(255,248,236,.14) !important;color:#ffe9c9 !important;border:1px solid rgba(255,233,201,.25) !important;}
+.shop-tab.on,.shop-tab.active{background:linear-gradient(180deg,#ffa53d,#f07d1e) !important;color:#fff8ec !important;transform:translateY(-2px);}
+.shop-buy{background:linear-gradient(180deg,#ffa53d,#f07d1e) !important;color:#fff8ec !important;border-radius:999px !important;
+  border:1px solid rgba(163,84,10,.3) !important;box-shadow:0 6px 14px rgba(224,100,28,.32), inset 0 1px 0 rgba(255,255,255,.55) !important;}
+.shop-buy.owned,.shop-buy:disabled{background:linear-gradient(180deg,#f3e7d3,#e8d9bd) !important;color:#8a5a33 !important;box-shadow:inset 0 2px 5px rgba(163,99,36,.22) !important;}
+/* 结算：段位/排名拆模块、分数底座、数据卡统一、金币条暖紫 */
+.final-stats{display:none;gap:10px;flex-wrap:wrap;justify-content:center;}
+.final-stats.show{display:flex !important;}
+.final-stats .fs{
+  background:linear-gradient(175deg,#fffdf6,#fff0d4) !important;border:1px solid var(--v3-line) !important;
+  border-radius:18px !important;box-shadow:var(--v3-shadow-sm) !important;color:var(--v3-ink) !important;min-width:96px;
+}
+.final-stats .fs span{color:var(--v3-ink2) !important;letter-spacing:.18em !important;}
+.rank-line,.coupon-score,.settle-coin{
+  background:linear-gradient(120deg,#6b4a8f,#8a5fb0) !important;color:#fff3dc !important;
+  border-radius:16px !important;border:1px solid rgba(255,233,201,.3) !important;
+  box-shadow:0 8px 18px rgba(74,53,102,.35), inset 0 1px 0 rgba(255,255,255,.35) !important;padding:10px 14px !important;
+}
+.new-record{background:linear-gradient(90deg,#ffc93d,#ffa53d) !important;color:#7a3c05 !important;border-radius:999px !important;
+  box-shadow:0 6px 16px rgba(255,165,61,.4) !important;}
+.store-coupon,.coupon{background:linear-gradient(175deg,#fffdf6,#ffeec9) !important;}
+/* 排行榜领奖台/自身高亮 */
+.lb-row.top1{background:linear-gradient(120deg,#fff3c4,#ffd98a) !important;}
+.lb-row.me,.lb-my{background:linear-gradient(120deg,#ffe9c9,#ffd0a0) !important;border-color:rgba(224,100,28,.45) !important;}
+.lb-tab{border-radius:999px !important;}
+.lb-tab.on,.lb-tab.active{background:linear-gradient(180deg,#ffa53d,#f07d1e) !important;color:#fff8ec !important;}
+/* 树洞便签墙 */
+.hole-post{border-radius:6px 18px 18px 18px !important;}
+.hole-post:nth-child(3n+1){background:linear-gradient(175deg,#fffdf0,#fff3c4) !important;transform:rotate(-.4deg);}
+.hole-post:nth-child(3n+2){background:linear-gradient(175deg,#fff6f0,#ffe3d6) !important;transform:rotate(.4deg);}
+.hole-post:nth-child(3n){background:linear-gradient(175deg,#f4fdf4,#dcf2dc) !important;}
+.hole-cat,.hole-tag,.hole-pin-tag{border-radius:999px !important;box-shadow:none !important;}
+/* HUD：克制奶色卡片 + 连击横幅 */
+.hud .pill,.hud-pills .pill,.pill{
+  background:linear-gradient(175deg,rgba(255,253,246,.94),rgba(255,240,214,.92)) !important;
+  border:1px solid var(--v3-line) !important;border-radius:16px !important;
+  box-shadow:0 6px 16px rgba(90,52,16,.18), inset 0 1px 0 #fff !important;color:var(--v3-ink) !important;
+  padding:8px 14px !important;
+}
+.pill:has(#comboVal){
+  background:linear-gradient(90deg,#ffa53d,#f07d1e) !important;color:#fff8ec !important;
+  border-radius:999px !important;box-shadow:0 8px 20px rgba(224,100,28,.4), inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+.pill:has(#comboVal) #comboVal{color:#fff !important;font-size:1.25em;}
+#comboVal.hot{color:#fff3c4 !important;}
+.hearts-pill{border-radius:999px !important;}
+.prop-btn{background:linear-gradient(175deg,#fffdf6,#ffe9c9) !important;border:1px solid var(--v3-line) !important;
+  border-radius:16px !important;box-shadow:var(--v3-shadow-sm) !important;color:var(--v3-ink) !important;}
+/* 弹窗 320ms easeOutBack / 页面切换 180ms */
+@keyframes v3Pop{from{opacity:0;transform:scale(.9) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes v3Fade{from{opacity:0}to{opacity:1}}
+.dz-modal,.dz-panel,.poster-panel,.my-panel,.activity-panel,.shop-preview,.overlay .panel{
+  animation:v3Pop .32s cubic-bezier(.34,1.4,.64,1) both;
+}
+.modal-backdrop{animation:v3Fade .2s ease both;background:rgba(90,52,16,.42) !important;backdrop-filter:blur(3px);}
+.dz-toast{border-radius:999px !important;background:rgba(90,52,16,.92) !important;color:#fff3dc !important;
+  box-shadow:0 10px 24px rgba(90,52,16,.35) !important;animation:v3Pop .32s cubic-bezier(.34,1.4,.64,1) both;}
+/* 金币飞入 600ms */
+.fly-coin{animation-duration:.6s !important;animation-timing-function:cubic-bezier(.5,-.1,.3,1) !important;
+  filter:drop-shadow(0 4px 8px rgba(201,141,53,.55));}
+.coin-ico,.lobby-coin-plus{filter:drop-shadow(0 2px 3px rgba(201,141,53,.5));}
+/* 输入框奶白 */
+.name-input,.hole-search-input,.hole-textarea,.hole-comment-input{
+  background:#fffdf6 !important;border:1.5px solid rgba(224,100,28,.4) !important;border-radius:16px !important;
+  color:var(--v3-ink) !important;box-shadow:inset 0 2px 6px rgba(163,99,36,.12) !important;
+}
+@media (prefers-reduced-motion:reduce){
+  .dz-modal,.dz-panel,.poster-panel,.my-panel,.activity-panel{animation:none;}
+  button,.big-btn,.mode-btn{transition:none !important;}
+}
+</style>
+
+<style id="dz15-v3b">
+.lobby-player *,.lobby-coin *,.coin-balance *{color:#5a3410 !important;text-shadow:none !important;}
+.lobby-player .lobby-sub,.lobby-player small{color:#8a5a33 !important;}
+.mode-btn:not(.on) *{color:#5a3410 !important;text-shadow:none !important;}
+.mode-btn:not(.on) small,.mode-btn:not(.on) .lb-btn-sub{color:#8a5a33 !important;}
+.shop-name{color:#5a3410 !important;text-shadow:none !important;}
+.shop-desc{color:#8a5a33 !important;}
+.shop-card .shop-status{color:#a3540a !important;}
+.activity-card *,.daily-card *,.signin-card *,.task-row *{text-shadow:none !important;}
+.lb-row *,.hole-post *{text-shadow:none !important;}
+.final-stats .fs strong{color:#e0641c !important;}
+</style>
+</head>
   <body>
     <div id="loader" role="status" aria-label="小雨炸鸡爪大作战加载中">
       <div class="ld-awning" aria-hidden="true"></div>
@@ -8184,10 +8367,10 @@
             var dw = im.naturalWidth * scale, dh = im.naturalHeight * scale;
             g.drawImage(im, (bw - dw) / 2, (bh - dh) * 0.42, dw, dh);
             var shade = g.createLinearGradient(0, 0, 0, bh);
-            shade.addColorStop(0, "rgba(4,10,36,0.52)");
-            shade.addColorStop(0.2, "rgba(4,10,36,0)");
-            shade.addColorStop(0.76, "rgba(4,10,40,0)");
-            shade.addColorStop(1, "rgba(4,10,40,0.60)");
+            shade.addColorStop(0, "rgba(255,176,92,0.30)");
+            shade.addColorStop(0.2, "rgba(255,190,110,0.10)");
+            shade.addColorStop(0.76, "rgba(255,190,110,0.08)");
+            shade.addColorStop(1, "rgba(163,84,10,0.34)");
             g.fillStyle = shade;
             g.fillRect(0, 0, bw, bh);
           }
@@ -8897,7 +9080,7 @@
           ctx.fillStyle = "#fff8e8";
           ctx.strokeStyle = "#c9a86a";
           ctx.lineWidth = 1.5;
-          var hy = len * 0.9, hr = wid * 0.3;
+          var hy = len * 0.9, hr = wid * 0.21;
           ctx.beginPath();
           ctx.moveTo(0, hy + hr * 1.15);
           ctx.bezierCurveTo(-hr * 1.5, hy + hr * 0.1, -hr * 0.9, hy - hr * 1.1, 0, hy - hr * 0.25);
@@ -13852,5 +14035,48 @@
         requestAnimationFrame(frame);
       })();
     </script>
-  </body>
+  <script id="dz15-v3-js">
+/* dz15 V3 视觉层小脚本：只做展示拆分，不碰功能/接口 */
+(function(){
+  // 结算：段位与今日排名拆成两个模块
+  function splitRank(){
+    document.querySelectorAll('.rank-line').forEach(function(el){
+      if(el.dataset.v3split) return;
+      var t=(el.textContent||'').trim();
+      if(t.indexOf('·')<0) return;
+      var parts=t.split('·').map(function(x){return x.trim();}).filter(Boolean);
+      if(parts.length<2) return;
+      el.dataset.v3split='1';
+      el.innerHTML=parts.map(function(p){
+        return '<span style="display:inline-block;margin:2px 4px;padding:5px 12px;border-radius:999px;background:rgba(255,248,236,.18);border:1px solid rgba(255,233,201,.4)">'+p.replace(/</g,'&lt;')+'</span>';
+      }).join('');
+    });
+  }
+  // 活动：每日任务默认展示3条，其余折叠（功能保留，可展开领取）
+  function foldTasks(){
+    document.querySelectorAll('.activity-list,.daily-card,.activity-card').forEach(function(box){
+      if(box.dataset.v3fold) return;
+      var rows=box.querySelectorAll(':scope .task-row');
+      if(rows.length<=3) return;
+      box.dataset.v3fold='1';
+      var extra=[].slice.call(rows,3);
+      extra.forEach(function(r){r.style.display='none';});
+      var btn=document.createElement('button');
+      btn.type='button'; btn.textContent='展开全部任务（'+rows.length+'）';
+      btn.style.cssText='margin:6px auto 2px;display:block;padding:8px 18px;border-radius:999px;border:1px solid rgba(163,99,36,.25);background:linear-gradient(180deg,#fffdf6,#ffe9c9);color:#8a5a33;font-weight:700;box-shadow:0 5px 14px rgba(163,84,10,.14)';
+      btn.onclick=function(){
+        var open=extra[0].style.display!=='none';
+        extra.forEach(function(r){r.style.display=open?'none':'';});
+        btn.textContent=open?('展开全部任务（'+rows.length+'）'):'收起任务';
+      };
+      box.appendChild(btn);
+    });
+  }
+  var mo=new MutationObserver(function(){splitRank();foldTasks();});
+  function start(){ splitRank(); foldTasks(); mo.observe(document.body,{childList:true,subtree:true}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+
+</body>
 </html>
