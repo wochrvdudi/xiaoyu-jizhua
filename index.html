@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225j';
+      var BUILD_VERSION = '20261225k';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -3845,8 +3845,8 @@
           ensureToday();
           var isRecord = score >= best && score > 0;
           var isTodayRecord = score > 0 && score >= todayBest && score > todayBestAtStart;
-          if (score > best) best = score;
-          if (score > todayBest) todayBest = score;
+          /* Provisional only: best/todayBest are corrected to the
+             server-verified score when the upload lands. */
           updateHUD(false);
           ovKicker.textContent = "收 摊 啦";
           ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
@@ -3864,8 +3864,6 @@
           startBtn.textContent = "再来一局";
           overlay.classList.remove("hidden");
           sndOver();
-          saveBestLocal();
-          saveTodayLocal();
           updateHUD(false);
           if (playerName) {
             rankLine.textContent = "本局 " + score + " 分上传中…";
@@ -4018,7 +4016,10 @@
             baseRot: (Math.random() - 0.5) * 0.7,
             swayPhase: Math.random() * Math.PI * 2,
             swaySpeed: 1.6 + Math.random() * 1.6,
-            swayAmp: 10 + Math.random() * 16,
+            /* No horizontal drift for server drops: the item's x must
+               stay at the spawn-table x the server reconciles against.
+               Rotation/squash wobble in draw() still animates it. */
+            swayAmp: 0,
             bornAt: timeNow
           });
         }
@@ -4069,7 +4070,19 @@
         function catchItem(item) {
           var py = plateY();
           if (runMode === "server" && item.id !== undefined && item.id !== null) {
-            runCatchesList.push({ id: item.id, t: Math.round(elapsed * 1000) });
+            var catchT = Math.round(elapsed * 1000);
+            runCatchesList.push({ id: item.id, t: catchT });
+            /* Record the catcher's exact position at the catch moment
+               in the trace. The 200ms samples alone interpolate badly
+               when the catcher flies across the screen between samples
+               (error >170/1000), which made the server reject real
+               catches as misses and truncate the run. */
+            var catchX = pxToNorm(plate.x);
+            var lastTrace = runTrace[runTrace.length - 1];
+            if (lastTrace && lastTrace.t === catchT) lastTrace.x = catchX;
+            else if (!lastTrace || lastTrace.t < catchT) {
+              runTrace.push({ t: catchT, x: catchX });
+            }
           }
           plate.chomp = 1; // baby snaps its mouth shut on whatever it caught
           if (item.type === "chili") {
@@ -4092,9 +4105,9 @@
             if (combo >= 10) gain += 10;
             else if (combo >= 5) gain += 5;
             score += gain;
-            if (score > best) { best = score; saveBestLocal(); }
-            ensureToday();
-            if (score > todayBest) { todayBest = score; saveTodayLocal(); }
+            /* best/todayBest stay at their verified values during play;
+               the local score is provisional until the server recounts
+               it at settlement (see showUploaded). */
             plate.stack = Math.min(5, plate.stack + 1);
             if (golden) flashGold = 0.4;
             burst(item.x, py - 10, golden ? ["#ffd166", "#fff3c4", "#f59e0b"] : ["#f6c453", "#e8a33d", "#fff0d0"], golden ? 22 : 13, golden ? 200 : 150);
@@ -4199,8 +4212,8 @@
           if (runMode === "server") {
             /* Catcher trace for server reconciliation: one {t,x}
                sample every 200ms of play time. */
-            runTraceAcc += dt;
-            if (runTraceAcc >= 0.2 && runTrace.length < 4500) {
+            if (!holdClock) runTraceAcc += dt;
+            if (!holdClock && runTraceAcc >= 0.2 && runTrace.length < 4500) {
               runTraceAcc = 0;
               runTrace.push({ t: Math.round(elapsed * 1000), x: pxToNorm(plate.x) });
             }
@@ -4223,8 +4236,31 @@
             }
           }
 
-          var speedScale = spiceTimer > 0 ? 1.45 : 1;
+          /* Buffer exhausted: freeze falling items with the clock, or
+             they resolve at a frozen elapsed time that no longer
+             matches their server landing time. */
+          if (holdClock) {
+            if (!runNextInFlight && overTimer < 0 && runChunkIdx >= 0 &&
+                elapsed * 1000 >= runChunkIdx * 12000 + 7000) {
+              requestNextChunk();
+            }
+            if (overTimer >= 0) {
+              overTimer -= dt;
+              if (overTimer < 0) gameOver();
+            }
+            return;
+          }
+          /* Chili speed-up is visual/music only for server drops:
+             fall speed must keep the server landing time. */
+          var speedScale = (spiceTimer > 0 && runMode !== "server") ? 1.45 : 1;
           var py = plateY();
+          /* Catch radius capped at the server's 170/1000 tolerance
+             (165 for margin) so an edge catch here is never rejected
+             there for position. */
+          var catchRadius = plate.w / 2 - 4;
+          if (runMode === "server") {
+            catchRadius = Math.min(catchRadius, 165 / 1000 * 2 * spawnHalf());
+          }
           for (i = items.length - 1; i >= 0; i--) {
             var item = items[i];
             item.y += item.vy * speedScale * dt;
@@ -4232,14 +4268,20 @@
             item.x = clamp(item.x, 26, W - 26);
 
             var inCatchBand = item.y > py - 30 && item.y < py + 16;
-            var overPlate = Math.abs(item.x - plate.x) < plate.w / 2 - 4;
-            if (inCatchBand && overPlate && overTimer < 0) {
+            var overPlate = Math.abs(item.x - plate.x) < catchRadius;
+            if (!item.resolved && inCatchBand && overPlate && overTimer < 0) {
               catchItem(item);
               items.splice(i, 1);
               continue;
             }
-            if (item.y > counterY() + 12) {
+            /* Resolve the miss as the item leaves the catch band
+               (server counts the miss at landing time); it keeps
+               falling as a ghost to the counter for the visual. */
+            if (!item.resolved && item.y >= py + 16) {
+              item.resolved = true;
               missItem(item);
+            }
+            if (item.y > counterY() + 12) {
               items.splice(i, 1);
             }
           }
@@ -6535,8 +6577,20 @@
             var prefix = (serverScore !== null && serverScore !== undefined &&
                           serverScore !== finalScore)
               ? "服务器计分 " + serverScore + " 分 · " : "分数已上传 · ";
-            if (cloud.score > best) { best = cloud.score; saveBestLocal(); }
-            if (cloud.todayScore > todayBest) { todayBest = cloud.todayScore; saveTodayLocal(); }
+            /* Cloud bests are authoritative: they also wash out any
+               unverified local score an older build stored as best. */
+            if (cloud.score > 0) { best = cloud.score; saveBestLocal(); }
+            else if (serverScore !== null && serverScore !== undefined && serverScore > best) {
+              best = serverScore; saveBestLocal();
+            }
+            if (cloud.todayScore > 0) { todayBest = cloud.todayScore; saveTodayLocal(); }
+            else if (serverScore !== null && serverScore !== undefined && serverScore > todayBest) {
+              todayBest = serverScore; saveTodayLocal();
+            }
+            if (serverScore !== null && serverScore !== undefined &&
+                stillCurrent() && score !== serverScore) {
+              score = serverScore;
+            }
             updateHUD(false);
             var todayMode = hasTodayCol !== false;
             var boardName = todayMode ? "本轮榜" : "排行榜";
@@ -6618,6 +6672,8 @@
                 if (info.runScore !== null && stillCurrent()) {
                   var reviewScoreEl = document.getElementById("finalScore");
                   if (reviewScoreEl) reviewScoreEl.textContent = info.runScore;
+                  score = info.runScore;
+                  updateHUD(false);
                 }
                 if (stillCurrent()) {
                   rankLine.textContent = "高分审核中，核实后上榜";
@@ -8037,8 +8093,8 @@
             // solely through submit_score, never a direct write)
             fetchOwnRow().then(function (row) {
               if (playerName !== stored) return; // name was bound elsewhere
-              if (row && row.score > best) { best = row.score; saveBestLocal(); }
-              if (row && rowTodayScore(row) > todayBest) {
+              if (row && row.score !== best) { best = row.score; saveBestLocal(); }
+              if (row && rowTodayScore(row) !== todayBest) {
                 todayBest = rowTodayScore(row); saveTodayLocal();
               }
               updateHUD(false);
