@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225i';
+      var BUILD_VERSION = '20261225j';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -5858,6 +5858,12 @@
             .then(function (result) {
               if (parseClaimResult(result)) return true;
               throw { taken: true };
+            })
+            .catch(function (err) {
+              if (/name banned/i.test(extractServerMessage(err))) {
+                throw { banned: true };
+              }
+              throw err;
             });
         }
         /* The session id may come back as a bare uuid string or wrapped in
@@ -5916,6 +5922,8 @@
           if (/too fast/i.test(text)) return "开局太频繁，服务器没给本局开会话";
           if (/name taken/i.test(text)) return "这个名字已绑定其他手机";
           if (/name frozen/i.test(text)) return "这个名字已被冻结";
+          if (/name banned/i.test(text)) return "这个名字已被封禁，换个名字吧";
+          if (/too many unsettled/i.test(text)) return "开局太频繁，先等几分钟再打";
           if (/bad name/i.test(text)) return "名字不合规";
           if (/old version/i.test(text)) return "服务器已更新校验方式，重新打开游戏再打一局";
           if (/payload too large/i.test(text)) return "本局数据过大，服务器没收下";
@@ -6061,7 +6069,7 @@
                   return { id: null, error: sess.error, mode: "unscored" };
                 }
                 if (!sess.id && retriesLeft > 0 && seq === gameSessionSeq &&
-                    !/name taken|name frozen|bad name/i.test(sess.error || "")) {
+                    !/name taken|name frozen|bad name|name banned|too many unsettled/i.test(sess.error || "")) {
                   sessionRetryTimer = setTimeout(function () {
                     sessionRetryTimer = null;
                     if (seq !== gameSessionSeq) return;
@@ -6103,7 +6111,7 @@
               if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
               if (isMissingRpc(err)) return legacyOpen();
               var msg = extractServerMessage(err);
-              if (/name taken|name frozen|bad name/i.test(msg)) {
+              if (/name taken|name frozen|bad name|name banned|too many unsettled/i.test(msg)) {
                 runMode = "unscored";
                 runSessionError = msg;
                 releaseGate();
@@ -6420,6 +6428,7 @@
              reached the server (no HTTP status) is a network problem,
              not a taken name. */
           claimName(name).catch(function (err) {
+            if (err && err.banned) throw { banned: true };
             if (err && !err.taken && !err.status) throw { network: true };
             if (isMissingRpc(err)) throw { network: true };
             throw { taken: true };
@@ -6427,7 +6436,9 @@
             adoptName(name);
             showBanner("欢迎，" + name + "！");
           }).catch(function (err) {
-            if (err && err.taken) {
+            if (err && err.banned) {
+              nameError.textContent = "这个名字已被封禁，换个名字吧。";
+            } else if (err && err.taken) {
               nameError.textContent = "这个名字已被别人绑定，换个名字吧。";
             } else {
               nameError.textContent = "网络不通，没法确认这个名字能不能用。检查一下网络再试。";
@@ -6465,12 +6476,13 @@
           return null;
         }
         function parseSubmitResult(result) {
-          var info = { rank: null, score: null, todayScore: null, runScore: null, rejected: false, reason: "" };
+          var info = { rank: null, score: null, todayScore: null, runScore: null, rejected: false, review: false, reason: "" };
           if (Array.isArray(result)) result = result.length ? result[0] : null;
           if (!result || typeof result !== "object") return info;
           if (result.ok === false || result.success === false || result.accepted === false) {
             info.rejected = true;
           }
+          if (result.review === true) info.review = true;
           if (typeof result.error === "string" && result.error) info.rejected = true;
           if (typeof result.reason === "string" && result.reason) info.reason = result.reason;
           else if (typeof result.error === "string" && result.error) info.reason = result.error;
@@ -6602,6 +6614,16 @@
           function rpcSubmitRun(session) {
             return submitRunRpc(session, finalSnap.run, 3).then(function (result) {
               var info = parseSubmitResult(result);
+              if (info.review) {
+                if (info.runScore !== null && stillCurrent()) {
+                  var reviewScoreEl = document.getElementById("finalScore");
+                  if (reviewScoreEl) reviewScoreEl.textContent = info.runScore;
+                }
+                if (stillCurrent()) {
+                  rankLine.textContent = "高分审核中，核实后上榜";
+                }
+                return null;
+              }
               if (info.rejected) { showRejected(info.reason); return null; }
               if (info.runScore !== null && stillCurrent()) {
                 var finalScoreEl = document.getElementById("finalScore");
