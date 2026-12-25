@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小雨炸鸡爪大作战 · V3设计预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--orange:#ff8a3d;--gold:#ffb52e;--cream:#fff6e9;--red:#ff5a4e;--brown:#7a4a21;--teal:#19b8a6;--ink:#4a2c14;--purple:#241d4d}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1000px 700px at 50% -10%,#3a2a63,#17122e 70%);min-height:100vh;color:#fff;display:flex;flex-direction:column;align-items:center;padding:18px 10px 30px}
+h1{font-size:20px;letter-spacing:2px}.sub{opacity:.75;font-size:12px;margin:6px 0 14px}
+.switch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;max-width:560px}
+.switch button{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;transition:transform .1s}
+.switch button:active{transform:scale(.94)}.switch button.on{background:linear-gradient(180deg,#ffb52e,#ff7a2e);border-color:#ffd98a;color:#5a2d00;font-weight:700}
+.phone{width:min(390px,94vw);aspect-ratio:390/780;background:#000;border-radius:44px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #333}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:linear-gradient(180deg,#ffd9a8,#fff1dc 55%,#ffe3c2)}
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.page.on{display:flex;animation:pageIn .18s ease-in-out}
+@keyframes pageIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.market{position:absolute;inset:0;background:linear-gradient(180deg,#ffb37a 0,#ffd9a8 34%,#fff1dc 62%,#ffdfba 100%)}
+.market:before{content:"";position:absolute;inset:0;background:radial-gradient(60px 60px at 12% 16%,rgba(255,90,78,.55),transparent 70%),radial-gradient(50px 50px at 88% 13%,rgba(255,181,46,.6),transparent 70%),radial-gradient(90px 90px at 50% 6%,rgba(255,255,255,.5),transparent 70%);filter:blur(2px)}
+.lights{position:absolute;top:52px;left:0;right:0;height:40px}
+.lights i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 12px 4px rgba(255,200,80,.85)}
+.awning{position:absolute;top:96px;left:-10px;right:-10px;height:34px;background:repeating-linear-gradient(90deg,#ff5a4e 0 34px,#fff6e9 34px 68px);border-radius:0 0 18px 18px;box-shadow:0 6px 14px rgba(122,74,33,.35);opacity:.92}
+.rel{position:relative;z-index:2}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 6px}
+.pcard{display:flex;align-items:center;gap:8px;background:rgba(255,246,233,.92);border:2px solid #e8b07a;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:3px 4px 0 rgba(122,74,33,.25);color:var(--ink)}
+.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#a8ecdf,#19b8a6);display:grid;place-items:center;font-size:20px;border:2px solid #fff}
+.pcard b{font-size:14px}.rank{font-size:11px;color:#fff;background:linear-gradient(90deg,#ffb52e,#ff7a2e);border-radius:6px;padding:1px 6px;font-weight:700}
+.coinbar{display:flex;align-items:center;gap:6px;background:rgba(36,29,77,.88);border:2px solid #ffd98a;border-radius:999px;padding:6px 14px 6px 8px;font-weight:800;color:#ffe9a8}
+.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:2px solid #b96f00;display:grid;place-items:center;color:#8a5200;font-size:12px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25)}
+.banner{margin:10px 16px 0;background:linear-gradient(90deg,#ff5a4e,#ff8a3d);border:2px solid #ffd0a8;border-radius:14px;padding:8px 14px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;box-shadow:0 6px 14px rgba(255,90,78,.4)}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.logo{text-align:center;color:#c93a1e;font-weight:900;font-size:34px;letter-spacing:3px;text-shadow:2px 3px 0 #ffe1b8,4px 5px 0 rgba(122,74,33,.35);line-height:1.15}
+.logo small{display:block;font-size:13px;color:var(--brown);letter-spacing:6px;text-shadow:none;margin-top:2px}
+.babywrap{animation:enter .45s cubic-bezier(.34,1.56,.64,1),bob 1.8s ease-in-out .45s infinite}
+@keyframes enter{from{transform:translateY(40px) scale(.8);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.modes{display:flex;gap:14px;padding:0 20px 14px}
+.mode{flex:1;border:3px solid var(--brown);border-radius:22px;padding:16px 8px 13px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 7px 0 rgba(122,74,33,.85),inset 0 3px 0 rgba(255,255,255,.55);transition:transform .09s,box-shadow .09s}
+.mode:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 rgba(122,74,33,.85)}
+.mode b{font-size:21px;display:block;text-shadow:1px 2px 0 rgba(0,0,0,.25)}.mode span{font-size:12px;opacity:.92}
+.mode.t60{background:linear-gradient(180deg,#ffb52e,#ff7a2e)}.mode.inf{background:linear-gradient(180deg,#ff7a6e,#e83e2e)}
+.tabs{display:flex;background:rgba(255,246,233,.96);border-top:2px solid #e8b07a;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+.tabs div{flex:1;text-align:center;font-size:12px;color:#a0714a;cursor:pointer;position:relative}
+.tabs div i{display:block;font-style:normal;font-size:22px;line-height:1.2}
+.tabs div.on{color:#e85d1e;font-weight:800}
+.dot{position:absolute;top:-2px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff3b30;border:2px solid #fff;animation:breath 2.2s infinite}
+@keyframes breath{50%{transform:scale(1.25)}}
+.head{padding:20px 18px 8px;color:var(--ink)}.head h2{font-size:24px;letter-spacing:2px}.head p{font-size:12px;color:#a0714a;margin-top:3px}
+.scroll{flex:1;overflow-y:auto;padding:8px 16px 18px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.card{background:rgba(255,250,240,.96);border:2px solid #eec493;border-radius:20px;padding:14px;margin-bottom:12px;color:var(--ink);box-shadow:3px 5px 0 rgba(122,74,33,.18);animation:cardIn .32s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+.card h3{font-size:16px;margin-bottom:8px}.tag{font-size:11px;background:#ffe1b8;color:#a3540a;border-radius:6px;padding:2px 7px;font-weight:700}
+.btn{border:2px solid var(--brown);background:linear-gradient(180deg,#ffb52e,#ff7a2e);color:#fff;font-weight:800;border-radius:14px;padding:9px 20px;font-size:15px;cursor:pointer;box-shadow:0 4px 0 rgba(122,74,33,.85),inset 0 2px 0 rgba(255,255,255,.5);transition:transform .09s}
+.btn:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 rgba(122,74,33,.85)}
+.btn.ghost{background:#fff6e9;color:#a3540a}
+.sign{display:flex;gap:6px}.sign div{flex:1;text-align:center;background:#fff;border:2px solid #f0d3a8;border-radius:12px;padding:8px 0;font-size:11px;color:#a0714a}
+.sign div b{display:block;font-size:14px;color:var(--ink)}.sign .got{background:linear-gradient(180deg,#ffe9a8,#ffc93d);border-color:#e8930c}
+.sign .today{border-color:#ff5a4e;box-shadow:0 0 0 2px rgba(255,90,78,.35)}
+.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #eed3ac}.task:last-child{border:0}
+.task .grow{flex:1}.task small{color:#a0714a}.bar{height:8px;background:#f3e2c6;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb52e,#ff7a2e);border-radius:99px}
+.bigbanner{background:linear-gradient(120deg,#ff5a4e,#ff8a3d 60%,#ffb52e);border:3px solid #ffd0a8;border-radius:22px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 10px 22px rgba(255,90,78,.4)}
+.bigbanner b{font-size:22px;letter-spacing:1px}.bigbanner p{font-size:13px;opacity:.95;margin-top:4px}
+.shopbg{background:linear-gradient(180deg,#2c2360,#241d4d 45%,#1a1440)}
+.shopbg .head{color:#fff}
+.cats{display:flex;gap:8px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
+.cats span{white-space:nowrap;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);font-size:14px;cursor:pointer}
+.cats span.on{background:linear-gradient(180deg,#ffb52e,#ff7a2e);color:#5a2d00;font-weight:800;border-color:#ffd98a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:linear-gradient(180deg,#fffaf0,#ffeeda);border-radius:20px;padding:12px 10px;text-align:center;color:var(--ink);position:relative;cursor:pointer;transition:transform .1s}
+.item:active{transform:scale(.96)}
+.item .pic{height:92px;display:grid;place-items:center}
+.item b{font-size:15px}.price{margin-top:6px;display:inline-flex;gap:5px;align-items:center;background:#241d4d;color:#ffe9a8;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.q{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;color:#fff;border-radius:7px;padding:2px 8px}
+.q.n{background:#9a8f85}.q.r{background:#3d9bff}.q.e{background:#9b4dff}.q.l{background:linear-gradient(90deg,#e8930c,#ffc93d);color:#6b3d00}
+.ltd{position:absolute;top:8px;right:8px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 8px;box-shadow:0 0 10px rgba(255,59,48,.7)}
+.item.n{border:3px solid #cfc4b8}.item.r{border:3px solid #7cc0ff;box-shadow:0 0 14px rgba(61,155,255,.45)}
+.item.e{border:3px solid #b678ff;box-shadow:0 0 16px rgba(155,77,255,.5)}
+.legend5{grid-column:1/-1;background:linear-gradient(120deg,#3a2a10,#6b4a12);border:3px solid #ffc93d;color:#ffe9a8}
+.legend5 .set{display:flex;justify-content:space-around;margin-top:8px;font-size:12px}
+.legend5 .set div{text-align:center}.legend5 .set i{display:block;font-style:normal;font-size:26px}
+.settle{align-items:center;padding:26px 20px 20px;background:radial-gradient(400px 300px at 50% 18%,rgba(255,201,61,.55),transparent),linear-gradient(180deg,#ffe3b8,#fff3df)}
+.settle h2{font-size:30px;color:#c93a1e;letter-spacing:4px;text-shadow:2px 3px 0 #ffe1b8}
+.score{font-size:64px;font-weight:900;color:var(--ink);line-height:1.1}
+.score small{font-size:15px;color:#a0714a;font-weight:700}
+.stats{display:flex;gap:10px;width:100%;margin:14px 0}
+.stats div{flex:1;background:rgba(255,250,240,.95);border:2px solid #eec493;border-radius:16px;padding:12px 4px;text-align:center;color:var(--ink)}
+.stats b{font-size:20px;display:block}.stats span{font-size:11px;color:#a0714a}
+.reward{display:flex;align-items:center;gap:8px;background:#241d4d;color:#ffe9a8;border-radius:999px;padding:9px 22px;font-weight:800;font-size:17px;border:2px solid #ffd98a}
+.flycoin{position:absolute;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:2px solid #b96f00;z-index:9;pointer-events:none;transition:all .6s cubic-bezier(.5,-0.1,.3,1)}
+.podium{display:flex;align-items:flex-end;gap:10px;padding:14px 18px 4px}
+.pod{flex:1;text-align:center;color:var(--ink)}
+.pod .box{border-radius:16px 16px 0 0;border:2px solid #eec493;border-bottom:0;padding:10px 2px;background:rgba(255,250,240,.95)}
+.pod .face{font-size:34px}.pod b{display:block;font-size:14px}.pod span{font-size:12px;color:#a0714a}
+.pod .h{font-weight:900;color:#fff;padding:5px}
+.p1 .h{background:linear-gradient(180deg,#ffc93d,#e8930c);height:64px}.p2 .h{background:linear-gradient(180deg,#d7dde6,#9fb0c3);height:44px}.p3 .h{background:linear-gradient(180deg,#f0b27a,#c97e3f);height:32px}
+.row{display:flex;align-items:center;gap:10px;background:rgba(255,250,240,.95);border:2px solid #eec493;border-radius:16px;padding:10px 14px;margin-bottom:9px;color:var(--ink)}
+.row .no{font-weight:900;width:26px;text-align:center;color:#a3540a}.row .grow{flex:1}.row small{color:#a0714a}
+.row.me{border-color:#ff8a3d;background:linear-gradient(90deg,#ffe9c9,#fff6e9);box-shadow:0 0 0 2px rgba(255,138,61,.4)}
+.up{color:#1da851;font-weight:800;font-size:12px}.down{color:#ff3b30;font-weight:800;font-size:12px}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{border-radius:6px 18px 18px 18px;padding:14px 12px;color:#5a3a16;font-size:14px;line-height:1.55;box-shadow:3px 5px 0 rgba(122,74,33,.2);position:relative}
+.note:nth-child(odd){transform:rotate(-1.6deg)}.note:nth-child(even){transform:rotate(1.4deg);margin-top:16px}
+.note:before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ab,#ff3b30);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.note footer{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#9a6a35}
+.note .like{cursor:pointer;font-weight:700}
+.hudbg{background:linear-gradient(180deg,#8fd8e8 0,#cdeffb 40%,#ffe9c9 78%,#ffd9a8)}
+.hudtop{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 14px}
+.hudpill{background:rgba(36,29,77,.72);border:2px solid rgba(255,255,255,.65);color:#fff;border-radius:16px;padding:7px 16px;text-align:center}
+.hudpill b{font-size:24px;display:block;line-height:1.1}.hudpill span{font-size:11px;opacity:.85}
+.combo{color:#ffe9a8;font-weight:900;font-size:20px;text-shadow:1px 2px 0 rgba(0,0,0,.3)}
+.stage{flex:1;position:relative;overflow:hidden}
+.fall{position:absolute;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-90px) rotate(-8deg)}to{transform:translateY(560px) rotate(10deg)}}
+.hudbaby{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);transition:left .18s ease-out;cursor:grab}
+.pop{position:absolute;font-weight:900;color:#e85d1e;font-size:24px;text-shadow:1px 2px 0 #fff;animation:popUp .7s ease-out both;pointer-events:none;z-index:8}
+@keyframes popUp{from{opacity:0;transform:translateY(8px) scale(.7)}30%{opacity:1}to{opacity:0;transform:translateY(-56px) scale(1.15)}}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffc93d;pointer-events:none;z-index:8;animation:spark .55s ease-out both}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.sprint{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:40px;font-weight:900;color:#ff3b30;letter-spacing:4px;text-shadow:2px 3px 0 #fff;animation:pulse .5s infinite alternate;z-index:7;display:none}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+.hudbtns{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));justify-content:center}
+.note2{max-width:560px;font-size:12px;opacity:.7;text-align:center;margin-top:16px;line-height:1.7}
+.mask{position:absolute;inset:0;background:rgba(36,20,8,.55);display:none;place-items:center;z-index:20;padding:26px}
+.mask.on{display:grid}
+.popcard{background:linear-gradient(180deg,#fffaf0,#ffeeda);border:3px solid #e8b07a;border-radius:26px;padding:20px;text-align:center;color:var(--ink);width:100%;animation:popIn .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.85) translateY(24px);opacity:0}}
+.popcard h3{font-size:20px;margin:8px 0 4px}.popcard p{font-size:13px;color:#a0714a;margin-bottom:14px}
+</style></head><body>
+<h1>小雨炸鸡爪大作战 · V3 设计预览</h1>
+<p class="sub">软黏土2.5D · 暖橙奶白 · 统一左上光源 · 点下方切换页面，页面内按钮可点</p>
+<div class="switch" id="switch"></div>
+<div class="phone"><div class="screen" id="screen"></div></div>
+<p class="note2">定稿要点：大厅奶娃占35–40% · 四档品质+节日限定绝版标签 · 传说五件套 · 结算金币飞入 · HUD独立克制视觉 · 动效参数化（弹窗320ms/按钮回弹/接物四层反馈）</p>
+<script>
+const baby=(s=190,skin='')=>`<svg width="${s}" height="${s*1.02}" viewBox="0 0 200 204">
+<ellipse cx="100" cy="192" rx="58" ry="10" fill="rgba(122,74,33,.25)"/>
+<path d="M38 128 Q14 108 22 84" stroke="#ffcf9e" stroke-width="17" fill="none" stroke-linecap="round"/>
+<path d="M162 128 Q186 108 178 84" stroke="#ffcf9e" stroke-width="17" fill="none" stroke-linecap="round"/>
+<circle cx="22" cy="80" r="13" fill="#ffe3c2" stroke="#7a4a21" stroke-width="3"/>
+<circle cx="178" cy="80" r="13" fill="#ffe3c2" stroke="#7a4a21" stroke-width="3"/>
+<path d="M52 150 Q100 132 148 150 L156 190 Q100 202 44 190 Z" fill="${skin||'#19b8a6'}" stroke="#7a4a21" stroke-width="3.5"/>
+<path d="M72 158 q6-8 12 0 q6-8 12 0 q6-8 12 0 q6-8 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="100" cy="172" r="9" fill="#fff" opacity=".9"/><circle cx="90" cy="164" r="4.5" fill="#fff"/><circle cx="100" cy="161" r="4.5" fill="#fff"/><circle cx="110" cy="164" r="4.5" fill="#fff"/>
+<circle cx="100" cy="88" r="62" fill="#ffe3c2" stroke="#7a4a21" stroke-width="4"/>
+<ellipse cx="72" cy="58" rx="26" ry="16" fill="#fff" opacity=".55"/>
+<path d="M40 66 Q100 22 160 66 L160 50 Q100 8 40 50 Z" fill="#19b8a6" stroke="#7a4a21" stroke-width="3.5"/>
+<path d="M100 6 q4 14-8 20 q14 2 16-12 q10 8 4 18 q12-8 4-20" fill="#3ddc84" stroke="#1d8a4e" stroke-width="2.5"/>
+<polygon points="140,38 144,48 155,48 146,55 149,66 140,59 131,66 134,55 125,48 136,48" fill="#ffc93d" stroke="#b96f00" stroke-width="2"/>
+<circle cx="76" cy="90" r="7" fill="#3a2410"/><circle cx="124" cy="90" r="7" fill="#3a2410"/>
+<circle cx="78.5" cy="87" r="2.4" fill="#fff"/><circle cx="126.5" cy="87" r="2.4" fill="#fff"/>
+<g fill="#e89a5a"><circle cx="58" cy="108" r="2.2"/><circle cx="66" cy="113" r="2.2"/><circle cx="52" cy="114" r="2"/><circle cx="142" cy="108" r="2.2"/><circle cx="134" cy="113" r="2.2"/><circle cx="148" cy="114" r="2"/></g>
+<ellipse cx="56" cy="104" rx="11" ry="7" fill="#ffb3a0" opacity=".8"/><ellipse cx="144" cy="104" rx="11" ry="7" fill="#ffb3a0" opacity=".8"/>
+<path d="M72 112 Q100 152 128 112 Q100 124 72 112Z" fill="#8a3b22" stroke="#7a4a21" stroke-width="3"/>
+<path d="M92 120 l4 14 l7-13z" fill="#fff" stroke="#d8c8b0"/>
+<ellipse cx="100" cy="134" rx="13" ry="6" fill="#ff8a7a"/></svg>`;
+const foot=(s=80,c1='#ff9d6e',c2='#f26d3d')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
+<defs><linearGradient id="fg${s}${c2.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+<path d="M50 96 L50 58" stroke="url(#fg${s}${c2.slice(1)})" stroke-width="17" stroke-linecap="round"/>
+<path d="M50 60 Q26 52 20 30 M50 58 Q50 34 50 16 M50 60 Q74 52 80 30" stroke="url(#fg${s}${c2.slice(1)})" stroke-width="16" fill="none" stroke-linecap="round"/>
+<g fill="#ff5a7a" stroke="#c93a55" stroke-width="1.6">
+<path d="M20 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(0,-4) scale(.85)"/>
+<path d="M50 4 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z"/>
+<path d="M80 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(12,-4) scale(.85)"/></g>
+<ellipse cx="38" cy="44" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 38 44)"/>
+<g><rect x="38" y="76" width="24" height="7" rx="3.5" fill="#19b8a6"/><rect x="38" y="84" width="24" height="7" rx="3.5" fill="#fff6e9"/><rect x="38" y="92" width="24" height="7" rx="3.5" fill="#ff5a4e"/></g></svg>`;
+const chili=(s=70)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
+<path d="M58 22 Q88 40 78 72 Q68 98 34 96 Q58 84 60 58 Q61 38 46 30Z" fill="#ff3b30" stroke="#a31f16" stroke-width="3.5"/>
+<path d="M50 30 Q44 12 62 6 Q58 20 66 26 Q56 34 50 30Z" fill="#2ea84e" stroke="#1d7a36" stroke-width="2.5"/>
+<ellipse cx="66" cy="52" rx="6" ry="16" fill="#fff" opacity=".45" transform="rotate(18 66 52)"/>
+<circle cx="58" cy="58" r="3.4" fill="#5a1408"/><circle cx="74" cy="62" r="3.4" fill="#5a1408"/>
+<path d="M60 74 q7 5 13 0" stroke="#5a1408" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const lights=()=>`<div class="lights">${Array.from({length:9},(_,i)=>`<i style="left:${4+i*11.5}%;top:${Math.sin(i*1.2)*10+12}px"></i>`).join('')}</div>`;
+const tabs=on=>`<div class="tabs">${[['🏠','大厅'],['🎁','活动'],['🛍️','商城'],['🌙','树洞'],['👤','我的']].map(([i,t],k)=>`<div class="${t===on?'on':''}" onclick="go('${['大厅','活动','商城','树洞','排行榜'][k]}')"><i>${i}</i>${t}${t==='活动'?'<span class="dot"></span>':''}</div>`).join('')}</div>`;
+const coinbar=v=>`<div class="coinbar"><span class="coin">爪</span>${v}</div>`;
+const pages={
+'大厅':`<div class="market"></div>${lights()}<div class="awning"></div>
+<div class="rel topbar"><div class="pcard"><div class="avatar">🧒</div><div><b>夜市小霸王</b><br><span class="rank">黄金段位</span></div></div>${coinbar('2,480')}</div>
+<div class="rel banner"><span>🎄 圣诞限定皮肤上架中</span><span onclick="this.parentNode.remove()">✕</span></div>
+<div class="rel hero"><div class="logo">小雨炸鸡爪<small>大 作 战</small></div><div class="babywrap">${baby(196)}</div></div>
+<div class="rel modes"><div class="mode t60" onclick="go('HUD')"><b>⏱ 限时60秒</b><span>冲分上榜 · 最终冲刺</span></div>
+<div class="mode inf" onclick="go('HUD')"><b>♾ 无尽模式</b><span>三条命 · 挑战极限</span></div></div>
+<div class="rel">${tabs('大厅')}</div>`,
+'活动':`<div class="market"></div><div class="rel head"><h2>🎁 活动中心</h2><p>每日3个轻任务 · 不肝不累</p></div>
+<div class="rel scroll">
+<div class="bigbanner"><b>🌃 周末夜市狂欢</b><p>周五至周日 · 特殊掉落概率提升 · 周末限定称号</p></div>
+<div class="card"><h3>📅 每日签到 <span class="tag">7日循环</span></h3><div class="sign">${[1,2,3,4,5,6,7].map(d=>`<div class="${d<4?'got':d===4?'today':''}"><b>${d<4?'✓':d===7?'🎁':'🪙'}</b>第${d}天</div>`).join('')}</div>
+<p style="font-size:12px;color:#a0714a;margin-top:8px">断签可补签1次 · 第7天保底稀有碎片</p></div>
+<div class="card"><h3>✅ 每日任务 <span class="tag">固定3条</span></h3>
+${[['完成2局限时模式','1/2',50,'30金币'],['一局连击达到30','30/30',100,'40金币'],['接住500个鸡爪','320/500',64,'50金币']].map(([t,p,v,r])=>`<div class="task"><div class="grow"><b>${t}</b> <small>${p} · ${r}</small><div class="bar"><i style="width:${v}%"></i></div></div>${v===100?'<button class="btn" onclick="claim(this)">领取</button>':'<button class="btn ghost">去完成</button>'}</div>`).join('')}</div>
+<div class="card"><h3>🌱 新手7日礼</h3><p style="font-size:13px">第4天 · 冰冻爪道具 ×2 已到账，明日解锁段位保护卡</p></div>
+<div class="card"><h3>🏆 成就</h3><p style="font-size:13px">累计接爪 4,820 / 5,000 · 单局2000分得「鸡爪宗师」</p><div class="bar"><i style="width:96%"></i></div></div>
+</div><div class="rel">${tabs('活动')}</div>`,
+'商城':`<div class="shopbg" style="position:absolute;inset:0"></div>
+<div class="rel head" style="display:flex;justify-content:space-between;align-items:center;color:#fff"><div><h2>🛍️ 皮肤收藏馆</h2><p style="color:#b9aede">点任意皮肤试穿预览</p></div>${coinbar('2,480')}</div>
+<div class="rel cats">${['奶娃皮肤','鸡爪皮肤','辣椒皮肤','称号','道具'].map((c,i)=>`<span class="${i===0?'on':''}" onclick="cat(this)">${c}</span>`).join('')}</div>
+<div class="rel scroll"><div class="grid">
+<div class="item n" onclick="tryOn('薄荷奶娃','普通')"><span class="q n">普通</span><div class="pic">${baby(86)}</div><b>薄荷奶娃</b><br><span class="price">已拥有</span></div>
+<div class="item r" onclick="tryOn('厨神奶娃','稀有')"><span class="q r">稀有</span><div class="pic">${baby(86,'#ff8a3d')}</div><b>厨神奶娃</b><br><span class="price"><span class="coin">爪</span>800</span></div>
+<div class="item e" onclick="tryOn('麋鹿奶娃','史诗')"><span class="q e">史诗</span><span class="ltd">🎄节日限定</span><div class="pic">${baby(86,'#c93a2e')}</div><b>麋鹿奶娃</b><br><span class="price"><span class="coin">爪</span>1,800</span></div>
+<div class="item e" onclick="tryOn('拐杖糖鸡爪','史诗')"><span class="q e">史诗</span><span class="ltd">🎄节日限定</span><div class="pic">${foot(84,'#ffb3ab','#e83e2e')}</div><b>拐杖糖鸡爪</b><br><span class="price"><span class="coin">爪</span>1,500</span></div>
+<div class="item r" onclick="tryOn('黑金鸡爪','稀有')"><span class="q r">稀有</span><div class="pic">${foot(84,'#5a4a3a','#241a10')}</div><b>黑金鸡爪</b><br><span class="price"><span class="coin">爪</span>900</span></div>
+<div class="item n" onclick="tryOn('魔鬼辣','普通')"><span class="q n">普通</span><div class="pic">${chili(78)}</div><b>魔鬼辣</b><br><span class="price"><span class="coin">爪</span>500</span></div>
+<div class="item legend5" onclick="tryOn('金光奶娃·传说五件套','传说')"><span class="q l">传说</span><b style="font-size:17px">👑 金光奶娃 · 传说五件套</b>
+<div class="set"><div><i>🧒</i>奶娃</div><div><i>🍗</i>鸡爪</div><div><i>🌶️</i>辣椒</div><div><i>✨</i>掉落特效</div><div><i>🏷️</i>动态称号</div></div>
+<span class="price" style="margin-top:10px"><span class="coin">爪</span>6,666</span></div>
+</div></div><div class="rel">${tabs('商城')}</div>`,
+'结算':`<div class="settle" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center">
+<div style="align-self:flex-end">${coinbar('2,480')}</div>
+<h2>🎉 太厉害了</h2><div class="babywrap">${baby(130)}</div>
+<div class="score">1,860<small> 分 · 历史最佳</small></div>
+<p style="color:#a3540a;font-weight:700">黄金段位 ↑ 距铂金还差140分 · 今日第3名 <span class="up">↑2</span></p>
+<div class="stats"><div><b>142</b><span>接住鸡爪</span></div><div><b>38</b><span>最高连击</span></div><div><b>420</b><span>冲刺得分</span></div></div>
+<div class="reward" id="reward"><span class="coin">爪</span> +186 金币</div>
+<p style="font-size:12px;color:#a0714a;margin:12px 0">河北师大西门夜市 17:30–22:30 · 炸鸡爪¥15起</p>
+<button class="btn" style="font-size:19px;padding:14px 54px;border-radius:18px" onclick="go('HUD')">🔥 再来一局</button>
+<div style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" onclick="go('排行榜')">排行榜</button><button class="btn ghost" onclick="go('大厅')">返回大厅</button></div>
+</div>`,
+'排行榜':`<div class="market"></div><div class="rel head"><h2>🏆 今日排行榜</h2><p>每日17:00清榜 · 好友榜 / 周榜</p></div>
+<div class="rel podium">
+<div class="pod p2"><div class="box"><div class="face">🦊</div><b>阿米普林</b><span>2,450</span></div><div class="h">2</div></div>
+<div class="pod p1"><div class="box"><div class="face">👑</div><b>超级面包666</b><span>4,130</span></div><div class="h">1</div></div>
+<div class="pod p3"><div class="box"><div class="face">🐰</div><b>小雨炸鸡爪老板</b><span>3,325</span></div><div class="h">3</div></div></div>
+<div class="rel scroll">
+${[['4','世界第一','钻石','2,325','↑1','up'],['5','夜市小霸王（我）','黄金','1,860','↑2','up'],['6','鸡爪侠客','铂金','1,790','↓1','down'],['7','辣椒退散','黄金','1,640','↑3','up'],['8','干饭人干饭魂','白银','1,205','—','']].map(([n,name,r,s,d,c])=>`<div class="row ${name.includes('我')?'me':''}"><span class="no">${n}</span><div class="grow"><b>${name}</b><br><small>${r}段位</small></div><b>${s}</b><span class="${c}">${d}</span></div>`).join('')}
+</div><div class="rel">${tabs('我的')}</div>`,
+'树洞':`<div class="market"></div>${lights()}<div class="rel head" style="display:flex;justify-content:space-between;align-items:center"><div><h2>🌙 夜市树洞</h2><p>匿名留言 · 文明打卡</p></div><button class="btn" onclick="post()">✏️ 发布</button></div>
+<div class="rel scroll"><div class="notes">
+${[['#fff3c4','今天爪翅双拼绝了，微辣yyds，排队也值！','匿名同学','128'],['#ffe0e6','连击38断在辣椒手里，我恨魔鬼辣🌶️','夜市小霸王','96'],['#dcf5e3','西门夜市几点收摊？想下晚自习去','大一萌新','54'],['#e2e6ff','老板娘人超好，多送了一根淀粉肠','干饭人','201'],['#ffe9d6','今日榜一4千多分是真人吗，手速离谱','围观群众','77'],['#f3e2ff','跨年夜还摆摊吗？想带对象来吃','匿名','63']].map(([bg,t,a,l])=>`<div class="note" style="background:${bg}">${t}<footer><span>${a}</span><span class="like" onclick="like(this)">❤️ ${l}</span></footer></div>`).join('')}
+</div><p style="text-align:center;color:#a0714a;font-size:12px;margin-top:14px">下拉加载更多 · 敏感词自动过滤</p></div>
+<div class="rel">${tabs('树洞')}</div>`,
+'HUD':`<div class="hudbg" style="position:absolute;inset:0"></div>
+<div class="rel hudtop"><div class="hudpill"><span>得分</span><b id="hudScore">860</b></div>
+<div class="combo" id="hudCombo">连击 ×24 🔥</div>
+<div class="hudpill"><span>剩余</span><b id="hudTime">0:23</b></div></div>
+<div class="rel stage" id="stage">
+<div class="sprint" id="sprint">⚡最终冲刺⚡</div>
+${[[8,0,3.2,'f'],[30,.7,2.8,'f'],[55,1.3,3.4,'c'],[76,.4,2.6,'f'],[90,1.8,3,'f']].map(([x,d,t,k])=>`<div class="fall" style="left:${x}%;animation-duration:${t}s;animation-delay:-${d}s">${k==='f'?foot(58):chili(52)}</div>`).join('')}
+<div class="hudbaby" id="hudBaby">${baby(128)}</div>
+</div>
+<div class="rel hudbtns"><button class="btn" onclick="catchDemo()">🍗 演示接住</button>
+<button class="btn ghost" onclick="sprintDemo()">⚡ 冲刺演示</button>
+<button class="btn ghost" onclick="go('结算')">结算</button></div>`
+};
+const names=Object.keys(pages),screen=document.getElementById('screen'),sw=document.getElementById('switch');
+names.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(n);sw.appendChild(b)});
+function go(n){screen.innerHTML=`<div class="page on">${pages[n]}</div><div class="mask" id="mask" onclick="if(event.target===this)this.classList.remove('on')"><div class="popcard" id="popcard"></div></div>`;
+[...sw.children].forEach(b=>b.classList.toggle('on',b.textContent===n));
+if(n==='结算')setTimeout(coinFly,350)}
+function coinFly(){const r=document.getElementById('reward');if(!r)return;const sr=screen.getBoundingClientRect(),rr=r.getBoundingClientRect();
+for(let i=0;i<10;i++){const c=document.createElement('div');c.className='flycoin';
+c.style.left=(rr.left-sr.left+rr.width/2-12)+'px';c.style.top=(rr.top-sr.top)+'px';screen.appendChild(c);
+requestAnimationFrame(()=>{c.style.left=(sr.width-70+Math.random()*24)+'px';c.style.top='18px';c.style.transform='scale(.55)';c.style.opacity='.9'});
+setTimeout(()=>c.remove(),750+i*40)}}
+function tryOn(name,q){const m=document.getElementById('mask');document.getElementById('popcard').innerHTML=
+`<span class="tag">${q}品质</span><div class="babywrap" style="margin:6px 0">${baby(150)}</div><h3>${name}</h3><p>待机呼吸 · 接爪专属特效 · 局内拖尾预览</p>
+<button class="btn" onclick="document.getElementById('mask').classList.remove('on')">穿上试试</button> <button class="btn ghost" onclick="document.getElementById('mask').classList.remove('on')">关闭</button>`;
+m.classList.add('on')}
+function cat(el){[...el.parentNode.children].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function claim(b){b.textContent='已领取 ✓';b.disabled=true;b.style.opacity=.6}
+function like(el){el.textContent='❤️ '+(parseInt(el.textContent.replace(/\D/g,''))+1)}
+function post(){const m=document.getElementById('mask');document.getElementById('popcard').innerHTML=
+`<h3>✏️ 写一张便签</h3><p>可匿名 · 文明留言，敏感词自动过滤</p><button class="btn" onclick="document.getElementById('mask').classList.remove('on')">贴到留言墙</button>`;
+m.classList.add('on')}
+let combo=24,score=860;
+function catchDemo(){const st=document.getElementById('stage'),bb=document.getElementById('hudBaby');if(!st)return;
+bb.style.left=(28+Math.random()*44)+'%';
+bb.animate([{transform:'translateX(-50%) scale(1,1)'},{transform:'translateX(-50%) scale(1.12,.86)'},{transform:'translateX(-50%) scale(.94,1.08)'},{transform:'translateX(-50%) scale(1,1)'}],{duration:180,easing:'ease-out'});
+combo++;score+=15;document.getElementById('hudCombo').textContent=`连击 ×${combo} 🔥`;document.getElementById('hudScore').textContent=score;
+const p=document.createElement('div');p.className='pop';p.textContent='+15';p.style.left='52%';p.style.bottom='150px';st.appendChild(p);setTimeout(()=>p.remove(),720);
+for(let i=0;i<10;i++){const s=document.createElement('div');s.className='spark';s.style.left='50%';s.style.bottom='140px';
+s.style.setProperty('--dx',(Math.random()*130-65)+'px');s.style.setProperty('--dy',(-Math.random()*90-10)+'px');st.appendChild(s);setTimeout(()=>s.remove(),600)}}
+function sprintDemo(){const s=document.getElementById('sprint');s.style.display='block';
+let t=10;const el=document.getElementById('hudTime');const iv=setInterval(()=>{el.textContent='0:'+String(--t).padStart(2,'0');
+if(t<=0){clearInterval(iv);s.style.display='none';go('结算')}},1000)}
+const start=new URLSearchParams(location.search).get('p');
+go(names.includes(start)?start:'大厅');
+</script></body></html>
