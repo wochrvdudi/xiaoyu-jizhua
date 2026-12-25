@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225f';
+      var BUILD_VERSION = '20261225g';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -265,122 +265,6 @@
         100% { opacity: 0; transform: translate(-50%, -62%) scale(0.99); }
       }
 
-      /* human challenge prompt: a big urgent pill tucked under the HUD so
-         it never covers the falling items, with a 2s countdown bar.
-         Failing costs a life, so it has to be impossible to miss. */
-      .challenge {
-        position: absolute;
-        left: 50%;
-        top: calc(env(safe-area-inset-top, 0px) + 114px);
-        transform: translateX(-50%);
-        z-index: 7;
-        pointer-events: none;
-        max-width: 94%;
-        padding: 9px 26px 12px;
-        border-radius: 999px;
-        border: 4px solid #ffe45c;
-        background: linear-gradient(180deg, #ff9a3c 0%, #f06423 55%, #d63a1f 100%);
-        color: #fffdf4;
-        font-family: var(--serif);
-        font-size: clamp(24px, 6.8vw, 32px);
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-align: center;
-        white-space: nowrap;
-        text-shadow: 0 2px 0 rgba(140, 40, 8, 0.65);
-        box-shadow:
-          inset 0 3px 0 rgba(255, 240, 200, 0.65),
-          inset 0 -8px 14px rgba(140, 29, 16, 0.35),
-          0 6px 0 rgba(140, 29, 16, 0.9),
-          0 0 0 3px rgba(214, 58, 31, 0.75),
-          0 0 38px rgba(255, 228, 92, 0.75),
-          0 18px 34px rgba(20, 6, 26, 0.5);
-      }
-      .challenge[hidden] { display: none; }
-      .challenge.show { animation: challengePop 0.22s ease, challengePulse 0.38s ease 0.22s infinite alternate; }
-      @keyframes challengePop {
-        from { transform: translateX(-50%) scale(0.7); opacity: 0; }
-        to { transform: translateX(-50%) scale(1); opacity: 1; }
-      }
-      @keyframes challengePulse {
-        from { transform: translateX(-50%) scale(1); }
-        to { transform: translateX(-50%) scale(1.09); }
-      }
-      .challenge-sub {
-        display: block;
-        margin-top: 1px;
-        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-indent: 0.14em;
-        color: #ffe9b0;
-        text-shadow: 0 1px 0 rgba(140, 40, 8, 0.8);
-      }
-      .challenge.pass { background: linear-gradient(180deg, #57b84a, #2e7d32); animation: none; }
-      .challenge.fail {
-        background: linear-gradient(180deg, #8c1d10, #5c0f08);
-        border-color: #ff9d85;
-        animation: none;
-        font-size: clamp(21px, 6vw, 27px);
-      }
-      .challenge.pass .challenge-sub, .challenge.fail .challenge-sub { display: none; }
-      .challenge-bar {
-        display: block;
-        height: 7px;
-        margin-top: 5px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.35);
-        overflow: hidden;
-      }
-      .challenge-bar i {
-        display: block;
-        height: 100%;
-        border-radius: inherit;
-        background: #ffe45c;
-        transform-origin: left center;
-      }
-      .challenge.show .challenge-bar i { animation: challengeCountdown 2s linear forwards; }
-      .challenge.pass .challenge-bar, .challenge.fail .challenge-bar { visibility: hidden; }
-      @keyframes challengeCountdown {
-        from { transform: scaleX(1); }
-        to { transform: scaleX(0); }
-      }
-      /* pulsing ring around the baby for the tap challenge */
-      .challenge-ring {
-        position: absolute;
-        left: 0;
-        top: 0;
-        z-index: 5;
-        pointer-events: none;
-        border: 4px dashed #ffe45c;
-        border-radius: 50%;
-        box-shadow: 0 0 0 3px rgba(179, 39, 30, 0.55), 0 0 26px rgba(255, 228, 92, 0.75);
-        animation: challengeRing 0.45s ease infinite alternate;
-      }
-      .challenge-ring[hidden] { display: none; }
-      /* target band for position challenges: the third of the baby's
-         range it has to be moved into, lit up while the prompt runs */
-      .challenge-zone {
-        position: absolute;
-        left: 0;
-        top: 0;
-        z-index: 4;
-        pointer-events: none;
-        border: 3px dashed rgba(255, 228, 92, 0.95);
-        border-radius: 22px;
-        background: linear-gradient(180deg, rgba(255, 228, 92, 0.05), rgba(255, 228, 92, 0.22));
-        box-shadow: inset 0 0 34px rgba(255, 228, 92, 0.28), 0 0 26px rgba(255, 228, 92, 0.4);
-        animation: challengeRing 0.45s ease infinite alternate;
-      }
-      .challenge-zone[hidden] { display: none; }
-      @keyframes challengeRing {
-        from { opacity: 0.6; }
-        to { opacity: 1; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .challenge.show, .challenge-ring, .challenge-zone { animation: none; }
-      }
 
       .overlay {
         position: absolute;
@@ -626,6 +510,10 @@
       }
       .rank-line {
         display: none;
+        max-width: 94%;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.55;
         margin-top: 12px;
         font-family: var(--serif);
         font-weight: 700;
@@ -3123,9 +3011,6 @@
       <section class="stage" id="stage">
         <canvas id="game" aria-label="接炸鸡爪游戏画面：左右拖动奶娃，张大嘴接住掉落的炸鸡爪，躲开辣椒"></canvas>
         <div class="banner" id="banner"></div>
-        <div class="challenge" id="challenge" role="status" aria-live="assertive" hidden><span id="challengeText"></span><span class="challenge-sub">2 秒内完成 · 失败扣一条命</span><span class="challenge-bar" aria-hidden="true"><i></i></span></div>
-        <div class="challenge-ring" id="challengeRing" hidden aria-hidden="true"></div>
-        <div class="challenge-zone" id="challengeZone" hidden aria-hidden="true"></div>
         <div class="hud-bar" id="hudBar" aria-label="游戏状态">
           <div class="hud-row">
             <div class="score-box"><span>分数</span><strong id="scoreVal">0</strong></div>
@@ -3148,7 +3033,7 @@
         <div class="overlay" id="overlay" data-state="ready">
           <div class="kicker" id="ovKicker">小雨炸鸡爪</div>
           <h2 id="ovTitle">接炸鸡爪</h2>
-          <p class="desc" id="ovDesc">拖动奶娃张大嘴接住炸鸡爪，火候越旺掉得越快！随机真人挑战要在 2 秒内完成，失败扣一条命。</p>
+          <p class="desc" id="ovDesc">拖动奶娃张大嘴接住炸鸡爪，火候越旺掉得越快！漏接扣一条命，三条命用完收摊。</p>
           <div class="player-chip" id="playerChip" hidden>玩家 · <strong id="playerNameText"></strong></div>
           <div class="best-line" id="bestLine">本轮最高 <b>0</b> · 历史最高 <b>0</b></div>
           <div class="rules" id="ovRules">
@@ -3168,7 +3053,7 @@
               <span class="ico" aria-hidden="true">
                 <svg viewBox="0 0 48 48"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a66"/><stop offset=".55" stop-color="#e83a2e"/><stop offset="1" stop-color="#c02218"/></linearGradient></defs><path d="M24 42S7 30.6 7 18.9C7 12.6 11.7 8 17.4 8c3 0 5.4 1.5 6.6 3.7C25.2 9.5 27.6 8 30.6 8 36.3 8 41 12.6 41 18.9 41 30.6 24 42 24 42z" fill="url(#hg)" stroke="#9c1f14" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="16.5" cy="16" rx="4.4" ry="2.8" fill="#ffffff" opacity=".55" transform="rotate(-28 16.5 16)"/></svg>
               </span>
-              <span>漏接、挑战失败<br /><b>各扣一条命</b></span>
+              <span>漏接鸡爪<br /><b>扣一条命</b></span>
             </div>
           </div>
           <div class="final-stats" id="finalStats">
@@ -3338,10 +3223,6 @@
         var restartBtn = document.getElementById("restartBtn");
         var soundBtn = document.getElementById("soundBtn");
         var banner = document.getElementById("banner");
-        var challengeEl = document.getElementById("challenge");
-        var challengeText = document.getElementById("challengeText");
-        var challengeRing = document.getElementById("challengeRing");
-        var challengeZone = document.getElementById("challengeZone");
         var playerChip = document.getElementById("playerChip");
         var playerNameText = document.getElementById("playerNameText");
         var rankLine = document.getElementById("rankLine");
@@ -3431,24 +3312,12 @@
            movement stands out as scripted). */
         var runCatches = 0, runMisses = 0, runChilis = 0, runMoves = 0;
         var lastMoveDir = 0, lastMoveAt = 0, moveAccum = 0;
-        /* Human challenges (see startChallenge): every 20-35s of play
-           (12-20s once the score passes 1000) a prompt asks the player
-           to move the baby into a named third of its range, tap the
-           baby, or swipe one way, within 2s. Passes are tallied here
-           -- position-challenge passes separately -- and ride along
-           with report_progress (p_challenges / p_zone / p_reaction),
-           so a run simulated through the API, even with a human
-           sitting beside the machine occasionally answering prompts,
-           also has to keep steering the catcher into zones only the
-           real screen names, at human reaction speed, all run long.
-           Failing a challenge costs one life, same as a missed foot:
-           three fails (or misses, in any mix) end the run. */
-        var runChallenges = 0, runZoneChallenges = 0;
-        var runChallengeFails = 0, lastChallengeReaction = 0;
-        var challengeReactions = [];
-        var challenge = null, nextChallengeAt = Infinity, lastChallengeType = "";
-        var challengeSeq = 0;
-        var overReason = ""; // "" | "miss" | "challenge": what took the last life
+        /* No in-game human challenges: the swipe/tap/zone prompts hurt
+           real players (interrupted play, cost lives, and runs over
+           1000 that missed a prompt were rejected at submit), so they
+           were removed 2026-12-25. Anti-cheat is now invisible only:
+           server session, score-rate caps, catch/miss/move tallies and
+           the movement trace reported with report_progress. */
         var elapsed = 0, spawnTimer = 0, spiceTimer = 0, shake = 0, flashRed = 0, flashGold = 0;
         var items = [], particles = [], floaters = [];
         var plate = { x: 210, targetX: 210, tilt: 0, stack: 0, w: 122, chomp: 0 };
@@ -3478,7 +3347,6 @@
           hudBottom = hudBar.getBoundingClientRect().bottom - rect.top;
           safeBottom = safeProbe.offsetHeight || 0;
           spawnY = hudBottom + 92;
-          challengeEl.style.top = (hudBottom + 6) + "px";
           var range = plateRange();
           plate.x = clamp(plate.x, range[0], range[1]);
           plate.targetX = clamp(plate.targetX, range[0], range[1]);
@@ -3614,9 +3482,6 @@
         function sndChili() { tone(320, 0.34, "sawtooth", 0.14, 110); sizzle(0.3, 0.07); }
         function sndMiss() { tone(150, 0.28, "sine", 0.26, 62); }
         function sndLevel() { tone(660, 0.13, "triangle", 0.2); tone(990, 0.2, "triangle", 0.2, null, 0.11); }
-        function sndChallenge() { tone(1175, 0.1, "square", 0.13); tone(1175, 0.1, "square", 0.13, null, 0.14); tone(1568, 0.14, "square", 0.13, null, 0.28); }
-        function sndChallengePass() { tone(880, 0.1, "triangle", 0.2); tone(1319, 0.16, "triangle", 0.2, null, 0.08); }
-        function sndChallengeFail() { tone(440, 0.16, "sawtooth", 0.16, 330); tone(294, 0.3, "sawtooth", 0.16, 185, 0.15); }
         function sndStart() { tone(523, 0.12, "triangle", 0.2); tone(659, 0.12, "triangle", 0.2, null, 0.1); tone(784, 0.22, "triangle", 0.22, null, 0.2); }
         function sndOver() { tone(392, 0.24, "triangle", 0.2); tone(330, 0.24, "triangle", 0.2, null, 0.22); tone(262, 0.42, "triangle", 0.22, null, 0.44); }
         function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
@@ -3899,254 +3764,11 @@
           banner.classList.add("show");
         }
 
-        /* ---------- human challenges ----------
-           While playing (never paused), a prompt pops up every 20-35s,
-           tightening to every 12-20s once the score passes 1000, when
-           a leaderboard-worthy run is at stake. Most prompts are
-           position challenges -- move the baby into the left, centre
-           or right third of its range within 2 seconds -- with tap
-           and swipe prompts mixed in. The game does not pause, and
-           failing to answer in 2 seconds costs one life; losing the
-           last life this way ends the run. Passes and reaction times
-           are reported with report_progress
-           so the server can check that a human was really at the
-           screen, steering to named zones, all run. */
-        function scheduleNextChallenge(fromElapsed) {
-          nextChallengeAt = fromElapsed + (score > 1000
-            ? 12 + Math.random() * 8
-            : 20 + Math.random() * 15);
-        }
-        /* The baby's range split in thirds: [left, centre, right]. */
-        function challengeZoneBounds(zone) {
-          var range = plateRange();
-          var third = (range[1] - range[0]) / 3;
-          if (zone === "left") return [range[0], range[0] + third];
-          if (zone === "right") return [range[1] - third, range[1]];
-          return [range[0] + third, range[1] - third];
-        }
-        function zoneOfX(x) {
-          var range = plateRange();
-          var third = (range[1] - range[0]) / 3;
-          if (x < range[0] + third) return "left";
-          if (x > range[1] - third) return "right";
-          return "center";
-        }
-        function positionChallengeZone() {
-          if (!challenge || challenge.type.indexOf("zone-") !== 0) return;
-          var bounds = challengeZoneBounds(challenge.type.slice(5));
-          challengeZone.style.left = bounds[0] + "px";
-          challengeZone.style.width = (bounds[1] - bounds[0]) + "px";
-          challengeZone.style.top = (plateY() - 72) + "px";
-          challengeZone.style.height = "144px";
-        }
-        function hideChallenge() {
-          challengeEl.hidden = true;
-          challengeRing.hidden = true;
-          challengeZone.hidden = true;
-          challengeEl.classList.remove("show", "pass", "fail");
-        }
-        function clearChallenge() {
-          challenge = null;
-          challengeSeq += 1;
-          hideChallenge();
-        }
-        function positionChallengeRing() {
-          challengeRing.style.transform =
-            "translate(" + plate.x + "px," + plateY() + "px) translate(-50%,-50%)";
-        }
-        function startChallenge() {
-          /* Position prompts carry most of the weight (70%), tap and
-             swipe share the rest, and never the same prompt twice in
-             a row: the player has to actually read it each time. A
-             position prompt also never names the third the baby is
-             in or already heading for, so passing always takes a
-             fresh steering input after the prompt appears -- a
-             simulated run with a human only occasionally glancing at
-             the screen cannot drift through it. */
-          var here = zoneOfX(plate.x), heading = zoneOfX(plate.targetX);
-          var zones = ["left", "center", "right"].filter(function (zone) {
-            return zone !== here && zone !== heading &&
-              "zone-" + zone !== lastChallengeType;
-          });
-          var pool = [];
-          zones.forEach(function (zone) {
-            pool.push({ type: "zone-" + zone, weight: 70 / zones.length });
-          });
-          if (lastChallengeType !== "tap") pool.push({ type: "tap", weight: 15 });
-          if (lastChallengeType !== "left") pool.push({ type: "left", weight: 7.5 });
-          if (lastChallengeType !== "right") pool.push({ type: "right", weight: 7.5 });
-          var total = 0, i;
-          for (i = 0; i < pool.length; i++) total += pool[i].weight;
-          var roll = Math.random() * total, type = pool[pool.length - 1].type;
-          for (i = 0; i < pool.length; i++) {
-            roll -= pool[i].weight;
-            if (roll <= 0) { type = pool[i].type; break; }
-          }
-          lastChallengeType = type;
-          challenge = {
-            type: type,
-            startedMs: performance.now(),
-            swipe: 0,
-            lastPointerX: null,
-            inputSeen: false
-          };
-          scheduleNextChallenge(elapsed);
-          challengeText.textContent =
-            type === "tap" ? "快点奶娃！" :
-            type === "left" ? "← 向左滑！" :
-            type === "right" ? "向右滑！ →" :
-            type === "zone-left" ? "← 把奶娃移到左边！" :
-            type === "zone-right" ? "把奶娃移到右边！ →" :
-            "把奶娃移到中间！";
-          challengeEl.classList.remove("pass", "fail", "show");
-          challengeEl.hidden = false;
-          void challengeEl.offsetWidth;
-          challengeEl.classList.add("show");
-          if (type === "tap") {
-            var ringSize = plate.w + 44;
-            challengeRing.style.width = ringSize + "px";
-            challengeRing.style.height = ringSize + "px";
-            positionChallengeRing();
-            challengeRing.hidden = false;
-            challengeZone.hidden = true;
-          } else if (type.indexOf("zone-") === 0) {
-            challengeRing.hidden = true;
-            positionChallengeZone();
-            challengeZone.hidden = false;
-          } else {
-            challengeRing.hidden = true;
-            challengeZone.hidden = true;
-          }
-          sndChallenge();
-          buzz([40, 50, 40]);
-        }
-        function finishChallenge(passed, reactionMs) {
-          if (!challenge) return;
-          var wasZone = challenge.type.indexOf("zone-") === 0;
-          challenge = null;
-          challengeRing.hidden = true;
-          challengeZone.hidden = true;
-          var seq = ++challengeSeq;
-          challengeEl.classList.remove("show", "pass", "fail");
-          if (passed) {
-            runChallenges += 1;
-            if (wasZone) runZoneChallenges += 1;
-            lastChallengeReaction = reactionMs;
-            challengeReactions.push(reactionMs);
-            challengeText.textContent = "✓ 好快！" + reactionMs + "ms";
-            challengeEl.classList.add("pass");
-            sndChallengePass();
-            buzz(25);
-          } else {
-            /* A missed prompt costs one life, exactly like a dropped
-               foot. Losing the last life this way ends the run after
-               a beat, so the player sees why before the settlement. */
-            runChallengeFails += 1;
-            lives = Math.max(0, lives - 1);
-            combo = 0;
-            shake = Math.max(shake, 0.45);
-            flashRed = Math.max(flashRed, 0.5);
-            renderHearts(lives);
-            updateHUD(false);
-            challengeText.textContent = lives > 0
-              ? "挑战失败，扣一条命！还剩 " + lives + " 条"
-              : "挑战失败，最后一条命没了！";
-            challengeEl.classList.add("fail");
-            sndChallengeFail();
-            buzz(140);
-            if (lives <= 0 && overTimer < 0) {
-              overReason = "challenge";
-              overTimer = 0.95;
-            }
-          }
-          challengeEl.hidden = false;
-          setTimeout(function () {
-            if (seq === challengeSeq && !challenge) hideChallenge();
-          }, passed ? 650 : 950);
-        }
-        /* A pass counts only at a human reaction speed: inputs inside
-           the first 120ms are anticipatory or accidental (the prompt
-           cannot have been read yet) and are ignored, and anything
-           after the 2s window is a fail. A swipe that crosses its
-           threshold early is re-checked every frame by
-           updateChallenge, so it passes as soon as 120ms is reached
-           instead of being lost. */
-        function passChallengeIfReady() {
-          if (!challenge) return false;
-          var reactionMs = Math.round(performance.now() - challenge.startedMs);
-          if (reactionMs < 120 || reactionMs > 2000) return false;
-          finishChallenge(true, reactionMs);
-          return true;
-        }
-        function challengeTap(x, y) {
-          if (!challenge || challenge.type !== "tap") return;
-          var dx = (x - plate.x) / (plate.w * 0.68);
-          var dy = (y - plateY()) / 76;
-          if (dx * dx + dy * dy <= 1) passChallengeIfReady();
-        }
-        function challengeSwipeInput(dx) {
-          if (!challenge || (challenge.type !== "left" && challenge.type !== "right")) return;
-          challenge.swipe += dx;
-          if ((challenge.type === "left" && challenge.swipe <= -44) ||
-              (challenge.type === "right" && challenge.swipe >= 44)) {
-            passChallengeIfReady();
-          }
-        }
-        function challengeKey(dir) {
-          if (!challenge) return;
-          if ((challenge.type === "left" && dir < 0) ||
-              (challenge.type === "right" && dir > 0)) {
-            passChallengeIfReady();
-          }
-        }
-        function updateChallenge() {
-          if (overTimer >= 0) {
-            /* the run is already ending: an open prompt neither
-               passes nor takes another life */
-            if (challenge) clearChallenge();
-            return;
-          }
-          if (challenge) {
-            if (performance.now() - challenge.startedMs > 2000) {
-              finishChallenge(false, 0);
-            } else if (challenge.type === "tap") {
-              positionChallengeRing();
-            } else if (challenge.type.indexOf("zone-") === 0) {
-              positionChallengeZone();
-              /* entering the named third counts only on a steering
-                 input made after the prompt appeared, so momentum or
-                 a held key from before it cannot pass on its own */
-              if (challenge.inputSeen &&
-                  zoneOfX(plate.x) === challenge.type.slice(5)) {
-                passChallengeIfReady();
-              }
-            } else if ((challenge.type === "left" && challenge.swipe <= -44) ||
-                       (challenge.type === "right" && challenge.swipe >= 44)) {
-              passChallengeIfReady();
-            }
-          } else {
-            /* crossing 1000 pulls a long pending wait into the
-               tighter 12-20s cadence right away */
-            if (score > 1000 && nextChallengeAt - elapsed > 20) {
-              scheduleNextChallenge(elapsed);
-            }
-            if (elapsed >= nextChallengeAt && overTimer < 0) {
-              startChallenge();
-            }
-          }
-        }
-
         /* ---------- game flow ---------- */
         function resetGame() {
           score = 0; lives = 3; combo = 0; maxCombo = 0; level = 1;
           runCatches = 0; runMisses = 0; runChilis = 0; runMoves = 0;
           lastMoveDir = 0; lastMoveAt = 0; moveAccum = 0;
-          runChallenges = 0; runZoneChallenges = 0;
-          runChallengeFails = 0; lastChallengeReaction = 0;
-          challengeReactions = []; lastChallengeType = "";
-          overReason = "";
-          clearChallenge();
-          scheduleNextChallenge(0);
           elapsed = 0; spawnTimer = 0.35; spiceTimer = 0; shake = 0;
           flashRed = 0; flashGold = 0; overTimer = -1;
           items = []; particles = []; floaters = [];
@@ -4181,22 +3803,13 @@
           /* already losing the last life: let the settlement land
              instead of pausing (or dodging) mid-death */
           if (overTimer >= 0) return;
-          /* Pausing cannot be used to read a prompt at leisure (or hand
-             it to an AI): pausing mid-challenge fails it and costs a
-             life, same as letting the 2 seconds run out. If that was
-             the last life the run ends instead of pausing. */
-          var failedByPause = !!challenge;
-          if (challenge) finishChallenge(false, 0);
-          if (overTimer >= 0) return;
           state = "paused";
           stopProgressReports();
           stopBgm();
           setPauseIcon(true);
           ovKicker.textContent = "休 息 一 下";
           ovTitle.textContent = "暂停中";
-          ovDesc.textContent = failedByPause
-            ? "挑战中暂停，挑战失败扣一条命，还剩 " + lives + " 条。回来接着接。"
-            : "油锅先关小火，回来接着接。";
+          ovDesc.textContent = "油锅先关小火，回来接着接。";
           ovRules.style.display = "none";
           finalStats.classList.remove("show");
           newRecord.classList.remove("show");
@@ -4217,7 +3830,6 @@
         }
         function gameOver() {
           state = "over";
-          clearChallenge();
           stopProgressReports();
           stopBgm();
           pauseBtn.disabled = true;
@@ -4229,20 +3841,11 @@
           if (score > todayBest) todayBest = score;
           updateHUD(false);
           ovKicker.textContent = "收 摊 啦";
-          if (overReason === "challenge") {
-            ovTitle.textContent = "挑战失败！";
-            ovDesc.textContent = "真人挑战没在 2 秒内完成，挑战失败扣掉最后一条命，本局结束。" +
-              (runChallengeFails > 1 ? "本局共挑战失败 " + runChallengeFails + " 次。" : "");
-          } else {
-            ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
-            ovDesc.textContent =
-              (score >= 500 ? "奶娃都吃撑了，隔壁摊位都看呆了。" :
-              score >= 250 ? "这手速，摊主都想请你来帮忙。" :
-              "鸡爪落地不可怕，火候还没摸透而已。") +
-              (runChallengeFails > 0
-                ? "本局挑战失败 " + runChallengeFails + " 次，扣了 " + runChallengeFails + " 条命。"
-                : "");
-          }
+          ovTitle.textContent = score >= 500 ? "夜市之王！" : score >= 250 ? "手艺不错！" : "下次再来";
+          ovDesc.textContent =
+            score >= 500 ? "奶娃都吃撑了，隔壁摊位都看呆了。" :
+            score >= 250 ? "这手速，摊主都想请你来帮忙。" :
+            "鸡爪落地不可怕，火候还没摸透而已。";
           ovRules.style.display = "none";
           finalScore.textContent = score;
           finalCombo.textContent = maxCombo;
@@ -4259,9 +3862,16 @@
           if (playerName) {
             rankLine.textContent = "本局 " + score + " 分上传中…";
             rankLine.classList.add("show");
-            /* Capture this game's session promise now: restarting right
-               away opens a new session and must not steal this upload. */
-            uploadScoreAndRank(score, gameSessionPromise);
+            /* Capture this game's session promise and final tallies now:
+               restarting right away opens a new session and must not
+               steal this upload. The final snapshot is reported once
+               more before submitting so the server's last progress
+               record is fresh even if an earlier report was dropped. */
+            uploadScoreAndRank(score, gameSessionPromise, {
+              score: score, catches: runCatches, misses: runMisses,
+              chilis: runChilis, moves: runMoves,
+              trace: progressTrace.slice()
+            });
           }
         }
 
@@ -4317,16 +3927,6 @@
         }
         stage.addEventListener("pointerdown", function (e) {
           if (state !== "playing") return;
-          /* challenge input is judged against where the baby is now,
-             before this touch moves it; a fresh touch also restarts
-             swipe measurement from the touch point */
-          if (challenge) {
-            var rect = stage.getBoundingClientRect();
-            var px = e.clientX - rect.left, py = e.clientY - rect.top;
-            challenge.inputSeen = true;
-            if (challenge.type === "tap") challengeTap(px, py);
-            else { challenge.swipe = 0; challenge.lastPointerX = px; }
-          }
           pointerActive = true;
           try { stage.setPointerCapture(e.pointerId); } catch (err) {}
           pointerToPlate(e);
@@ -4334,25 +3934,11 @@
         stage.addEventListener("pointermove", function (e) {
           if (state !== "playing") return;
           if (e.pointerType === "mouse" || pointerActive) {
-            /* swipe challenges measure raw pointer travel, not the
-               clamped plate target, so swiping toward the edge the
-               baby is already against still counts */
-            if (challenge) challenge.inputSeen = true;
-            if (challenge && challenge.type !== "tap") {
-              var px = e.clientX - stage.getBoundingClientRect().left;
-              if (challenge.lastPointerX === null) {
-                challenge.lastPointerX = px;
-              } else {
-                challengeSwipeInput(px - challenge.lastPointerX);
-                if (challenge) challenge.lastPointerX = px;
-              }
-            }
             pointerToPlate(e);
           }
         });
         function endPointer() {
           pointerActive = false;
-          if (challenge) challenge.lastPointerX = null;
         }
         stage.addEventListener("pointerup", endPointer);
         stage.addEventListener("pointercancel", endPointer);
@@ -4366,13 +3952,8 @@
             else if (e.key === "Escape" && lbModalOpen) closeLeaderboard();
             return;
           }
-          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(-1); if (challenge) challenge.inputSeen = true; challengeKey(-1); } } }
-          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) { noteMove(1); if (challenge) challenge.inputSeen = true; challengeKey(1); } } }
-          else if (e.key === "ArrowDown" && state === "playing") {
-            /* keyboard stand-in for tapping the baby */
-            e.preventDefault();
-            if (!e.repeat && challenge && challenge.type === "tap") passChallengeIfReady();
-          }
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) noteMove(-1); } }
+          else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; if (state === "playing") { e.preventDefault(); if (!e.repeat) noteMove(1); } }
           else if (e.key === " " || e.key === "Spacebar") {
             e.preventDefault();
             if (state === "playing") pauseGame();
@@ -4512,7 +4093,7 @@
           sndMiss();
           buzz(90);
           updateHUD(false);
-          if (lives <= 0) { overReason = "miss"; overTimer = 0.65; }
+          if (lives <= 0) { overTimer = 0.65; }
         }
 
         function update(dt) {
@@ -4549,7 +4130,6 @@
           if (state !== "playing") return;
 
           elapsed += dt;
-          updateChallenge();
           if (spiceTimer > 0) spiceTimer = Math.max(0, spiceTimer - dt);
 
           var newLevel = Math.floor(elapsed / 18) + 1;
@@ -5950,14 +5530,12 @@
         var hasTodayCol = null;
         var hasYesterdayCol = null;
         /* Anti-cheat score submission: start_game opens a server-side
-           session when a game begins and submit_score validates the final
-           score against that session's real duration before writing the
-           scores row, so a score can no longer be forged by writing the
-           table directly. Until the owner runs the SQL creating those
-           RPCs, start_game fails and uploads fall back to the old direct
-           write below so the game never breaks; once an RPC has succeeded
-           on this phone (remembered across visits) the direct write is
-           never used again. */
+           session when a game begins and submit_score validates the
+           final score against that session before writing the scores
+           row. Scores reach the table only through that RPC -- there
+           is deliberately no direct-write fallback, so the publishable
+           key in this page cannot be used to write scores directly
+           (harden16 also revokes anon write privileges on scores). */
         var RPC_FLAG_KEY = "xiaoyu_rpc_score_v1";
         var rpcEverSucceeded = false;
         var gameSession = null;
@@ -6216,10 +5794,41 @@
            page load only, so the token form is retried on the next visit
            and takes over as soon as the SQL lands. */
         var startGameLegacyParams = false;
+        /* Why the server refused a session, in its own words, so the
+           settlement can show the specific reason instead of a generic
+           failure. PostgREST puts the raised message in body.message. */
+        function extractServerMessage(err) {
+          if (!err) return "";
+          var body = err.body || "";
+          try {
+            var parsed = JSON.parse(body);
+            if (parsed && (parsed.message || parsed.error || parsed.hint)) {
+              return String(parsed.message || parsed.error || parsed.hint);
+            }
+          } catch (parseErr) { /* body was not JSON */ }
+          return body ? String(body).slice(0, 120) : (err.message || "");
+        }
+        function serverReasonText(raw) {
+          var text = String(raw || "");
+          if (!text) return "";
+          if (/no human challenge/i.test(text)) return "服务器还在用旧版真人挑战校验，等摊主更新后就好";
+          if (/no play progress/i.test(text)) return "本局过程记录不完整，服务器没收到足够的过程上报";
+          if (/score too high/i.test(text)) return "分数增长超过服务器校验上限";
+          if (/session used/i.test(text)) return "本局会话已被使用";
+          if (/session expired/i.test(text)) return "本局会话已过期（单局超过 10 分钟）";
+          if (/no session/i.test(text)) return "服务器找不到本局会话";
+          if (/too fast/i.test(text)) return "开局太频繁，服务器没给本局开会话";
+          if (/name taken/i.test(text)) return "这个名字已绑定其他手机";
+          if (/name frozen/i.test(text)) return "这个名字已被冻结";
+          if (/bad name/i.test(text)) return "名字不合规";
+          return text.slice(0, 80);
+        }
         function beginGameSession() {
           var seq = ++gameSessionSeq;
           gameSession = null;
           var name = playerName;
+          var sessionError = "";
+          var tooFastRetried = false;
           var attempt = function (attemptsLeft) {
             var body = startGameLegacyParams
               ? { p_name: name }
@@ -6231,57 +5840,61 @@
                   startGameLegacyParams = true;
                   return attempt(attemptsLeft);
                 }
+                /* Dying quickly and restarting at once can trip the
+                   server's session rate limit; wait it out once so the
+                   new run still gets a session instead of silently
+                   never reaching the board. */
+                if (!tooFastRetried && /too fast/i.test(extractServerMessage(err))) {
+                  tooFastRetried = true;
+                  return new Promise(function (resolve) { setTimeout(resolve, 6000); })
+                    .then(function () { return attempt(attemptsLeft); });
+                }
                 if (attemptsLeft > 1 && !isMissingRpc(err) &&
                     (!err.status || err.status >= 500)) {
                   return new Promise(function (resolve) { setTimeout(resolve, 700); })
                     .then(function () { return attempt(attemptsLeft - 1); });
                 }
+                sessionError = extractServerMessage(err);
                 return null;
               });
           };
           gameSessionPromise = attempt(2).then(function (session) {
             if (seq === gameSessionSeq) gameSession = session;
-            return session;
+            return { id: session, error: sessionError };
           });
           return gameSessionPromise;
         }
-        /* Anti-cheat process validation: while a game is running, report
-           the current score to the server at a random interval of 5-11
-           seconds (never a fixed cadence an AI assistant or script can
-           pace its simulated progression to) so submit_score can check
-           the final score against the score's real progression instead
-           of trusting elapsed time alone (waiting before submitting no
-           longer inflates the allowance). Each report also carries this
-           run's tallies (scoring catches, life-losing misses, chilies
-           eaten, player moves), p_trace, the catcher's horizontal
-           position sampled once a second over the interval since the
-           last report (integers 0-1000 across the stage width), and
-           the human-challenge tally: p_challenges, prompts answered
-           this run, p_zone, how many of those were position prompts
-           (steering the baby into a named third), and p_reaction, the
-           latest answer's reaction time in milliseconds (0 until the
-           first pass). Together they let
-           the server cross-check the score against what the catches
-           could actually have earned, whether a human was really
-           moving the catcher through the positions those catches
-           required, and whether that human kept answering prompts
-           only the real screen shows, at human reaction speed, for
-           the whole run. Reports only go out when a session exists, never
-           while paused (the timers are stopped on pause and restarted
-           on resume), and any failure is silent so play is never
-           disturbed. */
+        /* Anti-cheat process validation (invisible to the player; the
+           old swipe/tap/zone human challenges were removed because
+           they interrupted play and rejected real runs): while a game
+           is running, report the current score to the server at a
+           random interval (first report after 4-6s so the server sees
+           an early record, then every 5-11s -- never a fixed cadence
+           an AI assistant or script can pace its simulated progression
+           to) so submit_score can check the final score against the
+           score's real progression instead of trusting elapsed time
+           alone. Each report also carries this run's tallies (scoring
+           catches, life-losing misses, chilies eaten, player moves)
+           and p_trace, the catcher's horizontal position sampled once
+           a second over the interval since the last report (integers
+           0-1000 across the stage width), so the server can cross-check
+           the score against what the catches could actually have
+           earned and whether a human was really moving the catcher
+           through the positions those catches required. One final
+           report with the finished run's snapshot goes out right
+           before submit_score, so the last record is fresh even if an
+           earlier report was dropped. Reports never go out while
+           paused (the timers stop on pause, restart on resume) and
+           any failure is silent so play is never disturbed. */
         /* Which report_progress signature the server knows, learned from
-           parameter mismatches: 0 = everything including p_zone,
-           1 = p_challenges and p_reaction but no p_zone, 2 = full
-           tallies with p_moves and p_trace but no challenge fields,
-           3 = full tallies without p_trace, 4 = tallies without
-           p_moves, 5 = the old two-argument form.
-           Remembered
-           for this page load only, so the full form is retried on the
-           next visit and takes over as soon as the SQL lands. Only a
-           parameter mismatch (PGRST202) steps down -- a validation
-           rejection from a newer function must never be routed
-           around. */
+           parameter mismatches: 0 = full tallies with p_moves and
+           p_trace, 1 = tallies with p_moves but no p_trace,
+           2 = tallies without p_moves, 3 = the old two-argument form.
+           Remembered for this page load only, so the full form is
+           retried on the next visit and takes over as soon as the SQL
+           lands. Only a parameter mismatch (PGRST202) steps down -- a
+           validation rejection from a newer function must never be
+           routed around. */
         var progressParamTier = 0;
         function sampleProgressTrace() {
           if (state !== "playing") return;
@@ -6292,50 +5905,63 @@
              the payload without bound. */
           if (progressTrace.length > 20) progressTrace.shift();
         }
-        function reportProgress(traceSnapshot) {
-          /* Snapshot (and clear) the trace even when this report cannot
-             go out -- no session yet, or a step-down retry reusing the
-             snapshot it was handed -- so every trace covers exactly
-             the interval since the previous report. */
-          var trace = traceSnapshot || progressTrace;
-          if (!traceSnapshot) progressTrace = [];
-          if (state !== "playing" || !gameSession) return;
-          var session = gameSession;
-          try {
-            var body = { p_session: session, p_score: score };
-            if (progressParamTier < 5) {
-              body.p_catches = runCatches;
-              body.p_misses = runMisses;
-              body.p_chilis = runChilis;
+        function sendProgress(session, snap) {
+          var body = { p_session: session, p_score: snap.score };
+          if (progressParamTier < 3) {
+            body.p_catches = snap.catches;
+            body.p_misses = snap.misses;
+            body.p_chilis = snap.chilis;
+          }
+          if (progressParamTier < 2) body.p_moves = snap.moves;
+          if (progressParamTier < 1) body.p_trace = snap.trace;
+          return sbRpc("report_progress", body).catch(function (err) {
+            if (progressParamTier < 3 && isParamMismatch(err)) {
+              progressParamTier += 1;
+              return sendProgress(session, snap);
             }
-            if (progressParamTier < 4) body.p_moves = runMoves;
-            if (progressParamTier < 3) body.p_trace = trace;
-            if (progressParamTier < 2) {
-              body.p_challenges = runChallenges;
-              body.p_reaction = lastChallengeReaction;
-            }
-            if (progressParamTier < 1) body.p_zone = runZoneChallenges;
-            sbRpc("report_progress", body).catch(function (err) {
-              if (progressParamTier < 5 && isParamMismatch(err)) {
-                progressParamTier += 1;
-                reportProgress(trace);
-              }
-              /* otherwise silent: never disturb play */
-            });
-          } catch (err) { /* silent: never disturb play */ }
+            /* otherwise silent: never disturb play */
+            return null;
+          });
         }
-        function scheduleProgressReport() {
+        function reportProgress() {
+          if (state !== "playing" || !gameSession) return;
+          var snap = {
+            score: score, catches: runCatches, misses: runMisses,
+            chilis: runChilis, moves: runMoves, trace: progressTrace
+          };
+          progressTrace = [];
+          sendProgress(gameSession, snap);
+        }
+        /* Final snapshot report before submit_score. Always resolves
+           (a rejected or lost final report must not block the submit;
+           the previous report is then what the server judges), and
+           never waits longer than 2.5s for it. */
+        function reportFinalProgress(session, snap) {
+          if (!session || !snap) return Promise.resolve(null);
+          return Promise.race([
+            sendProgress(session, snap),
+            new Promise(function (resolve) { setTimeout(resolve, 2500); })
+          ]).catch(function () { return null; });
+        }
+        function scheduleProgressReport(delayMs) {
           progressReportTimer = setTimeout(function () {
             progressReportTimer = null;
+            if (state !== "playing") return;
+            /* Session not open yet (slow network, rate-limit retry):
+               keep the trace accumulating and try again soon instead
+               of losing this interval's record entirely. */
+            if (!gameSession) { scheduleProgressReport(2000); return; }
             reportProgress();
-            if (state === "playing") scheduleProgressReport();
-          }, 5000 + Math.random() * 6000);
+            if (state === "playing") {
+              scheduleProgressReport(5000 + Math.random() * 6000);
+            }
+          }, delayMs);
         }
         function startProgressReports() {
           stopProgressReports();
           progressTrace = [];
           progressTraceTimer = setInterval(sampleProgressTrace, 1000);
-          scheduleProgressReport();
+          scheduleProgressReport(4000 + Math.random() * 2000);
         }
         function stopProgressReports() {
           if (progressReportTimer !== null) {
@@ -6431,47 +6057,15 @@
           nameError.textContent = "";
           nameBypass.hidden = true;
 
-          /* Legacy registration, used only until the claim_name SQL runs:
-             check the scores table, then reserve the name with an insert. */
-          var legacyRegister = function () {
-            var checkPath = "/rest/v1/scores?name=eq." + encodeURIComponent(name) + "&select=name";
-            return sbJson(checkPath).then(function (rows) {
-              if (rows && rows.length) {
-                throw { taken: true };
-              }
-              // reserve the name right away so nobody else can take it
-              var insertName = function (withToday) {
-                var body = { name: name, score: 0 };
-                if (withToday) { body.today_score = 0; body.today_date = todayStr(); }
-                return sbFetch("/rest/v1/scores", {
-                  method: "POST",
-                  prefer: "return=minimal",
-                  body: body
-                }).then(function (res) {
-                  if (res.status === 409) throw { taken: true };
-                  if (!res.ok) return httpError(res);
-                  if (withToday) hasTodayCol = true;
-                }).catch(function (err) {
-                  if (withToday && isMissingTodayCol(err)) {
-                    hasTodayCol = false;
-                    return insertName(false);
-                  }
-                  throw err;
-                });
-              };
-              return insertName(hasTodayCol !== false);
-            });
-          };
-          /* Bind the name to this phone's token first. True means the name
-             is ours (newly bound or already bound to this phone); false or
-             a server error means someone else holds it. Only a missing
-             claim_name RPC falls back to the legacy insert flow, so play
-             is never interrupted while the SQL is still pending. A request
-             that never reached the server (no HTTP status) is a network
-             problem, not a taken name. */
+          /* Bind the name to this phone's token via claim_name. True
+             means the name is ours; a rejection means someone else
+             holds it. No direct-insert fallback: names and scores are
+             only ever written by server RPCs. A request that never
+             reached the server (no HTTP status) is a network problem,
+             not a taken name. */
           claimName(name).catch(function (err) {
-            if (isMissingRpc(err)) return legacyRegister();
             if (err && !err.taken && !err.status) throw { network: true };
+            if (isMissingRpc(err)) throw { network: true };
             throw { taken: true };
           }).then(function () {
             adoptName(name);
@@ -6496,104 +6090,6 @@
           showBanner("欢迎，" + name + "！");
         });
 
-        /* Write the score back by name with PATCH. (The old POST upsert had no
-           on_conflict=name, so PostgREST treated the id primary key as the
-           conflict target and every upload died on the unique name.) */
-        /* carryYesterday is { score, date } when the cloud row still holds
-           yesterday's today_score: it moves into yesterday_score in the same
-           PATCH that writes today's score, so yesterday's champion survives
-           the daily reset. Null = leave the yesterday fields untouched. */
-        function writeScore(targetBest, targetToday, carryYesterday, depth) {
-          depth = depth || 0;
-          var withToday = hasTodayCol !== false;
-          var withYesterday = withToday && !!carryYesterday && hasYesterdayCol !== false;
-          var patchBody = { score: targetBest, updated_at: new Date().toISOString() };
-          if (withToday) { patchBody.today_score = targetToday; patchBody.today_date = todayStr(); }
-          if (withYesterday) {
-            patchBody.yesterday_score = carryYesterday.score;
-            patchBody.yesterday_date = carryYesterday.date;
-          }
-          var patchPath = "/rest/v1/scores?name=eq." + encodeURIComponent(playerName);
-          return sbFetch(patchPath, {
-            method: "PATCH",
-            prefer: "return=representation",
-            body: patchBody
-          }).then(function (res) {
-            if (!res.ok) return httpError(res);
-            return res.json();
-          }).then(function (rows) {
-            if (rows && rows.length) {
-              if (withToday) hasTodayCol = true;
-              if (withYesterday) hasYesterdayCol = true;
-              if (rows[0].score < targetBest) throw new Error("write not applied");
-              return { score: rows[0].score, todayScore: rowTodayScore(rows[0]) };
-            }
-            // no row yet (e.g. name was claimed offline): insert it
-            var insertBody = { name: playerName, score: targetBest };
-            if (withToday) { insertBody.today_score = targetToday; insertBody.today_date = todayStr(); }
-            return sbFetch("/rest/v1/scores", {
-              method: "POST",
-              prefer: "return=representation",
-              body: insertBody
-            }).then(function (res) {
-              if (res.status === 409 && depth < 2) return writeScore(targetBest, targetToday, carryYesterday, depth + 1);
-              if (!res.ok) return httpError(res);
-              return res.json();
-            }).then(function (inserted) {
-              if (inserted && typeof inserted.score === "number") return inserted;
-              if (inserted && inserted.length) {
-                if (withToday) hasTodayCol = true;
-                return { score: inserted[0].score, todayScore: rowTodayScore(inserted[0]) };
-              }
-              throw new Error("insert not applied");
-            });
-          }).catch(function (err) {
-            if (withYesterday && isMissingYesterdayCol(err)) {
-              hasYesterdayCol = false;
-              return writeScore(targetBest, targetToday, carryYesterday, depth);
-            }
-            if (withToday && isMissingTodayCol(err)) {
-              hasTodayCol = false;
-              return writeScore(targetBest, targetToday, carryYesterday, depth);
-            }
-            throw err;
-          });
-        }
-        /* Every finished game writes back history = max(cloud, local best, this
-           game) and today = max(cloud today, local today best, this game), so a
-           previously failed upload is recovered on the next sync too. Sync calls
-           pass no game score, so a historical best never leaks into today. */
-        function uploadOnce(gameScore) {
-          /* Legacy direct write. Once the RPC path has worked on this
-             phone it must never run again, or the anti-cheat session
-             check could be bypassed through the recovery syncs. */
-          if (rpcEverSucceeded) {
-            var err = new Error("rpc score submission active");
-            err.rpcActive = true;
-            return Promise.reject(err);
-          }
-          ensureToday();
-          return fetchOwnRow().then(function (row) {
-            var targetBest = Math.max(row ? row.score : 0, best || 0, gameScore || 0);
-            var targetToday = Math.max(rowTodayScore(row), todayBest || 0, gameScore || 0);
-            var y = yesterdayStr();
-            /* Cloud row still on yesterday: carry its score into the
-               yesterday fields before today's score overwrites it. Rows
-               older than yesterday keep their yesterday fields untouched. */
-            var carryYesterday = row && row.today_date === y
-              ? { score: row.today_score || 0, date: y }
-              : null;
-            return writeScore(targetBest, targetToday, carryYesterday);
-          });
-        }
-        function uploadWithRetry(gameScore, attemptsLeft) {
-          return uploadOnce(gameScore).catch(function (err) {
-            if (attemptsLeft <= 1 || (err && err.rpcActive)) throw err;
-            var delay = attemptsLeft >= 3 ? 900 : 2200;
-            return new Promise(function (resolve) { setTimeout(resolve, delay); })
-              .then(function () { return uploadWithRetry(gameScore, attemptsLeft - 1); });
-          });
-        }
         /* submit_score's return shape is the server's choice, so read it
            leniently: an explicit ok/success/accepted=false (or an error
            string) means the score was rejected; rank and the cloud bests
@@ -6613,13 +6109,16 @@
           return null;
         }
         function parseSubmitResult(result) {
-          var info = { rank: null, score: null, todayScore: null, rejected: false };
+          var info = { rank: null, score: null, todayScore: null, rejected: false, reason: "" };
           if (Array.isArray(result)) result = result.length ? result[0] : null;
           if (!result || typeof result !== "object") return info;
           if (result.ok === false || result.success === false || result.accepted === false) {
             info.rejected = true;
           }
           if (typeof result.error === "string" && result.error) info.rejected = true;
+          if (typeof result.reason === "string" && result.reason) info.reason = result.reason;
+          else if (typeof result.error === "string" && result.error) info.reason = result.error;
+          else if (typeof result.message === "string" && result.message) info.reason = result.message;
           info.rank = firstNum(result, ["rank", "my_rank", "position"]);
           info.score = firstNum(result, ["score", "best", "best_score", "history_best", "history_score"]);
           info.todayScore = firstNum(result, ["today_score", "today_best", "today"]);
@@ -6643,7 +6142,7 @@
             });
         }
         var uploadSeq = 0;
-        function uploadScoreAndRank(finalScore, sessionPromise) {
+        function uploadScoreAndRank(finalScore, sessionPromise, finalSnap) {
           var seq = ++uploadSeq;
           function stillCurrent() { return seq === uploadSeq && state === "over"; }
           function showUploaded(cloud, knownRank) {
@@ -6668,13 +6167,19 @@
               if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
             });
           }
-          function showRejected() {
-            if (stillCurrent()) rankLine.textContent = "本局分数未通过校验，没有计入排行榜";
+          function showRejected(rawReason) {
+            if (!stillCurrent()) return;
+            var reason = serverReasonText(rawReason);
+            rankLine.textContent = reason
+              ? "本局没计入排行榜：" + reason + "（截图发给摊主可排查）"
+              : "本局分数未通过校验，没有计入排行榜（截图发给摊主可排查）";
           }
           function rpcSubmit(session) {
-            return submitScoreRpc(session, finalScore, 3).then(function (result) {
+            return reportFinalProgress(session, finalSnap).then(function () {
+              return submitScoreRpc(session, finalScore, 3);
+            }).then(function (result) {
               var info = parseSubmitResult(result);
-              if (info.rejected) { showRejected(); return null; }
+              if (info.rejected) { showRejected(info.reason); return null; }
               return fetchOwnRow().then(function (row) {
                 return showUploaded({
                   score: Math.max(row ? row.score : 0, info.score || 0),
@@ -6706,29 +6211,27 @@
               }, function () { throw err; });
             });
           }
-          /* Prefer the validated RPC submission. The legacy direct write
-             is only a fallback for while the RPCs do not exist yet: no
-             session and no RPC success ever seen on this phone. Once an
-             RPC has succeeded, a missing session or a failed submit is
-             reported, never routed around. */
-          Promise.resolve(sessionPromise).then(function (session) {
+          /* Scores are submitted only through the validated RPC. A
+             missing session is reported with its reason, never routed
+             around with a direct table write. */
+          Promise.resolve(sessionPromise).then(function (sess) {
+            var session = sess && sess.id ? sess.id
+              : (typeof sess === "string" ? sess : null);
             if (session) return rpcSubmit(session);
-            if (rpcEverSucceeded) {
-              var err = new Error("no game session");
-              err.noSession = true;
-              throw err;
-            }
-            return uploadWithRetry(finalScore, 3).then(function (cloud) {
-              return showUploaded(cloud, null);
-            });
+            var err = new Error("no game session");
+            err.noSession = true;
+            err.sessionReason = sess && sess.error ? sess.error : "";
+            throw err;
           }).catch(function (err) {
             if (!stillCurrent()) return;
             if (err && err.submitFailed && err.status >= 400 && err.status < 500) {
-              showRejected();
-            } else if (err && (err.submitFailed || err.noSession || err.rpcActive)) {
+              showRejected(extractServerMessage(err));
+            } else if (err && err.noSession) {
+              showRejected(err.sessionReason || "没拿到本局会话");
+            } else if (err && err.submitFailed) {
               rankLine.textContent = "分数没传上去，检查网络，再打一局试试";
             } else {
-              rankLine.textContent = "分数没传上去，检查网络；下次打开游戏会自动补传";
+              rankLine.textContent = "分数没传上去，检查网络，再打一局试试";
             }
           });
         }
@@ -6829,17 +6332,7 @@
         function loadLeaderboard() {
           lbState("正在拉排行榜…");
           ensureToday();
-          // if this phone's bests never reached the cloud, push them before
-          // reading (legacy direct write only; once RPC submission is
-          // active, scores reach the cloud solely through submit_score)
-          var syncPromise = playerName ? fetchOwnRow().then(function (row) {
-            if (!rpcEverSucceeded && (!row ? (best > 0 || todayBest > 0)
-                     : (best > row.score || todayBest > rowTodayScore(row)))) {
-              return uploadWithRetry(0, 2);
-            }
-            return null;
-          }).catch(function () { return null; }) : Promise.resolve(null);
-          syncPromise.then(function () {
+          Promise.resolve(null).then(function () {
             var fetchTop = function (todayMode) {
               var path = todayMode
                 ? "/rest/v1/scores?select=name,score,today_score,today_date&today_date=eq." + todayStr() +
@@ -8080,10 +7573,8 @@
               nameInput.value = stored;
               nameError.textContent = "这个名字已被别人绑定，换个名字吧。";
             });
-            // sync both ways: pull a higher cloud best down, and push a higher
-            // local best up (recovers a score whose upload failed last time;
-            // legacy direct write only -- once RPC submission is active a
-            // score reaches the cloud solely through submit_score)
+            // pull a higher cloud best down (scores reach the cloud
+            // solely through submit_score, never a direct write)
             fetchOwnRow().then(function (row) {
               if (playerName !== stored) return; // name was bound elsewhere
               if (row && row.score > best) { best = row.score; saveBestLocal(); }
@@ -8091,10 +7582,6 @@
                 todayBest = rowTodayScore(row); saveTodayLocal();
               }
               updateHUD(false);
-              if (!rpcEverSucceeded && (!row ? (best > 0 || todayBest > 0)
-                       : (best > row.score || todayBest > rowTodayScore(row)))) {
-                return uploadWithRetry(0, 2);
-              }
             }).catch(function () { /* offline: game still works */ });
           } else {
             showNameModal();
