@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225g';
+      var BUILD_VERSION = '20261225h';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -3789,7 +3789,7 @@
           rankLine.textContent = "";
           resetGame();
           state = "playing";
-          startProgressReports();
+          startProgressReports(true);
           overlay.setAttribute("data-state", "playing");
           overlay.classList.add("hidden");
           pauseBtn.disabled = false;
@@ -3823,7 +3823,7 @@
           ensureAudio();
           overlay.setAttribute("data-state", "playing");
           state = "playing";
-          startProgressReports();
+          startProgressReports(false);
           setPauseIcon(false);
           overlay.classList.add("hidden");
           startBgm(false);
@@ -5544,6 +5544,12 @@
         var progressReportTimer = null;
         var progressTraceTimer = null;
         var progressTrace = [];
+        /* Last progress report the server actually accepted (it answers
+           true/false): lets the final report pace its retries so the
+           score increment since that record fits the server's rate cap
+           instead of being silently dropped. */
+        var lastProgressOkAt = 0;
+        var lastProgressOkScore = 0;
 
         function storageGet(key) {
           try { return window.localStorage.getItem(key); } catch (err) { return null; }
@@ -5823,10 +5829,12 @@
           if (/bad name/i.test(text)) return "名字不合规";
           return text.slice(0, 80);
         }
-        function beginGameSession() {
-          var seq = ++gameSessionSeq;
-          gameSession = null;
-          var name = playerName;
+        /* One start_game round-trip (with its own short retries for a
+           parameter mismatch, the too-fast rate limit, and transient
+           network/5xx failures). Resolves { id, error } and never
+           rejects, so callers can retry opening the session later in
+           the run instead of losing the whole run's score. */
+        function requestSession(name) {
           var sessionError = "";
           var tooFastRetried = false;
           var attempt = function (attemptsLeft) {
@@ -5858,34 +5866,70 @@
                 return null;
               });
           };
-          gameSessionPromise = attempt(2).then(function (session) {
-            if (seq === gameSessionSeq) gameSession = session;
+          return attempt(2).then(function (session) {
             return { id: session, error: sessionError };
           });
-          return gameSessionPromise;
+        }
+        var sessionRetryTimer = null;
+        function beginGameSession() {
+          var seq = ++gameSessionSeq;
+          gameSession = null;
+          lastProgressOkAt = 0;
+          lastProgressOkScore = 0;
+          if (sessionRetryTimer !== null) {
+            clearTimeout(sessionRetryTimer);
+            sessionRetryTimer = null;
+          }
+          var name = playerName;
+          /* If opening the session fails transiently (flaky network in
+             WeChat is the usual cause), keep retrying while this run is
+             still going: a session opened mid-run plus the progress
+             reports that follow it can still put a real score on the
+             board, whereas giving up at the first failure cannot.
+             Name verdicts (taken/frozen/bad) are final and not retried.
+             gameSessionPromise always points at the latest attempt, so
+             the settlement upload captures whichever session landed. */
+          var open = function (retriesLeft) {
+            gameSessionPromise = requestSession(name).then(function (sess) {
+              if (seq === gameSessionSeq && sess.id) gameSession = sess.id;
+              if (!sess.id && retriesLeft > 0 && seq === gameSessionSeq &&
+                  !/name taken|name frozen|bad name/i.test(sess.error || "")) {
+                sessionRetryTimer = setTimeout(function () {
+                  sessionRetryTimer = null;
+                  if (seq !== gameSessionSeq) return;
+                  if (state !== "playing" && state !== "paused") return;
+                  open(retriesLeft - 1);
+                }, 5000);
+              }
+              return sess;
+            });
+            return gameSessionPromise;
+          };
+          return open(8);
         }
         /* Anti-cheat process validation (invisible to the player; the
            old swipe/tap/zone human challenges were removed because
            they interrupted play and rejected real runs): while a game
            is running, report the current score to the server at a
-           random interval (first report after 4-6s so the server sees
-           an early record, then every 5-11s -- never a fixed cadence
+           random interval (first report after 3-4.5s so the server sees
+           an early record, then every 4.5-7s -- never a fixed cadence
            an AI assistant or script can pace its simulated progression
            to) so submit_score can check the final score against the
            score's real progression instead of trusting elapsed time
            alone. Each report also carries this run's tallies (scoring
            catches, life-losing misses, chilies eaten, player moves)
-           and p_trace, the catcher's horizontal position sampled once
-           a second over the interval since the last report (integers
-           0-1000 across the stage width), so the server can cross-check
-           the score against what the catches could actually have
-           earned and whether a human was really moving the catcher
-           through the positions those catches required. One final
-           report with the finished run's snapshot goes out right
-           before submit_score, so the last record is fresh even if an
-           earlier report was dropped. Reports never go out while
-           paused (the timers stop on pause, restart on resume) and
-           any failure is silent so play is never disturbed. */
+           and p_trace, a rolling window of the catcher's horizontal
+           position sampled once a second (integers 0-1000 across the
+           stage width), so the server can cross-check the score
+           against what the catches could actually have earned and
+           whether a human was really moving the catcher through the
+           positions those catches required. The server answers each
+           report true/false; a false or lost report is re-sent with a
+           fresh snapshot ~3.5s later, and one final report with the
+           finished run's snapshot is awaited (with paced retries)
+           before submit_score. Reports never go out while paused
+           (the timers stop on pause, restart on resume) and play is
+           never disturbed by any of this. */
         /* Which report_progress signature the server knows, learned from
            parameter mismatches: 0 = full tallies with p_moves and
            p_trace, 1 = tallies with p_moves but no p_trace,
@@ -5900,12 +5944,60 @@
           if (state !== "playing") return;
           var ratio = W > 0 ? plate.x / W : 0.5;
           progressTrace.push(clamp(Math.round(ratio * 1000), 0, 1000));
-          /* Intervals run 5-11s, so a trace holds about that many
-             samples; cap it anyway so a stalled timer can never grow
-             the payload without bound. */
+          /* Rolling window of the last ~20 seconds of real catcher
+             positions, never reset between reports: the old code reset
+             it after every report, so a run ending (or a final report
+             going out) a second or two later carried 0-2 samples and
+             the server rejected that report for a too-short trace --
+             one of the ways a real 1765-point run ended with "no play
+             progress" on 2026-12-25. */
           if (progressTrace.length > 20) progressTrace.shift();
         }
+        /* Make a snapshot self-consistent before it goes out: tallies
+           clamped to what a real run can hold, and the trace padded to
+           at least 3 samples with this run's own recorded positions
+           (repeating the nearest real sample, never inventing movement
+           the player did not make). */
+        function prepareSnap(snap) {
+          var trace = (snap.trace || []).slice(-20);
+          if (!trace.length) {
+            var ratio = W > 0 ? plate.x / W : 0.5;
+            trace = [clamp(Math.round(ratio * 1000), 0, 1000)];
+          }
+          while (trace.length < 3) trace.unshift(trace[0]);
+          return {
+            score: Math.max(0, snap.score | 0),
+            catches: Math.max(0, snap.catches | 0),
+            misses: clamp(snap.misses | 0, 0, 3),
+            chilis: Math.max(0, snap.chilis | 0),
+            moves: Math.max(0, snap.moves | 0),
+            trace: trace
+          };
+        }
+        /* report_progress answers a bare boolean. false is a verdict --
+           this record was NOT stored (too soon after the last one,
+           score increment over the rate cap, trace too short/still,
+           tallies inconsistent with the session's age) -- and the old
+           code ignored it, so rejected reports vanished silently until
+           submit_score found too little progress and refused a real
+           score. Resolve true only when the server stored the record
+           (or an old void-returning signature gives no verdict), false
+           on an explicit rejection, null when it never arrived. */
+        function parseProgressResult(result) {
+          if (result === false) return false;
+          if (Array.isArray(result)) {
+            return result.length ? parseProgressResult(result[0]) : true;
+          }
+          if (result && typeof result === "object") {
+            var keys = ["report_progress", "result", "ok", "success"];
+            for (var i = 0; i < keys.length; i++) {
+              if (keys[i] in result) return parseProgressResult(result[keys[i]]);
+            }
+          }
+          return true;
+        }
         function sendProgress(session, snap) {
+          snap = prepareSnap(snap);
           var body = { p_session: session, p_score: snap.score };
           if (progressParamTier < 3) {
             body.p_catches = snap.catches;
@@ -5914,54 +6006,89 @@
           }
           if (progressParamTier < 2) body.p_moves = snap.moves;
           if (progressParamTier < 1) body.p_trace = snap.trace;
-          return sbRpc("report_progress", body).catch(function (err) {
+          return sbRpc("report_progress", body).then(function (result) {
+            var ok = parseProgressResult(result);
+            if (ok) {
+              lastProgressOkAt = Date.now();
+              lastProgressOkScore = snap.score;
+            }
+            return ok;
+          }).catch(function (err) {
             if (progressParamTier < 3 && isParamMismatch(err)) {
               progressParamTier += 1;
               return sendProgress(session, snap);
             }
-            /* otherwise silent: never disturb play */
+            /* network/other failure: caller decides whether to retry */
             return null;
           });
         }
         function reportProgress() {
-          if (state !== "playing" || !gameSession) return;
-          var snap = {
+          if (state !== "playing" || !gameSession) return Promise.resolve(null);
+          return sendProgress(gameSession, {
             score: score, catches: runCatches, misses: runMisses,
-            chilis: runChilis, moves: runMoves, trace: progressTrace
+            chilis: runChilis, moves: runMoves, trace: progressTrace.slice()
+          });
+        }
+        /* Final snapshot report before submit_score, awaited for real:
+           the old code raced it against 2.5s and submitted anyway, so
+           on a slow connection submit_score judged stale progress.
+           A rejected/lost final report is retried with the same
+           finished snapshot after a wait -- waiting is itself the fix
+           for the common rejections (under 3s since the last accepted
+           report; final increment over the rate cap, which a top
+           player's late-game scoring can exceed: spawn floor 0.42s
+           with combo gains sustains well over the old 28/s cap).
+           Resolves true once stored, false after the retries; the
+           submit goes ahead either way and earlier records may pass. */
+        function reportFinalProgress(session, snap, maxAttempts) {
+          if (!session || !snap) return Promise.resolve(false);
+          var attemptsLeft = maxAttempts || 4;
+          var attempt = function () {
+            return sendProgress(session, snap).then(function (ok) {
+              if (ok) return true;
+              attemptsLeft -= 1;
+              if (attemptsLeft <= 0) return false;
+              var waitMs = 3200;
+              if (lastProgressOkAt) {
+                var deltaSec = (Date.now() - lastProgressOkAt) / 1000;
+                var needSec = (snap.score - lastProgressOkScore - 50) / 28 - deltaSec;
+                waitMs = clamp(Math.max(waitMs, needSec * 1000 + 400), 3200, 8000);
+              }
+              return new Promise(function (resolve) { setTimeout(resolve, waitMs); })
+                .then(attempt);
+            });
           };
-          progressTrace = [];
-          sendProgress(gameSession, snap);
+          return attempt().catch(function () { return false; });
         }
-        /* Final snapshot report before submit_score. Always resolves
-           (a rejected or lost final report must not block the submit;
-           the previous report is then what the server judges), and
-           never waits longer than 2.5s for it. */
-        function reportFinalProgress(session, snap) {
-          if (!session || !snap) return Promise.resolve(null);
-          return Promise.race([
-            sendProgress(session, snap),
-            new Promise(function (resolve) { setTimeout(resolve, 2500); })
-          ]).catch(function () { return null; });
-        }
-        function scheduleProgressReport(delayMs) {
+        function scheduleProgressReport(delayMs, correctiveLeft) {
           progressReportTimer = setTimeout(function () {
             progressReportTimer = null;
             if (state !== "playing") return;
-            /* Session not open yet (slow network, rate-limit retry):
-               keep the trace accumulating and try again soon instead
-               of losing this interval's record entirely. */
-            if (!gameSession) { scheduleProgressReport(2000); return; }
-            reportProgress();
-            if (state === "playing") {
-              scheduleProgressReport(5000 + Math.random() * 6000);
-            }
+            /* Session not open yet (slow network, rate-limit retry,
+               mid-run session retry): keep the trace accumulating and
+               try again soon instead of losing this record entirely. */
+            if (!gameSession) { scheduleProgressReport(1200, correctiveLeft); return; }
+            reportProgress().then(function (ok) {
+              if (state !== "playing") return;
+              if (ok) {
+                scheduleProgressReport(4500 + Math.random() * 2500, 3);
+              } else if (correctiveLeft > 0) {
+                /* Rejected or lost: correct course and re-report a
+                   fresh snapshot in ~3.5s (past the server's minimum
+                   interval, with a wider rate-cap window) instead of
+                   waiting a full cadence and compounding the gap. */
+                scheduleProgressReport(3500, correctiveLeft - 1);
+              } else {
+                scheduleProgressReport(4500 + Math.random() * 2500, 3);
+              }
+            });
           }, delayMs);
         }
-        function startProgressReports() {
+        function startProgressReports(fresh) {
           stopProgressReports();
-          progressTrace = [];
+          if (fresh) progressTrace = [];
           progressTraceTimer = setInterval(sampleProgressTrace, 1000);
-          scheduleProgressReport(4000 + Math.random() * 2000);
+          scheduleProgressReport(3000 + Math.random() * 1500, 3);
         }
         function stopProgressReports() {
           if (progressReportTimer !== null) {
@@ -6174,8 +6301,11 @@
               ? "本局没计入排行榜：" + reason + "（截图发给摊主可排查）"
               : "本局分数未通过校验，没有计入排行榜（截图发给摊主可排查）";
           }
-          function rpcSubmit(session) {
-            return reportFinalProgress(session, finalSnap).then(function () {
+          function rpcSubmit(session, finalAlreadyReported) {
+            var ready = finalAlreadyReported
+              ? Promise.resolve(true)
+              : reportFinalProgress(session, finalSnap);
+            return ready.then(function () {
               return submitScoreRpc(session, finalScore, 3);
             }).then(function (result) {
               var info = parseSubmitResult(result);
@@ -6213,15 +6343,32 @@
           }
           /* Scores are submitted only through the validated RPC. A
              missing session is reported with its reason, never routed
-             around with a direct table write. */
+             around with a direct table write. Last resort before that:
+             if every in-run attempt to open a session failed, try once
+             more now and report the finished snapshot against the new
+             session -- only submit when the server actually stored
+             that record, so a high score never trades an honest
+             "no session" reason for a misleading rate/progress one. */
           Promise.resolve(sessionPromise).then(function (sess) {
             var session = sess && sess.id ? sess.id
               : (typeof sess === "string" ? sess : null);
             if (session) return rpcSubmit(session);
-            var err = new Error("no game session");
-            err.noSession = true;
-            err.sessionReason = sess && sess.error ? sess.error : "";
-            throw err;
+            var reason = sess && sess.error ? sess.error : "";
+            return requestSession(playerName).then(function (late) {
+              if (!late.id) {
+                var err = new Error("no game session");
+                err.noSession = true;
+                err.sessionReason = reason || late.error || "";
+                throw err;
+              }
+              return reportFinalProgress(late.id, finalSnap, 2).then(function (stored) {
+                if (stored) return rpcSubmit(late.id, true);
+                var err = new Error("no game session");
+                err.noSession = true;
+                err.sessionReason = reason || "本局没拿到会话，过程记录也没存上";
+                throw err;
+              });
+            });
           }).catch(function (err) {
             if (!stillCurrent()) return;
             if (err && err.submitFailed && err.status >= 400 && err.status < 500) {
