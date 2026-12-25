@@ -18,7 +18,7 @@ h1{font-size:20px;letter-spacing:2px}.sub{opacity:.75;font-size:12px;margin:6px 
 .market:before{content:"";position:absolute;inset:0;background:radial-gradient(60px 60px at 12% 16%,rgba(255,90,78,.55),transparent 70%),radial-gradient(50px 50px at 88% 13%,rgba(255,181,46,.6),transparent 70%),radial-gradient(90px 90px at 50% 6%,rgba(255,255,255,.5),transparent 70%);filter:blur(2px)}
 .lights{position:absolute;top:52px;left:0;right:0;height:40px}
 .lights i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 12px 4px rgba(255,200,80,.85)}
-.awning{position:absolute;top:96px;left:-10px;right:-10px;height:34px;background:repeating-linear-gradient(90deg,#ff5a4e 0 34px,#fff6e9 34px 68px);border-radius:0 0 18px 18px;box-shadow:0 6px 14px rgba(122,74,33,.35);opacity:.92}
+.awning{position:absolute;top:148px;left:-10px;right:-10px;height:34px;background:repeating-linear-gradient(90deg,#ff5a4e 0 34px,#fff6e9 34px 68px);border-radius:0 0 18px 18px;box-shadow:0 6px 14px rgba(122,74,33,.35);opacity:.92}
 .rel{position:relative;z-index:2}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 6px}
 .pcard{display:flex;align-items:center;gap:8px;background:rgba(255,246,233,.92);border:2px solid #e8b07a;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:3px 4px 0 rgba(122,74,33,.25);color:var(--ink)}
@@ -155,14 +155,14 @@ const baby=(s=190,skin='')=>`<svg width="${s}" height="${s*1.02}" viewBox="0 0 2
 <ellipse cx="100" cy="134" rx="13" ry="6" fill="#ff8a7a"/></svg>`;
 const foot=(s=80,c1='#ff9d6e',c2='#f26d3d')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
 <defs><linearGradient id="fg${s}${c2.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-<path d="M50 96 L50 58" stroke="url(#fg${s}${c2.slice(1)})" stroke-width="17" stroke-linecap="round"/>
+<path d="M50 92 L50 54" stroke="${c2}" stroke-width="18" stroke-linecap="round"/>
 <path d="M50 60 Q26 52 20 30 M50 58 Q50 34 50 16 M50 60 Q74 52 80 30" stroke="url(#fg${s}${c2.slice(1)})" stroke-width="16" fill="none" stroke-linecap="round"/>
 <g fill="#ff5a7a" stroke="#c93a55" stroke-width="1.6">
 <path d="M20 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(0,-4) scale(.85)"/>
 <path d="M50 4 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z"/>
 <path d="M80 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(12,-4) scale(.85)"/></g>
 <ellipse cx="38" cy="44" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 38 44)"/>
-<g><rect x="38" y="76" width="24" height="7" rx="3.5" fill="#19b8a6"/><rect x="38" y="84" width="24" height="7" rx="3.5" fill="#fff6e9"/><rect x="38" y="92" width="24" height="7" rx="3.5" fill="#ff5a4e"/></g></svg>`;
+<g><rect x="37" y="70" width="26" height="8" rx="4" fill="#19b8a6"/><rect x="37" y="79" width="26" height="8" rx="4" fill="#fff6e9"/><rect x="37" y="88" width="26" height="8" rx="4" fill="#ff5a4e"/></g></svg>`;
 const chili=(s=70)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
 <path d="M58 22 Q88 40 78 72 Q68 98 34 96 Q58 84 60 58 Q61 38 46 30Z" fill="#ff3b30" stroke="#a31f16" stroke-width="3.5"/>
 <path d="M50 30 Q44 12 62 6 Q58 20 66 26 Q56 34 50 30Z" fill="#2ea84e" stroke="#1d7a36" stroke-width="2.5"/>
@@ -176,7 +176,7 @@ const pages={
 '大厅':`<div class="market"></div>${lights()}<div class="awning"></div>
 <div class="rel topbar"><div class="pcard"><div class="avatar">🧒</div><div><b>夜市小霸王</b><br><span class="rank">黄金段位</span></div></div>${coinbar('2,480')}</div>
 <div class="rel banner"><span>🎄 圣诞限定皮肤上架中</span><span onclick="this.parentNode.remove()">✕</span></div>
-<div class="rel hero"><div class="logo">小雨炸鸡爪<small>大 作 战</small></div><div class="babywrap">${baby(196)}</div></div>
+<div class="rel hero" style="justify-content:flex-end;padding-bottom:8px"><div class="logo">小雨炸鸡爪<small>大 作 战</small></div><div class="babywrap">${baby(196)}</div></div>
 <div class="rel modes"><div class="mode t60" onclick="go('HUD')"><b>⏱ 限时60秒</b><span>冲分上榜 · 最终冲刺</span></div>
 <div class="mode inf" onclick="go('HUD')"><b>♾ 无尽模式</b><span>三条命 · 挑战极限</span></div></div>
 <div class="rel">${tabs('大厅')}</div>`,
