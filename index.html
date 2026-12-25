@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225h';
+      var BUILD_VERSION = '20261225i';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -3772,16 +3772,18 @@
           elapsed = 0; spawnTimer = 0.35; spiceTimer = 0; shake = 0;
           flashRed = 0; flashGold = 0; overTimer = -1;
           items = []; particles = []; floaters = [];
+          progressTrace = [];
+          runSpawns = []; runSpawnPtr = 0; runChunkIdx = -1;
+          runBufferEndMs = 0; runCatchesList = []; runTrace = [];
+          runTraceAcc = 0; runNextInFlight = false; runChunkFailSince = 0;
+          runSessionError = "";
+          if (runNextTimer !== null) { clearTimeout(runNextTimer); runNextTimer = null; }
           plate.x = W / 2; plate.targetX = W / 2; plate.tilt = 0; plate.stack = 0; plate.chomp = 0;
           renderHearts(-1);
           updateHUD(false);
         }
         function startGame() {
           if (!playerName) { showNameModal(); return; }
-          /* Ask the server to open a scored session for this game (see
-             beginGameSession below). Fire-and-forget: play starts now, the
-             session is only needed when the score is submitted. */
-          beginGameSession();
           ensureAudio();
           ensureToday();
           todayBestAtStart = todayBest;
@@ -3789,7 +3791,13 @@
           rankLine.textContent = "";
           resetGame();
           state = "playing";
-          startProgressReports(true);
+          /* Ask the server for this run's first spawn chunk (see
+             beginGameSession). The play clock is held for that one
+             round-trip (usually well under a second; a banner shows if
+             it drags) so elapsed time and the spawn table line up.
+             If start_run does not exist yet (harden18 SQL not run) the
+             game falls back to the legacy local-spawn flow at once. */
+          beginGameSession();
           overlay.setAttribute("data-state", "playing");
           overlay.classList.add("hidden");
           pauseBtn.disabled = false;
@@ -3823,7 +3831,7 @@
           ensureAudio();
           overlay.setAttribute("data-state", "playing");
           state = "playing";
-          startProgressReports(false);
+          if (runMode === "legacy") startProgressReports(false);
           setPauseIcon(false);
           overlay.classList.add("hidden");
           startBgm(false);
@@ -3870,7 +3878,11 @@
             uploadScoreAndRank(score, gameSessionPromise, {
               score: score, catches: runCatches, misses: runMisses,
               chilis: runChilis, moves: runMoves,
-              trace: progressTrace.slice()
+              trace: progressTrace.slice(),
+              run: {
+                mode: runMode, error: runSessionError,
+                catches: runCatchesList.slice(), trace: runTrace.slice()
+              }
             });
           }
         }
@@ -3987,13 +3999,36 @@
         function baseFallSpeed() {
           return (H * 0.42) * (1 + Math.min(1.15, elapsed * 0.011));
         }
+        /* Spawn x coordinates travel in a 0-1000 space across the drop
+           band (centre 500); the trace reports the catcher in the same
+           space so the server can compare positions. */
+        function spawnHalf() { return Math.min(W / 2 - 38, 300); }
+        function normToPx(x) { return W / 2 + (x / 1000 - 0.5) * 2 * spawnHalf(); }
+        function pxToNorm(px) {
+          return clamp(Math.round(500 + (px - W / 2) / (2 * spawnHalf()) * 1000), 0, 1000);
+        }
+        function spawnServerItem(sp) {
+          items.push({
+            id: sp.id,
+            type: sp.type,
+            x: normToPx(sp.x),
+            y: spawnY,
+            vy: Math.max(60, plateY() - spawnY) / Math.max(0.3, sp.fall_ms / 1000),
+            size: sp.type === "chili" ? 57 : 68,
+            baseRot: (Math.random() - 0.5) * 0.7,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 1.6 + Math.random() * 1.6,
+            swayAmp: 10 + Math.random() * 16,
+            bornAt: timeNow
+          });
+        }
         function spawnItem() {
           var roll = Math.random();
           var chiliChance = Math.min(0.27, 0.16 + elapsed * 0.0012);
           var type = "foot";
           if (roll < chiliChance) type = "chili";
           else if (roll < chiliChance + 0.07) type = "gold";
-          var half = Math.min(W / 2 - 38, 300);
+          var half = spawnHalf();
           items.push({
             type: type,
             x: W / 2 + (Math.random() * 2 - 1) * half,
@@ -4033,6 +4068,9 @@
         /* ---------- update ---------- */
         function catchItem(item) {
           var py = plateY();
+          if (runMode === "server" && item.id !== undefined && item.id !== null) {
+            runCatchesList.push({ id: item.id, t: Math.round(elapsed * 1000) });
+          }
           plate.chomp = 1; // baby snaps its mouth shut on whatever it caught
           if (item.type === "chili") {
             runChilis += 1;
@@ -4129,7 +4167,18 @@
           }
           if (state !== "playing") return;
 
-          elapsed += dt;
+          /* Waiting for the first server chunk: catcher still moves,
+             but the play clock (and therefore the spawn table) has not
+             started yet. */
+          if (runGateHold) { movePlate(dt, 16); return; }
+
+          /* Buffer exhausted while the next chunk is still in flight
+             (slow network): hold the play clock so spawn times stay
+             aligned, items already falling resolve normally, and no
+             new drops appear until the chunk lands. */
+          var holdClock = runMode === "server" && runChunkIdx >= 0 &&
+            elapsed * 1000 >= runBufferEndMs - 150;
+          if (!holdClock) elapsed += dt;
           if (spiceTimer > 0) spiceTimer = Math.max(0, spiceTimer - dt);
 
           var newLevel = Math.floor(elapsed / 18) + 1;
@@ -4147,10 +4196,31 @@
           }
           movePlate(dt, 16);
 
-          spawnTimer -= dt;
-          if (spawnTimer <= 0 && overTimer < 0) {
-            spawnItem();
-            spawnTimer = spawnInterval() * (0.82 + Math.random() * 0.36);
+          if (runMode === "server") {
+            /* Catcher trace for server reconciliation: one {t,x}
+               sample every 200ms of play time. */
+            runTraceAcc += dt;
+            if (runTraceAcc >= 0.2 && runTrace.length < 4500) {
+              runTraceAcc = 0;
+              runTrace.push({ t: Math.round(elapsed * 1000), x: pxToNorm(plate.x) });
+            }
+            while (runSpawnPtr < runSpawns.length &&
+                   runSpawns[runSpawnPtr].t <= elapsed * 1000 && overTimer < 0) {
+              spawnServerItem(runSpawns[runSpawnPtr]);
+              runSpawnPtr += 1;
+            }
+            /* ~7s into the current chunk, report catches/trace and
+               fetch the next chunk (server will not issue it earlier). */
+            if (!runNextInFlight && overTimer < 0 && runChunkIdx >= 0 &&
+                elapsed * 1000 >= runChunkIdx * 12000 + 7000) {
+              requestNextChunk();
+            }
+          } else {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0 && overTimer < 0) {
+              spawnItem();
+              spawnTimer = spawnInterval() * (0.82 + Math.random() * 0.36);
+            }
           }
 
           var speedScale = spiceTimer > 0 ? 1.45 : 1;
@@ -5544,6 +5614,26 @@
         var progressReportTimer = null;
         var progressTraceTimer = null;
         var progressTrace = [];
+        /* Server-issued spawn chunks (harden18, 2026-12-25): drops are
+           generated by the server in 12s chunks, the next chunk is only
+           issued ~7s into the current one, and submit_run recomputes the
+           score from the spawn table + reported catches/trace. Modes:
+           unknown (waiting for start_run) | server | legacy (start_run
+           missing = SQL not run yet, old flow) | unscored (play on
+           locally, settlement shows why it cannot rank). */
+        var runMode = "unknown";
+        var runGateHold = false;
+        var runSpawns = [];
+        var runSpawnPtr = 0;
+        var runChunkIdx = -1;
+        var runBufferEndMs = 0;
+        var runCatchesList = [];
+        var runTrace = [];
+        var runTraceAcc = 0;
+        var runNextInFlight = false;
+        var runNextTimer = null;
+        var runChunkFailSince = 0;
+        var runSessionError = "";
         /* Last progress report the server actually accepted (it answers
            true/false): lets the final report pace its retries so the
            score increment since that record fits the server's rate cap
@@ -5827,6 +5917,8 @@
           if (/name taken/i.test(text)) return "这个名字已绑定其他手机";
           if (/name frozen/i.test(text)) return "这个名字已被冻结";
           if (/bad name/i.test(text)) return "名字不合规";
+          if (/old version/i.test(text)) return "服务器已更新校验方式，重新打开游戏再打一局";
+          if (/payload too large/i.test(text)) return "本局数据过大，服务器没收下";
           return text.slice(0, 80);
         }
         /* One start_game round-trip (with its own short retries for a
@@ -5871,6 +5963,67 @@
           });
         }
         var sessionRetryTimer = null;
+        /* Apply a server spawn chunk: append its drops and extend the
+           buffer horizon. Chunks always arrive in order. */
+        function applyChunk(chunk) {
+          if (!chunk || !Array.isArray(chunk.spawns)) return false;
+          runChunkIdx = chunk.idx;
+          runBufferEndMs = (chunk.idx + 1) * 12000;
+          runSpawns = runSpawns.concat(chunk.spawns);
+          runChunkFailSince = 0;
+          return true;
+        }
+        /* Fetch the next 12s chunk, reporting catches/trace so far.
+           The server answers wait when asked too early; transient
+           failures retry, and if chunks stop arriving for good the run
+           continues with local drops (unscored) instead of freezing. */
+        function requestNextChunk() {
+          if (runMode !== "server" || !gameSession || runNextInFlight) return;
+          runNextInFlight = true;
+          var seq = gameSessionSeq;
+          var idx = runChunkIdx;
+          sbRpc("next_chunk", {
+            p_session: gameSession, p_idx: idx,
+            p_catches: runCatchesList, p_trace: runTrace
+          }).then(function (res) {
+            runNextInFlight = false;
+            if (seq !== gameSessionSeq || runMode !== "server") return;
+            if (res && res.wait) {
+              var waitMs = Math.max(250, (res.retry_after_ms || 1000) + 250);
+              runNextTimer = setTimeout(function () {
+                runNextTimer = null;
+                if (seq === gameSessionSeq) requestNextChunk();
+              }, waitMs);
+              return;
+            }
+            if (res && res.chunk && applyChunk(res.chunk)) return;
+            throw new Error("bad chunk response");
+          }).catch(function (err) {
+            runNextInFlight = false;
+            if (seq !== gameSessionSeq || runMode !== "server") return;
+            var msg = extractServerMessage(err);
+            if (!runChunkFailSince) runChunkFailSince = Date.now();
+            var definitive = /session expired|session used|no session/i.test(msg);
+            if (definitive || Date.now() - runChunkFailSince > 12000) {
+              /* Server will not feed this run any more: keep playing
+                 with local drops so the game never freezes; the
+                 settlement shows why this run cannot rank. */
+              runMode = "unscored";
+              runSessionError = msg || "与服务器的连接中断";
+              spawnTimer = 0.35;
+              return;
+            }
+            runNextTimer = setTimeout(function () {
+              runNextTimer = null;
+              if (seq === gameSessionSeq) requestNextChunk();
+            }, 1500);
+          });
+        }
+        /* Open this run: try the server-chunk flow (start_run) first.
+           Only a missing RPC (harden18 SQL not run yet) falls back to
+           the legacy start_game flow; a name/token verdict never falls
+           back. The play clock is held (runGateHold) until the mode is
+           decided, so elapsed time always matches the spawn table. */
         function beginGameSession() {
           var seq = ++gameSessionSeq;
           gameSession = null;
@@ -5880,32 +6033,105 @@
             clearTimeout(sessionRetryTimer);
             sessionRetryTimer = null;
           }
+          runMode = "unknown";
+          runGateHold = true;
           var name = playerName;
-          /* If opening the session fails transiently (flaky network in
-             WeChat is the usual cause), keep retrying while this run is
-             still going: a session opened mid-run plus the progress
-             reports that follow it can still put a real score on the
-             board, whereas giving up at the first failure cannot.
-             Name verdicts (taken/frozen/bad) are final and not retried.
-             gameSessionPromise always points at the latest attempt, so
-             the settlement upload captures whichever session landed. */
-          var open = function (retriesLeft) {
-            gameSessionPromise = requestSession(name).then(function (sess) {
-              if (seq === gameSessionSeq && sess.id) gameSession = sess.id;
-              if (!sess.id && retriesLeft > 0 && seq === gameSessionSeq &&
-                  !/name taken|name frozen|bad name/i.test(sess.error || "")) {
-                sessionRetryTimer = setTimeout(function () {
-                  sessionRetryTimer = null;
-                  if (seq !== gameSessionSeq) return;
-                  if (state !== "playing" && state !== "paused") return;
-                  open(retriesLeft - 1);
-                }, 5000);
+          var bannerTimer = setTimeout(function () {
+            if (seq === gameSessionSeq && runGateHold) showBanner("正在连接服务器…");
+          }, 900);
+          function releaseGate() {
+            clearTimeout(bannerTimer);
+            if (seq === gameSessionSeq) runGateHold = false;
+          }
+          function legacyOpen() {
+            /* Legacy flow: local drops start now, session opens async
+               with in-run retries exactly as before harden18. */
+            if (seq === gameSessionSeq) runMode = "legacy";
+            releaseGate();
+            if (seq === gameSessionSeq && state === "playing") {
+              startProgressReports(false);
+            }
+            var open = function (retriesLeft) {
+              return requestSession(name).then(function (sess) {
+                if (seq === gameSessionSeq && sess.id) gameSession = sess.id;
+                if (seq === gameSessionSeq && !sess.id &&
+                    /old version/i.test(sess.error || "")) {
+                  runMode = "unscored";
+                  runSessionError = sess.error;
+                  return { id: null, error: sess.error, mode: "unscored" };
+                }
+                if (!sess.id && retriesLeft > 0 && seq === gameSessionSeq &&
+                    !/name taken|name frozen|bad name/i.test(sess.error || "")) {
+                  sessionRetryTimer = setTimeout(function () {
+                    sessionRetryTimer = null;
+                    if (seq !== gameSessionSeq) return;
+                    if (state !== "playing" && state !== "paused") return;
+                    gameSessionPromise = open(retriesLeft - 1);
+                  }, 5000);
+                }
+                return { id: sess.id, error: sess.error, mode: "legacy" };
+              });
+            };
+            return open(8);
+          }
+          var tooFastRetried = false;
+          var attempt = function (attemptsLeft) {
+            var timedOut = false;
+            var rpc = sbRpc("start_run", { p_name: name, p_token: nameToken(name) });
+            var raced = Promise.race([
+              rpc,
+              new Promise(function (resolve, reject) {
+                setTimeout(function () {
+                  timedOut = true;
+                  var err = new Error("start_run timeout");
+                  err.transient = true;
+                  reject(err);
+                }, 4000);
+              })
+            ]);
+            return raced.then(function (res) {
+              if (timedOut) return { id: null, error: "", mode: "stale" };
+              var session = res && res.session ? res.session : null;
+              if (!session || !res.chunk) throw new Error("bad start_run response");
+              if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+              runMode = "server";
+              gameSession = session;
+              applyChunk(res.chunk);
+              releaseGate();
+              return { id: session, error: "", mode: "server" };
+            }).catch(function (err) {
+              if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+              if (isMissingRpc(err)) return legacyOpen();
+              var msg = extractServerMessage(err);
+              if (/name taken|name frozen|bad name/i.test(msg)) {
+                runMode = "unscored";
+                runSessionError = msg;
+                releaseGate();
+                return { id: null, error: msg, mode: "unscored" };
               }
-              return sess;
+              if (!tooFastRetried && /too fast/i.test(msg)) {
+                tooFastRetried = true;
+                return new Promise(function (resolve) { setTimeout(resolve, 3300); })
+                  .then(function () {
+                    if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+                    return attempt(attemptsLeft);
+                  });
+              }
+              if (attemptsLeft > 1 && (err.transient || !err.status || err.status >= 500)) {
+                return new Promise(function (resolve) { setTimeout(resolve, 800); })
+                  .then(function () {
+                    if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+                    return attempt(attemptsLeft - 1);
+                  });
+              }
+              /* Network is down or the server is unreachable: legacy
+                 open will either work (SQL not run yet) or report
+                 old version, and either way the game stays playable. */
+              return legacyOpen();
             });
-            return gameSessionPromise;
           };
-          return open(8);
+          gameSessionPromise = attempt(3);
+          return gameSessionPromise;
         }
         /* Anti-cheat process validation (invisible to the player; the
            old swipe/tap/zone human challenges were removed because
@@ -6023,7 +6249,9 @@
           });
         }
         function reportProgress() {
-          if (state !== "playing" || !gameSession) return Promise.resolve(null);
+          if (state !== "playing" || !gameSession || runMode !== "legacy") {
+            return Promise.resolve(null);
+          }
           return sendProgress(gameSession, {
             score: score, catches: runCatches, misses: runMisses,
             chilis: runChilis, moves: runMoves, trace: progressTrace.slice()
@@ -6067,6 +6295,7 @@
             /* Session not open yet (slow network, rate-limit retry,
                mid-run session retry): keep the trace accumulating and
                try again soon instead of losing this record entirely. */
+            if (runMode !== "legacy") return;
             if (!gameSession) { scheduleProgressReport(1200, correctiveLeft); return; }
             reportProgress().then(function (ok) {
               if (state !== "playing") return;
@@ -6236,7 +6465,7 @@
           return null;
         }
         function parseSubmitResult(result) {
-          var info = { rank: null, score: null, todayScore: null, rejected: false, reason: "" };
+          var info = { rank: null, score: null, todayScore: null, runScore: null, rejected: false, reason: "" };
           if (Array.isArray(result)) result = result.length ? result[0] : null;
           if (!result || typeof result !== "object") return info;
           if (result.ok === false || result.success === false || result.accepted === false) {
@@ -6249,6 +6478,7 @@
           info.rank = firstNum(result, ["rank", "my_rank", "position"]);
           info.score = firstNum(result, ["score", "best", "best_score", "history_best", "history_score"]);
           info.todayScore = firstNum(result, ["today_score", "today_best", "today"]);
+          info.runScore = firstNum(result, ["run_score"]);
           return info;
         }
         /* Retry only failures that may not have reached the server
@@ -6268,30 +6498,50 @@
               throw err;
             });
         }
+        /* submit_run: the server recomputes the score from its spawn
+           table; retry only failures that may not have reached it. */
+        function submitRunRpc(session, runSnap, attemptsLeft) {
+          return sbRpc("submit_run", {
+            p_session: session,
+            p_catches: runSnap ? runSnap.catches : [],
+            p_trace: runSnap ? runSnap.trace : []
+          }).catch(function (err) {
+            if (attemptsLeft > 1 && (!err.status || err.status >= 500)) {
+              var delay = attemptsLeft >= 3 ? 800 : 2000;
+              return new Promise(function (resolve) { setTimeout(resolve, delay); })
+                .then(function () { return submitRunRpc(session, runSnap, attemptsLeft - 1); });
+            }
+            err.submitFailed = true;
+            throw err;
+          });
+        }
         var uploadSeq = 0;
         function uploadScoreAndRank(finalScore, sessionPromise, finalSnap) {
           var seq = ++uploadSeq;
           function stillCurrent() { return seq === uploadSeq && state === "over"; }
-          function showUploaded(cloud, knownRank) {
+          function showUploaded(cloud, knownRank, serverScore) {
+            var prefix = (serverScore !== null && serverScore !== undefined &&
+                          serverScore !== finalScore)
+              ? "服务器计分 " + serverScore + " 分 · " : "分数已上传 · ";
             if (cloud.score > best) { best = cloud.score; saveBestLocal(); }
             if (cloud.todayScore > todayBest) { todayBest = cloud.todayScore; saveTodayLocal(); }
             updateHUD(false);
             var todayMode = hasTodayCol !== false;
             var boardName = todayMode ? "本轮榜" : "排行榜";
             if (knownRank && knownRank > 0) {
-              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + boardName + "第 " + knownRank + " 名";
+              if (stillCurrent()) rankLine.textContent = prefix + boardName + "第 " + knownRank + " 名";
               return Promise.resolve(null);
             }
             var myValue = todayMode ? cloud.todayScore : cloud.score;
             if (!(myValue > 0)) {
-              if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
+              if (stillCurrent()) rankLine.textContent = prefix + "已计入排行榜";
               return Promise.resolve(null);
             }
-            if (stillCurrent()) rankLine.textContent = "分数已上传 · 正在查名次…";
+            if (stillCurrent()) rankLine.textContent = prefix + "正在查名次…";
             return fetchMyRank(myValue, todayMode).then(function (rank) {
-              if (stillCurrent()) rankLine.textContent = "分数已上传 · " + boardName + "第 " + rank + " 名";
+              if (stillCurrent()) rankLine.textContent = prefix + boardName + "第 " + rank + " 名";
             }, function () {
-              if (stillCurrent()) rankLine.textContent = "分数已上传到排行榜";
+              if (stillCurrent()) rankLine.textContent = prefix + "已计入排行榜";
             });
           }
           function showRejected(rawReason) {
@@ -6349,9 +6599,50 @@
              session -- only submit when the server actually stored
              that record, so a high score never trades an honest
              "no session" reason for a misleading rate/progress one. */
+          function rpcSubmitRun(session) {
+            return submitRunRpc(session, finalSnap.run, 3).then(function (result) {
+              var info = parseSubmitResult(result);
+              if (info.rejected) { showRejected(info.reason); return null; }
+              if (info.runScore !== null && stillCurrent()) {
+                var finalScoreEl = document.getElementById("finalScore");
+                if (finalScoreEl) finalScoreEl.textContent = info.runScore;
+              }
+              return fetchOwnRow().then(function (row) {
+                return showUploaded({
+                  score: Math.max(row ? row.score : 0, info.score || 0),
+                  todayScore: Math.max(rowTodayScore(row), info.todayScore || 0)
+                }, info.rank, info.runScore);
+              }, function () {
+                return showUploaded(
+                  { score: info.score || 0, todayScore: info.todayScore || 0 },
+                  info.rank, info.runScore);
+              });
+            }).catch(function (err) {
+              /* A lost response may still have landed (retry then finds
+                 the session used); reconcile against the scores row. */
+              return fetchOwnRow().then(function (row) {
+                var covered = row && rowTodayScore(row) >= finalScore;
+                if (covered) {
+                  return showUploaded(
+                    { score: row.score, todayScore: rowTodayScore(row) }, null, null);
+                }
+                throw err;
+              }, function () { throw err; });
+            });
+          }
           Promise.resolve(sessionPromise).then(function (sess) {
             var session = sess && sess.id ? sess.id
               : (typeof sess === "string" ? sess : null);
+            var mode = (sess && sess.mode) ||
+              (finalSnap.run && finalSnap.run.mode) || "legacy";
+            if (mode === "server" && session) return rpcSubmitRun(session);
+            if (mode === "unscored") {
+              var uerr = new Error("unscored run");
+              uerr.noSession = true;
+              uerr.sessionReason = (sess && sess.error) ||
+                (finalSnap.run && finalSnap.run.error) || "本局没拿到服务器会话";
+              throw uerr;
+            }
             if (session) return rpcSubmit(session);
             var reason = sess && sess.error ? sess.error : "";
             return requestSession(playerName).then(function (late) {
