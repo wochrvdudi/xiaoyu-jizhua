@@ -3,128 +3,147 @@
 <title>小雨炸鸡爪大作战 · V3设计预览</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--orange:#ff8a3d;--gold:#ffb52e;--cream:#fff6e9;--red:#ff5a4e;--brown:#7a4a21;--teal:#19b8a6;--ink:#4a2c14;--purple:#241d4d}
-body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1000px 700px at 50% -10%,#3a2a63,#17122e 70%);min-height:100vh;color:#fff;display:flex;flex-direction:column;align-items:center;padding:18px 10px 30px}
+:root{--orange:#f5822f;--gold:#f5a623;--cream:#fff8ec;--red:#ef5b4d;--brown:#8a5a33;--teal:#17a99a;--ink:#4a2e18;--mut:#a97c50;--line:#ecd3ac}
+body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1000px 700px at 50% -10%,#43356e,#1d1738 72%);min-height:100vh;color:#fff;display:flex;flex-direction:column;align-items:center;padding:18px 10px 30px}
 h1{font-size:20px;letter-spacing:2px}.sub{opacity:.75;font-size:12px;margin:6px 0 14px}
 .switch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;max-width:560px}
-.switch button{border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;transition:transform .1s}
-.switch button:active{transform:scale(.94)}.switch button.on{background:linear-gradient(180deg,#ffb52e,#ff7a2e);border-color:#ffd98a;color:#5a2d00;font-weight:700}
-.phone{width:min(390px,94vw);aspect-ratio:390/780;background:#000;border-radius:44px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #333}
-.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:linear-gradient(180deg,#ffd9a8,#fff1dc 55%,#ffe3c2)}
+.switch button{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;cursor:pointer;transition:transform .1s}
+.switch button:active{transform:scale(.94)}.switch button.on{background:linear-gradient(180deg,#ffb84d,#f5822f);border-color:#ffd98a;color:#5a2d00;font-weight:700}
+.phone{width:min(390px,94vw);aspect-ratio:390/780;background:#14101f;border-radius:44px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px #3a3450}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:linear-gradient(180deg,#ffe7c4,#fff6e6 55%,#ffe9cb)}
 .page{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
 .page.on{display:flex;animation:pageIn .18s ease-in-out}
-@keyframes pageIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-.market{position:absolute;inset:0;background:linear-gradient(180deg,#ffb37a 0,#ffd9a8 34%,#fff1dc 62%,#ffdfba 100%)}
-.market:before{content:"";position:absolute;inset:0;background:radial-gradient(60px 60px at 12% 16%,rgba(255,90,78,.55),transparent 70%),radial-gradient(50px 50px at 88% 13%,rgba(255,181,46,.6),transparent 70%),radial-gradient(90px 90px at 50% 6%,rgba(255,255,255,.5),transparent 70%);filter:blur(2px)}
-.lights{position:absolute;top:52px;left:0;right:0;height:40px}
-.lights i{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 12px 4px rgba(255,200,80,.85)}
-.awning{position:absolute;top:148px;left:-10px;right:-10px;height:34px;background:repeating-linear-gradient(90deg,#ff5a4e 0 34px,#fff6e9 34px 68px);border-radius:0 0 18px 18px;box-shadow:0 6px 14px rgba(122,74,33,.35);opacity:.92}
+@keyframes pageIn{from{opacity:.45;transform:translateX(14px)}to{opacity:1;transform:none}}
 .rel{position:relative;z-index:2}
+.ic{display:inline-flex;vertical-align:-3px}
+.ic svg{display:block}
+/* lobby scene */
+.scene{position:absolute;inset:0}
+.spot{position:absolute;left:50%;top:30%;width:330px;height:330px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,252,235,.95),rgba(255,238,200,.45) 45%,transparent 68%);border-radius:50%}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 6px}
-.pcard{display:flex;align-items:center;gap:8px;background:rgba(255,246,233,.92);border:2px solid #e8b07a;border-radius:16px;padding:6px 12px 6px 6px;box-shadow:3px 4px 0 rgba(122,74,33,.25);color:var(--ink)}
-.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#a8ecdf,#19b8a6);display:grid;place-items:center;font-size:20px;border:2px solid #fff}
-.pcard b{font-size:14px}.rank{font-size:11px;color:#fff;background:linear-gradient(90deg,#ffb52e,#ff7a2e);border-radius:6px;padding:1px 6px;font-weight:700}
-.coinbar{display:flex;align-items:center;gap:6px;background:rgba(36,29,77,.88);border:2px solid #ffd98a;border-radius:999px;padding:6px 14px 6px 8px;font-weight:800;color:#ffe9a8}
-.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:2px solid #b96f00;display:grid;place-items:center;color:#8a5200;font-size:12px;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25)}
-.banner{margin:10px 16px 0;background:linear-gradient(90deg,#ff5a4e,#ff8a3d);border:2px solid #ffd0a8;border-radius:14px;padding:8px 14px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;box-shadow:0 6px 14px rgba(255,90,78,.4)}
-.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
-.logo{text-align:center;color:#c93a1e;font-weight:900;font-size:34px;letter-spacing:3px;text-shadow:2px 3px 0 #ffe1b8,4px 5px 0 rgba(122,74,33,.35);line-height:1.15}
-.logo small{display:block;font-size:13px;color:var(--brown);letter-spacing:6px;text-shadow:none;margin-top:2px}
-.babywrap{animation:enter .45s cubic-bezier(.34,1.56,.64,1),bob 1.8s ease-in-out .45s infinite}
-@keyframes enter{from{transform:translateY(40px) scale(.8);opacity:0}}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.modes{display:flex;gap:14px;padding:0 20px 14px}
-.mode{flex:1;border:3px solid var(--brown);border-radius:22px;padding:16px 8px 13px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 7px 0 rgba(122,74,33,.85),inset 0 3px 0 rgba(255,255,255,.55);transition:transform .09s,box-shadow .09s}
-.mode:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 rgba(122,74,33,.85)}
-.mode b{font-size:21px;display:block;text-shadow:1px 2px 0 rgba(0,0,0,.25)}.mode span{font-size:12px;opacity:.92}
-.mode.t60{background:linear-gradient(180deg,#ffb52e,#ff7a2e)}.mode.inf{background:linear-gradient(180deg,#ff7a6e,#e83e2e)}
-.tabs{display:flex;background:rgba(255,246,233,.96);border-top:2px solid #e8b07a;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
-.tabs div{flex:1;text-align:center;font-size:12px;color:#a0714a;cursor:pointer;position:relative}
-.tabs div i{display:block;font-style:normal;font-size:22px;line-height:1.2}
-.tabs div.on{color:#e85d1e;font-weight:800}
-.dot{position:absolute;top:-2px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff3b30;border:2px solid #fff;animation:breath 2.2s infinite}
+.pcard{display:flex;align-items:center;gap:8px;background:rgba(255,250,240,.94);border:1px solid var(--line);border-radius:16px;padding:5px 12px 5px 5px;box-shadow:0 3px 10px rgba(138,90,51,.14);color:var(--ink)}
+.avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(160deg,#bdeee4,#5ec9ba);display:grid;place-items:center;border:1px solid #fff;overflow:hidden}
+.pcard b{font-size:14px}.rank{font-size:11px;color:#7a4a00;background:linear-gradient(90deg,#ffd98a,#ffb84d);border-radius:6px;padding:1px 6px;font-weight:700}
+.coinbar{display:flex;align-items:center;gap:6px;background:rgba(58,46,94,.92);border:1px solid rgba(255,217,138,.7);border-radius:999px;padding:6px 14px 6px 7px;font-weight:800;color:#ffe9a8;font-size:14px}
+.coin{width:21px;height:21px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:1px solid #c07f10;display:grid;place-items:center;color:#8a5200;font-size:11px;font-weight:900;box-shadow:inset 0 -2px 4px rgba(0,0,0,.18)}
+.banner{margin:10px 16px 0;background:linear-gradient(180deg,#fffaf0,#ffefd4);border:1px solid #f0cf9e;border-radius:14px;padding:9px 12px;font-size:13px;font-weight:700;color:#8a4d12;display:flex;align-items:center;gap:8px;box-shadow:0 4px 12px rgba(138,90,51,.13)}
+.banner .grow{flex:1}.banner small{display:block;font-weight:500;color:var(--mut);font-size:11px;margin-top:1px}
+.banner .x{color:#c49a68;cursor:pointer;padding:2px 4px}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;padding-bottom:2px}
+.logo{text-align:center;color:#c93a1e;font-weight:900;font-size:33px;letter-spacing:3px;text-shadow:1px 2px 0 #ffe9c9;line-height:1.15}
+.logo small{display:block;font-size:12px;color:var(--brown);letter-spacing:7px;text-shadow:none;margin-top:2px}
+.babywrap{animation:enter .45s cubic-bezier(.34,1.56,.64,1),bob 1.8s ease-in-out .45s infinite;filter:drop-shadow(0 10px 14px rgba(138,90,51,.22))}
+@keyframes enter{from{transform:translateY(40px) scale(.82);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.modes{display:flex;gap:12px;padding:4px 20px 14px;align-items:stretch}
+.mode{border-radius:20px;text-align:center;cursor:pointer;transition:transform .09s,box-shadow .09s}
+.mode:active{transform:translateY(3px) scale(.97)}
+.mode b{display:flex;align-items:center;justify-content:center;gap:6px}
+.mode span{font-size:12px}
+.mode.t60{flex:1.35;border:1px solid #d96f1e;padding:17px 8px 14px;color:#fff;background:linear-gradient(180deg,#ffab4a,#f57a24);box-shadow:0 5px 0 #c25e14,0 10px 18px rgba(245,122,36,.32),inset 0 1px 0 rgba(255,255,255,.55)}
+.mode.t60 b{font-size:22px;text-shadow:0 1px 2px rgba(120,50,0,.3)}.mode.t60 span{opacity:.94}
+.mode.t60:active{box-shadow:0 2px 0 #c25e14}
+.mode.inf{flex:1;border:1px solid #eec9a4;padding:14px 8px 12px;color:#a3540a;background:linear-gradient(180deg,#fffaf0,#ffedd2);box-shadow:0 4px 0 #e3bd8a,0 8px 14px rgba(138,90,51,.16),inset 0 1px 0 #fff}
+.mode.inf b{font-size:18px}.mode.inf span{color:var(--mut)}
+.mode.inf:active{box-shadow:0 1px 0 #e3bd8a}
+.tabs{display:flex;background:rgba(255,250,240,.97);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+.tabs div{flex:1;text-align:center;font-size:12px;color:#b08a5e;cursor:pointer;position:relative}
+.tabs div i{display:flex;justify-content:center;font-style:normal;margin-bottom:2px}
+.tabs div.on{color:#e0641c;font-weight:800}
+.dot{position:absolute;top:-2px;right:calc(50% - 19px);width:8px;height:8px;border-radius:50%;background:#ff3b30;border:1.5px solid #fff;animation:breath 2.2s infinite}
 @keyframes breath{50%{transform:scale(1.25)}}
-.head{padding:20px 18px 8px;color:var(--ink)}.head h2{font-size:24px;letter-spacing:2px}.head p{font-size:12px;color:#a0714a;margin-top:3px}
+.head{padding:20px 18px 8px;color:var(--ink)}.head h2{font-size:23px;letter-spacing:2px;display:flex;align-items:center;gap:8px}.head p{font-size:12px;color:var(--mut);margin-top:3px}
 .scroll{flex:1;overflow-y:auto;padding:8px 16px 18px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
-.card{background:rgba(255,250,240,.96);border:2px solid #eec493;border-radius:20px;padding:14px;margin-bottom:12px;color:var(--ink);box-shadow:3px 5px 0 rgba(122,74,33,.18);animation:cardIn .32s cubic-bezier(.34,1.4,.64,1) both}
-@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
-.card h3{font-size:16px;margin-bottom:8px}.tag{font-size:11px;background:#ffe1b8;color:#a3540a;border-radius:6px;padding:2px 7px;font-weight:700}
-.btn{border:2px solid var(--brown);background:linear-gradient(180deg,#ffb52e,#ff7a2e);color:#fff;font-weight:800;border-radius:14px;padding:9px 20px;font-size:15px;cursor:pointer;box-shadow:0 4px 0 rgba(122,74,33,.85),inset 0 2px 0 rgba(255,255,255,.5);transition:transform .09s}
-.btn:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 rgba(122,74,33,.85)}
-.btn.ghost{background:#fff6e9;color:#a3540a}
-.sign{display:flex;gap:6px}.sign div{flex:1;text-align:center;background:#fff;border:2px solid #f0d3a8;border-radius:12px;padding:8px 0;font-size:11px;color:#a0714a}
-.sign div b{display:block;font-size:14px;color:var(--ink)}.sign .got{background:linear-gradient(180deg,#ffe9a8,#ffc93d);border-color:#e8930c}
-.sign .today{border-color:#ff5a4e;box-shadow:0 0 0 2px rgba(255,90,78,.35)}
-.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #eed3ac}.task:last-child{border:0}
-.task .grow{flex:1}.task small{color:#a0714a}.bar{height:8px;background:#f3e2c6;border-radius:99px;overflow:hidden;margin-top:5px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb52e,#ff7a2e);border-radius:99px}
-.bigbanner{background:linear-gradient(120deg,#ff5a4e,#ff8a3d 60%,#ffb52e);border:3px solid #ffd0a8;border-radius:22px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 10px 22px rgba(255,90,78,.4)}
-.bigbanner b{font-size:22px;letter-spacing:1px}.bigbanner p{font-size:13px;opacity:.95;margin-top:4px}
-.shopbg{background:linear-gradient(180deg,#2c2360,#241d4d 45%,#1a1440)}
-.shopbg .head{color:#fff}
-.cats{display:flex;gap:8px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none}.cats::-webkit-scrollbar{display:none}
-.cats span{white-space:nowrap;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);font-size:14px;cursor:pointer}
-.cats span.on{background:linear-gradient(180deg,#ffb52e,#ff7a2e);color:#5a2d00;font-weight:800;border-color:#ffd98a}
+.card{background:rgba(255,251,243,.97);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;color:var(--ink);box-shadow:0 4px 14px rgba(138,90,51,.10);animation:cardIn .32s cubic-bezier(.34,1.4,.64,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:7px}.tag{font-size:11px;background:#ffe7c2;color:#a3540a;border-radius:6px;padding:2px 7px;font-weight:700}
+.btn{border:1px solid #d96f1e;background:linear-gradient(180deg,#ffab4a,#f57a24);color:#fff;font-weight:800;border-radius:14px;padding:9px 20px;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #c25e14,inset 0 1px 0 rgba(255,255,255,.5);transition:transform .09s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:active{transform:translateY(2px) scale(.96);box-shadow:0 1px 0 #c25e14}
+.btn.ghost{background:#fff8ec;color:#a3540a;border-color:#eec9a4;box-shadow:0 3px 0 #e3bd8a}
+.sign{display:flex;gap:6px}.sign div{flex:1;text-align:center;background:#fff;border:1px solid #f0d9b4;border-radius:12px;padding:8px 0;font-size:11px;color:var(--mut)}
+.sign div b{display:flex;justify-content:center;font-size:14px;color:var(--ink);margin-bottom:2px}.sign .got{background:linear-gradient(180deg,#ffedb8,#ffd98a);border-color:#e8b45a}
+.sign .today{border-color:#ef5b4d;box-shadow:0 0 0 2px rgba(239,91,77,.25)}
+.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed #eed9b8}.task:last-child{border:0}
+.task .grow{flex:1}.task small{color:var(--mut)}.bar{height:8px;background:#f3e4ca;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#f5822f);border-radius:99px}
+.bigbanner{background:linear-gradient(120deg,#f2703f,#f59a3d 60%,#f7b733);border:1px solid #f5c184;border-radius:22px;padding:18px;color:#fff;margin-bottom:12px;box-shadow:0 8px 20px rgba(242,112,63,.30)}
+.bigbanner b{font-size:21px;letter-spacing:1px;display:flex;align-items:center;gap:8px}.bigbanner p{font-size:13px;opacity:.96;margin-top:4px}
+/* shop: lighter plum, no neon */
+.shopbg{background:linear-gradient(180deg,#57498c,#453a75 48%,#382e63)}
+.cats{display:flex;gap:7px;padding:4px 14px 10px}
+.cats span{flex:1;text-align:center;white-space:nowrap;padding:7px 2px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:13.5px;cursor:pointer;color:#efe9ff}
+.cats span.on{background:linear-gradient(180deg,#ffb84d,#f5822f);color:#5a2d00;font-weight:800;border-color:#ffd98a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:linear-gradient(180deg,#fffaf0,#ffeeda);border-radius:20px;padding:12px 10px;text-align:center;color:var(--ink);position:relative;cursor:pointer;transition:transform .1s}
+.item{background:linear-gradient(180deg,#fffcf5,#fff0da);border-radius:20px;padding:12px 10px;text-align:center;color:var(--ink);position:relative;cursor:pointer;transition:transform .1s;box-shadow:0 5px 14px rgba(20,12,50,.22)}
 .item:active{transform:scale(.96)}
-.item .pic{height:92px;display:grid;place-items:center}
-.item b{font-size:15px}.price{margin-top:6px;display:inline-flex;gap:5px;align-items:center;background:#241d4d;color:#ffe9a8;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
-.q{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;color:#fff;border-radius:7px;padding:2px 8px}
-.q.n{background:#9a8f85}.q.r{background:#3d9bff}.q.e{background:#9b4dff}.q.l{background:linear-gradient(90deg,#e8930c,#ffc93d);color:#6b3d00}
-.ltd{position:absolute;top:8px;right:8px;background:#ff3b30;color:#fff;font-size:11px;font-weight:800;border-radius:7px;padding:2px 8px;box-shadow:0 0 10px rgba(255,59,48,.7)}
-.item.n{border:3px solid #cfc4b8}.item.r{border:3px solid #7cc0ff;box-shadow:0 0 14px rgba(61,155,255,.45)}
-.item.e{border:3px solid #b678ff;box-shadow:0 0 16px rgba(155,77,255,.5)}
-.legend5{grid-column:1/-1;background:linear-gradient(120deg,#3a2a10,#6b4a12);border:3px solid #ffc93d;color:#ffe9a8}
-.legend5 .set{display:flex;justify-content:space-around;margin-top:8px;font-size:12px}
-.legend5 .set div{text-align:center}.legend5 .set i{display:block;font-style:normal;font-size:26px}
-.settle{align-items:center;padding:26px 20px 20px;background:radial-gradient(400px 300px at 50% 18%,rgba(255,201,61,.55),transparent),linear-gradient(180deg,#ffe3b8,#fff3df)}
-.settle h2{font-size:30px;color:#c93a1e;letter-spacing:4px;text-shadow:2px 3px 0 #ffe1b8}
-.score{font-size:64px;font-weight:900;color:var(--ink);line-height:1.1}
-.score small{font-size:15px;color:#a0714a;font-weight:700}
-.stats{display:flex;gap:10px;width:100%;margin:14px 0}
-.stats div{flex:1;background:rgba(255,250,240,.95);border:2px solid #eec493;border-radius:16px;padding:12px 4px;text-align:center;color:var(--ink)}
-.stats b{font-size:20px;display:block}.stats span{font-size:11px;color:#a0714a}
-.reward{display:flex;align-items:center;gap:8px;background:#241d4d;color:#ffe9a8;border-radius:999px;padding:9px 22px;font-weight:800;font-size:17px;border:2px solid #ffd98a}
-.flycoin{position:absolute;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:2px solid #b96f00;z-index:9;pointer-events:none;transition:all .6s cubic-bezier(.5,-0.1,.3,1)}
-.podium{display:flex;align-items:flex-end;gap:10px;padding:14px 18px 4px}
+.item .pic{height:96px;display:grid;place-items:center}
+.item b{font-size:15px}.price{margin-top:6px;display:inline-flex;gap:5px;align-items:center;background:#453a75;color:#ffe9a8;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px}
+.q{position:absolute;top:9px;left:9px;font-size:10.5px;font-weight:800;color:#fff;border-radius:6px;padding:2px 7px;letter-spacing:1px}
+.q.n{background:#a89a8c}.q.r{background:#5b93c9}.q.e{background:#8f6fc4}.q.l{background:linear-gradient(90deg,#d99a26,#eebd55);color:#5f3c00}
+.ltd{position:absolute;top:9px;right:9px;background:#fff3e2;color:#c74a2e;border:1px solid #f2b28c;font-size:10px;font-weight:800;border-radius:6px;padding:1.5px 6px}
+.item.n{border:1.5px solid #d8cbbc}.item.r{border:1.5px solid #a9c6e2}.item.e{border:1.5px solid #c3a9e2}
+.legend5{grid-column:1/-1;background:linear-gradient(120deg,#fdf3d8,#fbe7b8);border:1.5px solid #e3bc62;color:#6b4a12}
+.legend5 .set{display:flex;justify-content:space-around;margin-top:10px;font-size:12px}
+.legend5 .set div{text-align:center}.legend5 .set i{display:flex;justify-content:center;font-style:normal;margin-bottom:3px;color:#b57f16}
+/* settlement modules */
+.settle{align-items:stretch;padding:18px 18px 14px;background:radial-gradient(400px 280px at 50% 12%,rgba(255,214,120,.5),transparent),linear-gradient(180deg,#ffe9c6,#fff6e6)}
+.settle h2{font-size:29px;color:#c93a1e;letter-spacing:4px;text-align:center}
+.dynline{text-align:center;color:#a3540a;font-weight:700;font-size:14px;margin-top:4px}
+.scorewrap{text-align:center;position:relative}
+.score{font-size:54px;font-weight:900;color:var(--ink);line-height:1.12}
+.besttag{display:inline-block;background:#fff3da;border:1px solid #eec27e;color:#96660f;font-size:12px;font-weight:800;border-radius:999px;padding:3px 12px}
+.modrow{display:flex;gap:10px;margin-top:12px}
+.mod{flex:1;background:rgba(255,251,243,.97);border:1px solid var(--line);border-radius:18px;padding:12px 14px;color:var(--ink);box-shadow:0 4px 12px rgba(138,90,51,.10)}
+.mod h4{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:5px}
+.mod .big{font-size:21px;font-weight:900;margin:4px 0 2px}
+.mod small{color:var(--mut);font-size:12px}
+.stats{display:flex;gap:10px;margin-top:10px}
+.stats div{flex:1;background:rgba(255,251,243,.95);border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;color:var(--ink)}
+.stats b{font-size:19px;display:block}.stats span{font-size:11px;color:var(--mut)}
+.reward{display:flex;align-items:center;justify-content:center;gap:8px;background:#453a75;color:#ffe9a8;border-radius:999px;padding:9px 22px;font-weight:800;font-size:16px;border:1px solid rgba(255,217,138,.7);margin:12px auto 0;width:fit-content}
+.stallcard{margin-top:12px;background:linear-gradient(180deg,#fffaf0,#ffefd4);border:1px solid #f0cf9e;border-radius:16px;padding:11px 14px;color:#8a4d12;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px rgba(138,90,51,.10)}
+.stallcard b{font-size:14px}.stallcard small{display:block;color:var(--mut);margin-top:1px}
+.dynsamples{display:flex;gap:7px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.dynsamples span{font-size:11px;color:#96660f;background:rgba(255,243,218,.8);border:1px dashed #e3bc62;border-radius:999px;padding:3px 10px}
+.flycoin{position:absolute;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3c4,#ffc93d 55%,#e8930c);border:1px solid #c07f10;z-index:9;pointer-events:none;transition:all .6s cubic-bezier(.5,-0.1,.3,1)}
+.podium{display:flex;align-items:flex-end;gap:10px;padding:12px 18px 4px}
 .pod{flex:1;text-align:center;color:var(--ink)}
-.pod .box{border-radius:16px 16px 0 0;border:2px solid #eec493;border-bottom:0;padding:10px 2px;background:rgba(255,250,240,.95)}
-.pod .face{font-size:34px}.pod b{display:block;font-size:14px}.pod span{font-size:12px;color:#a0714a}
+.pod .box{border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0;padding:10px 2px;background:rgba(255,251,243,.96)}
+.pod .face{display:flex;justify-content:center}.pod b{display:block;font-size:13.5px;margin-top:2px}.pod span{font-size:12px;color:var(--mut)}
 .pod .h{font-weight:900;color:#fff;padding:5px}
-.p1 .h{background:linear-gradient(180deg,#ffc93d,#e8930c);height:64px}.p2 .h{background:linear-gradient(180deg,#d7dde6,#9fb0c3);height:44px}.p3 .h{background:linear-gradient(180deg,#f0b27a,#c97e3f);height:32px}
-.row{display:flex;align-items:center;gap:10px;background:rgba(255,250,240,.95);border:2px solid #eec493;border-radius:16px;padding:10px 14px;margin-bottom:9px;color:var(--ink)}
-.row .no{font-weight:900;width:26px;text-align:center;color:#a3540a}.row .grow{flex:1}.row small{color:#a0714a}
-.row.me{border-color:#ff8a3d;background:linear-gradient(90deg,#ffe9c9,#fff6e9);box-shadow:0 0 0 2px rgba(255,138,61,.4)}
-.up{color:#1da851;font-weight:800;font-size:12px}.down{color:#ff3b30;font-weight:800;font-size:12px}
+.p1 .h{background:linear-gradient(180deg,#f2c14e,#dd9a22);height:60px}.p2 .h{background:linear-gradient(180deg,#c3cedd,#93a5bb);height:42px}.p3 .h{background:linear-gradient(180deg,#e8ab72,#c97e3f);height:30px}
+.row{display:flex;align-items:center;gap:10px;background:rgba(255,251,243,.96);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:9px;color:var(--ink);box-shadow:0 3px 10px rgba(138,90,51,.08)}
+.row .no{font-weight:900;width:24px;text-align:center;color:#a3540a}.row .grow{flex:1}.row small{color:var(--mut)}
+.row.me{border-color:#f0a35e;background:linear-gradient(90deg,#ffedcf,#fff8ec)}
+.up{color:#1da851;font-weight:800;font-size:12px}.down{color:#e0483a;font-weight:800;font-size:12px}
 .notes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.note{border-radius:6px 18px 18px 18px;padding:14px 12px;color:#5a3a16;font-size:14px;line-height:1.55;box-shadow:3px 5px 0 rgba(122,74,33,.2);position:relative}
+.note{border-radius:6px 18px 18px 18px;padding:14px 12px;color:#5a3a16;font-size:14px;line-height:1.55;box-shadow:0 5px 12px rgba(138,90,51,.16);position:relative}
 .note:nth-child(odd){transform:rotate(-1.6deg)}.note:nth-child(even){transform:rotate(1.4deg);margin-top:16px}
-.note:before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ab,#ff3b30);box-shadow:0 2px 4px rgba(0,0,0,.3)}
-.note footer{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:#9a6a35}
-.note .like{cursor:pointer;font-weight:700}
-.hudbg{background:linear-gradient(180deg,#8fd8e8 0,#cdeffb 40%,#ffe9c9 78%,#ffd9a8)}
+.note:before{content:"";position:absolute;top:-7px;left:50%;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3ab,#ef5b4d);box-shadow:0 2px 4px rgba(0,0,0,.22)}
+.note footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#9a6a35}
+.note .like{cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:4px;color:#d9534a}
+.hudbg{background:linear-gradient(180deg,#9fdcec 0,#d8f3fb 42%,#ffeecf 78%,#ffe0b4)}
 .hudtop{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 14px}
-.hudpill{background:rgba(36,29,77,.72);border:2px solid rgba(255,255,255,.65);color:#fff;border-radius:16px;padding:7px 16px;text-align:center}
-.hudpill b{font-size:24px;display:block;line-height:1.1}.hudpill span{font-size:11px;opacity:.85}
-.combo{color:#ffe9a8;font-weight:900;font-size:20px;text-shadow:1px 2px 0 rgba(0,0,0,.3)}
+.hudpill{background:rgba(58,46,94,.74);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:16px;padding:7px 16px;text-align:center}
+.hudpill b{font-size:23px;display:block;line-height:1.1}.hudpill span{font-size:11px;opacity:.85}
+.combo{color:#fff;font-weight:900;font-size:19px;text-shadow:0 2px 6px rgba(180,90,0,.45);display:flex;align-items:center;gap:5px;padding-top:10px}
 .stage{flex:1;position:relative;overflow:hidden}
-.fall{position:absolute;animation:fall linear infinite}
+.fall{position:absolute;animation:fall linear infinite;filter:drop-shadow(0 4px 5px rgba(138,90,51,.25))}
 @keyframes fall{from{transform:translateY(-90px) rotate(-8deg)}to{transform:translateY(560px) rotate(10deg)}}
-.hudbaby{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);transition:left .18s ease-out;cursor:grab}
-.pop{position:absolute;font-weight:900;color:#e85d1e;font-size:24px;text-shadow:1px 2px 0 #fff;animation:popUp .7s ease-out both;pointer-events:none;z-index:8}
+.hudbaby{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);transition:left .18s ease-out;cursor:grab}
+.pop{position:absolute;font-weight:900;color:#e0641c;font-size:24px;text-shadow:1px 2px 0 #fff;animation:popUp .7s ease-out both;pointer-events:none;z-index:8}
 @keyframes popUp{from{opacity:0;transform:translateY(8px) scale(.7)}30%{opacity:1}to{opacity:0;transform:translateY(-56px) scale(1.15)}}
-.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffc93d;pointer-events:none;z-index:8;animation:spark .55s ease-out both}
+.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#f5a623;pointer-events:none;z-index:8;animation:spark .55s ease-out both}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-.sprint{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:40px;font-weight:900;color:#ff3b30;letter-spacing:4px;text-shadow:2px 3px 0 #fff;animation:pulse .5s infinite alternate;z-index:7;display:none}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-.hudbtns{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));justify-content:center}
+.sprint{position:absolute;top:32%;left:0;right:0;text-align:center;font-size:38px;font-weight:900;color:#e0483a;letter-spacing:4px;text-shadow:2px 3px 0 #fff;animation:pulse .5s infinite alternate;z-index:7;display:none}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.1)}}
+.hudbtns .btn{padding:9px 14px;font-size:14px}.hudbtns{display:flex;gap:8px;white-space:nowrap;padding:10px 16px calc(14px + env(safe-area-inset-bottom));justify-content:center}
 .note2{max-width:560px;font-size:12px;opacity:.7;text-align:center;margin-top:16px;line-height:1.7}
-.mask{position:absolute;inset:0;background:rgba(36,20,8,.55);display:none;place-items:center;z-index:20;padding:26px}
+.mask{position:absolute;inset:0;background:rgba(43,28,12,.5);display:none;place-items:center;z-index:20;padding:26px}
 .mask.on{display:grid}
-.popcard{background:linear-gradient(180deg,#fffaf0,#ffeeda);border:3px solid #e8b07a;border-radius:26px;padding:20px;text-align:center;color:var(--ink);width:100%;animation:popIn .32s cubic-bezier(.34,1.56,.64,1)}
-@keyframes popIn{from{transform:scale(.85) translateY(24px);opacity:0}}
-.popcard h3{font-size:20px;margin:8px 0 4px}.popcard p{font-size:13px;color:#a0714a;margin-bottom:14px}
+.popcard{background:linear-gradient(180deg,#fffcf5,#fff0da);border:1px solid #eec9a4;border-radius:26px;padding:20px;text-align:center;color:var(--ink);width:100%;box-shadow:0 18px 40px rgba(60,35,5,.3);animation:popIn .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.86) translateY(22px);opacity:0}}
+.popcard h3{font-size:20px;margin:8px 0 4px}.popcard p{font-size:13px;color:var(--mut);margin-bottom:14px}
 </style></head><body>
 <h1>小雨炸鸡爪大作战 · V3 设计预览</h1>
 <p class="sub">软黏土2.5D · 暖橙奶白 · 统一左上光源 · 点下方切换页面，页面内按钮可点</p>
@@ -132,113 +151,215 @@ h1{font-size:20px;letter-spacing:2px}.sub{opacity:.75;font-size:12px;margin:6px 
 <div class="phone"><div class="screen" id="screen"></div></div>
 <p class="note2">定稿要点：大厅奶娃占35–40% · 四档品质+节日限定绝版标签 · 传说五件套 · 结算金币飞入 · HUD独立克制视觉 · 动效参数化（弹窗320ms/按钮回弹/接物四层反馈）</p>
 <script>
-const baby=(s=190,skin='')=>`<svg width="${s}" height="${s*1.02}" viewBox="0 0 200 204">
-<ellipse cx="100" cy="192" rx="58" ry="10" fill="rgba(122,74,33,.25)"/>
-<path d="M38 128 Q14 108 22 84" stroke="#ffcf9e" stroke-width="17" fill="none" stroke-linecap="round"/>
-<path d="M162 128 Q186 108 178 84" stroke="#ffcf9e" stroke-width="17" fill="none" stroke-linecap="round"/>
-<circle cx="22" cy="80" r="13" fill="#ffe3c2" stroke="#7a4a21" stroke-width="3"/>
-<circle cx="178" cy="80" r="13" fill="#ffe3c2" stroke="#7a4a21" stroke-width="3"/>
-<path d="M52 150 Q100 132 148 150 L156 190 Q100 202 44 190 Z" fill="${skin||'#19b8a6'}" stroke="#7a4a21" stroke-width="3.5"/>
-<path d="M72 158 q6-8 12 0 q6-8 12 0 q6-8 12 0 q6-8 12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
-<circle cx="100" cy="172" r="9" fill="#fff" opacity=".9"/><circle cx="90" cy="164" r="4.5" fill="#fff"/><circle cx="100" cy="161" r="4.5" fill="#fff"/><circle cx="110" cy="164" r="4.5" fill="#fff"/>
-<circle cx="100" cy="88" r="62" fill="#ffe3c2" stroke="#7a4a21" stroke-width="4"/>
-<ellipse cx="72" cy="58" rx="26" ry="16" fill="#fff" opacity=".55"/>
-<path d="M40 66 Q100 22 160 66 L160 50 Q100 8 40 50 Z" fill="#19b8a6" stroke="#7a4a21" stroke-width="3.5"/>
-<path d="M100 6 q4 14-8 20 q14 2 16-12 q10 8 4 18 q12-8 4-20" fill="#3ddc84" stroke="#1d8a4e" stroke-width="2.5"/>
-<polygon points="140,38 144,48 155,48 146,55 149,66 140,59 131,66 134,55 125,48 136,48" fill="#ffc93d" stroke="#b96f00" stroke-width="2"/>
-<circle cx="76" cy="90" r="7" fill="#3a2410"/><circle cx="124" cy="90" r="7" fill="#3a2410"/>
-<circle cx="78.5" cy="87" r="2.4" fill="#fff"/><circle cx="126.5" cy="87" r="2.4" fill="#fff"/>
-<g fill="#e89a5a"><circle cx="58" cy="108" r="2.2"/><circle cx="66" cy="113" r="2.2"/><circle cx="52" cy="114" r="2"/><circle cx="142" cy="108" r="2.2"/><circle cx="134" cy="113" r="2.2"/><circle cx="148" cy="114" r="2"/></g>
-<ellipse cx="56" cy="104" rx="11" ry="7" fill="#ffb3a0" opacity=".8"/><ellipse cx="144" cy="104" rx="11" ry="7" fill="#ffb3a0" opacity=".8"/>
-<path d="M72 112 Q100 152 128 112 Q100 124 72 112Z" fill="#8a3b22" stroke="#7a4a21" stroke-width="3"/>
-<path d="M92 120 l4 14 l7-13z" fill="#fff" stroke="#d8c8b0"/>
-<ellipse cx="100" cy="134" rx="13" ry="6" fill="#ff8a7a"/></svg>`;
-const foot=(s=80,c1='#ff9d6e',c2='#f26d3d')=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
-<defs><linearGradient id="fg${s}${c2.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
-<path d="M50 92 L50 54" stroke="${c2}" stroke-width="18" stroke-linecap="round"/>
-<path d="M50 60 Q26 52 20 30 M50 58 Q50 34 50 16 M50 60 Q74 52 80 30" stroke="url(#fg${s}${c2.slice(1)})" stroke-width="16" fill="none" stroke-linecap="round"/>
-<g fill="#ff5a7a" stroke="#c93a55" stroke-width="1.6">
-<path d="M20 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(0,-4) scale(.85)"/>
-<path d="M50 4 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z"/>
-<path d="M80 18 q-7-8-13-1 q-5 7 13 15 q18-8 13-15 q-6-7-13 1z" transform="translate(12,-4) scale(.85)"/></g>
-<ellipse cx="38" cy="44" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 38 44)"/>
-<g><rect x="37" y="70" width="26" height="8" rx="4" fill="#19b8a6"/><rect x="37" y="79" width="26" height="8" rx="4" fill="#fff6e9"/><rect x="37" y="88" width="26" height="8" rx="4" fill="#ff5a4e"/></g></svg>`;
-const chili=(s=70)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">
-<path d="M58 22 Q88 40 78 72 Q68 98 34 96 Q58 84 60 58 Q61 38 46 30Z" fill="#ff3b30" stroke="#a31f16" stroke-width="3.5"/>
-<path d="M50 30 Q44 12 62 6 Q58 20 66 26 Q56 34 50 30Z" fill="#2ea84e" stroke="#1d7a36" stroke-width="2.5"/>
-<ellipse cx="66" cy="52" rx="6" ry="16" fill="#fff" opacity=".45" transform="rotate(18 66 52)"/>
-<circle cx="58" cy="58" r="3.4" fill="#5a1408"/><circle cx="74" cy="62" r="3.4" fill="#5a1408"/>
-<path d="M60 74 q7 5 13 0" stroke="#5a1408" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-const lights=()=>`<div class="lights">${Array.from({length:9},(_,i)=>`<i style="left:${4+i*11.5}%;top:${Math.sin(i*1.2)*10+12}px"></i>`).join('')}</div>`;
-const tabs=on=>`<div class="tabs">${[['🏠','大厅'],['🎁','活动'],['🛍️','商城'],['🌙','树洞'],['👤','我的']].map(([i,t],k)=>`<div class="${t===on?'on':''}" onclick="go('${['大厅','活动','商城','树洞','排行榜'][k]}')"><i>${i}</i>${t}${t==='活动'?'<span class="dot"></span>':''}</div>`).join('')}</div>`;
+let uid=0;
+/* unified SVG icon set: 24 viewBox, round caps, same stroke weight */
+const ICONS={
+home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/>',
+gift:'<rect x="4" y="10" width="16" height="4"/><path d="M6 14v6h12v-6M12 10v10"/><path d="M12 10c-4 0-5-1.6-5-3.2C7 5 8.6 4 10 4.8 11.6 5.7 12 10 12 10zm0 0c4 0 5-1.6 5-3.2C17 5 15.4 4 14 4.8 12.4 5.7 12 10 12 10z"/>',
+bag:'<path d="M5.5 8h13l-1 12h-11z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/>',
+trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.5H4.5a2.8 2.8 0 0 0 2.9 4M17 5.5h2.5a2.8 2.8 0 0 1-2.9 4M12 14v3M8.5 20h7M10 17h4l.6 3H9.4z"/>',
+flame:'<path d="M12 3.5c.8 3.2-.6 4.8-2 6.4C8.7 11.4 7.5 13 7.5 15a4.6 4.6 0 0 0 9.2 0c0-1.8-.8-3.2-1.7-4.6-.5 1-1.2 1.7-2.2 2.1.6-3-.1-6.4-.8-9z"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+inf:'<path d="M7.5 15.5c-2.2 0-3.5-1.6-3.5-3.5s1.3-3.5 3.5-3.5c3.4 0 5.6 7 9 7 2.2 0 3.5-1.6 3.5-3.5s-1.3-3.5-3.5-3.5c-3.4 0-5.6 7-9 7z"/>',
+cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+check:'<path d="m4.5 12.5 5 5L19.5 7"/>',
+heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
+pen:'<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m14.5 6.5 3 3"/>',
+spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 15.5l.8 2.2 2.2.8-2.2.8L19 21.5l-.8-2.2-2.2-.8 2.2-.8z"/>',
+tag:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>',
+store:'<path d="M4.5 9.5 6 4h12l1.5 5.5a3.2 3.2 0 0 1-6.3.8 3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-2.3-.8z"/><path d="M6 13.5V20h12v-6.5M9.5 20v-4.5h5V20"/>',
+crown:'<path d="m4 17-1-9 5.5 4L12 5l3.5 7L21 8l-1 9z"/><path d="M4.5 20.5h15"/>',
+leaf:'<path d="M5 19C5 10 11 4.5 20 4c.5 9-5 15-14 15"/><path d="M5 19c2-6 6-10 11-12"/>',
+medal:'<circle cx="12" cy="14.5" r="5.5"/><path d="m8.8 10-2.3-6h4l1.5 4 1.5-4h4l-2.3 6"/>',
+bolt:'<path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12z"/>'};
+const ic=(n,s=20)=>`<span class="ic"><svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg></span>`;
+
+/* baby: volumetric soft-clay, variants change outfit+headgear+detail */
+function baby(s=190,v='default'){
+ const id='b'+(++uid);
+ const V={
+  default:{out:['#2cc4b2','#12897c'],band:'#17a99a',bib:'#fff8ec',bibMark:'#17a99a'},
+  chef:{out:['#ff9a4d','#e56f1e'],band:'#fff8ec',bib:'#fff8ec',bibMark:'#e56f1e'},
+  deer:{out:['#d9534a','#b23428'],band:'#3f9e57',bib:'#fff3da',bibMark:'#c74a2e'},
+  gold:{out:['#f7c948','#dd9a22'],band:'#f5b93d',bib:'#fff8ec',bibMark:'#c07f10'}}[v];
+ const headgear={
+  default:`<path d="M52 62 Q110 26 168 62 L166 44 Q110 10 54 44Z" fill="${V.band}"/>
+   <path d="M52 62 Q110 26 168 62" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3"/>
+   <path d="M110 14 q2-12-8-16 q12-1 14 9 q4-10 14-9 q-8 6-6 14 q-7-5-14 2z" fill="#4cc96f" stroke="#2c8a4a" stroke-width="2"/>
+   <polygon points="152,34 156,44 167,44 158,51 161,62 152,55 143,62 146,51 137,44 148,44" fill="#ffc93d" stroke="#c07f10" stroke-width="1.6"/>`,
+  chef:`<g fill="#fffdf6" stroke="#e3d3b8" stroke-width="2"><circle cx="76" cy="34" r="20"/><circle cx="110" cy="24" r="24"/><circle cx="144" cy="34" r="20"/><rect x="62" y="38" width="96" height="20" rx="9"/></g>
+   <path d="M84 138 l26 14 26-14-6 20H90z" fill="#e0483a"/>`,
+  deer:`<g stroke="#9a6a35" stroke-width="6" fill="none" stroke-linecap="round"><path d="M66 40 Q52 22 40 18M56 30 Q46 28 40 34M154 40 Q168 22 180 18M164 30 Q174 28 180 34"/></g>
+   <path d="M52 62 Q110 26 168 62 L166 44 Q110 10 54 44Z" fill="${V.band}"/>
+   <circle cx="110" cy="148" r="9" fill="#ffc93d" stroke="#c07f10" stroke-width="1.8"/><path d="M104 148h12" stroke="#c07f10" stroke-width="2"/>`,
+  gold:`<ellipse cx="110" cy="16" rx="34" ry="9" fill="none" stroke="#ffc93d" stroke-width="5" opacity=".9"/>
+   <path d="M52 62 Q110 26 168 62 L166 44 Q110 10 54 44Z" fill="${V.band}"/>
+   <g><circle cx="82" cy="46" r="5" fill="#ef5b4d"/><circle cx="110" cy="38" r="6" fill="#5b93c9"/><circle cx="138" cy="46" r="5" fill="#8f6fc4"/></g>
+   <path d="M78 152 q32 16 64 0" stroke="#c07f10" stroke-width="5" fill="none"/><circle cx="110" cy="163" r="7" fill="#ffc93d" stroke="#c07f10" stroke-width="1.8"/>`}[v];
+ return `<svg width="${s}" height="${s*1.05}" viewBox="0 0 220 232">
+ <defs>
+  <radialGradient id="${id}f" cx="36%" cy="27%" r="85%"><stop offset="0" stop-color="#fff3df"/><stop offset=".45" stop-color="#ffe3c2"/><stop offset="1" stop-color="#f7c491"/></radialGradient>
+  <linearGradient id="${id}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V.out[0]}"/><stop offset="1" stop-color="${V.out[1]}"/></linearGradient>
+  <radialGradient id="${id}b" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb59d" stop-opacity=".95"/><stop offset="1" stop-color="#ffb59d" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9d8a"/><stop offset="1" stop-color="#f2705f"/></linearGradient>
+ </defs>
+ <ellipse cx="110" cy="222" rx="62" ry="9" fill="rgba(138,90,51,.28)"/>
+ <ellipse cx="110" cy="219" rx="44" ry="6" fill="rgba(138,90,51,.22)"/>
+ <path d="M66 152 Q34 140 26 108" stroke="#f7c491" stroke-width="19" fill="none" stroke-linecap="round"/>
+ <path d="M154 152 Q186 140 194 108" stroke="#f7c491" stroke-width="19" fill="none" stroke-linecap="round"/>
+ <circle cx="62" cy="150" r="15" fill="url(#${id}o)"/><circle cx="158" cy="150" r="15" fill="url(#${id}o)"/>
+ <circle cx="25" cy="102" r="14" fill="url(#${id}f)" stroke="#c98d55" stroke-width="2"/>
+ <circle cx="195" cy="102" r="14" fill="url(#${id}f)" stroke="#c98d55" stroke-width="2"/>
+ <path d="M62 148 Q110 128 158 148 Q168 188 158 206 Q110 220 62 206 Q52 188 62 148Z" fill="url(#${id}o)"/>
+ <path d="M64 146 Q110 130 156 146 L158 160 Q110 146 62 160Z" fill="rgba(255,255,255,.28)"/>
+ <path d="M82 158 h56 l5 42 q-33 9-66 0z" fill="${V.bib}"/>
+ <g fill="${V.bibMark}"><ellipse cx="110" cy="186" rx="10" ry="8"/><circle cx="97" cy="176" r="4.6"/><circle cx="106" cy="172" r="4.6"/><circle cx="115" cy="172" r="4.6"/><circle cx="123" cy="176" r="4.6"/></g>
+ <ellipse cx="82" cy="216" rx="17" ry="8" fill="#8a5a33"/><ellipse cx="138" cy="216" rx="17" ry="8" fill="#8a5a33"/>
+ <circle cx="47" cy="94" r="15" fill="url(#${id}f)"/><circle cx="173" cy="94" r="15" fill="url(#${id}f)"/>
+ <circle cx="48" cy="95" r="7" fill="#f2b183"/><circle cx="172" cy="95" r="7" fill="#f2b183"/>
+ <ellipse cx="110" cy="92" rx="64" ry="60" fill="url(#${id}f)" stroke="#c98d55" stroke-width="2.2"/>
+ <ellipse cx="80" cy="56" rx="30" ry="17" fill="#fff" opacity=".5" transform="rotate(-14 80 56)"/>
+ ${headgear}
+ <path d="M70 82 q9-6 18-1M132 81 q9-5 18 1" stroke="#8a5a33" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+ <ellipse cx="80" cy="96" rx="7.5" ry="9" fill="#3a2410"/><ellipse cx="140" cy="96" rx="7.5" ry="9" fill="#3a2410"/>
+ <circle cx="82.6" cy="92.4" r="2.7" fill="#fff"/><circle cx="142.6" cy="92.4" r="2.7" fill="#fff"/>
+ <circle cx="77.8" cy="99.5" r="1.3" fill="#fff" opacity=".8"/><circle cx="137.8" cy="99.5" r="1.3" fill="#fff" opacity=".8"/>
+ <path d="M106 106 q4 3.4 8 0" stroke="#d99a68" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+ <ellipse cx="62" cy="114" rx="17" ry="11" fill="url(#${id}b)"/><ellipse cx="158" cy="114" rx="17" ry="11" fill="url(#${id}b)"/>
+ <g fill="#e09a5f"><circle cx="66" cy="110" r="2"/><circle cx="74" cy="115" r="2"/><circle cx="60" cy="117" r="1.8"/><circle cx="154" cy="110" r="2"/><circle cx="146" cy="115" r="2"/><circle cx="160" cy="117" r="1.8"/></g>
+ <path d="M80 118 Q110 158 140 118 Q110 131 80 118Z" fill="#8a3b22"/>
+ <path d="M99 126 l3.5 15 8-14z" fill="#fff" stroke="#e0cdb2" stroke-width="1"/>
+ <ellipse cx="110" cy="141" rx="14" ry="6.5" fill="url(#${id}t)"/>
+ </svg>`}
+/* chicken foot: palm + three jointed toes + claw tips, heart is a small palm stamp */
+function foot(s=80,c1='#ffb287',c2='#ef7434'){
+ const id='f'+(++uid);
+ const toe=(x1,y1,x2,y2,x3,y3)=>`<path d="M${x1} ${y1} Q${x2} ${y2} ${x3} ${y3}" stroke="url(#${id}g)" stroke-width="16.5" fill="none" stroke-linecap="round"/>
+  <circle cx="${x2}" cy="${y2}" r="8.2" fill="${c1}" opacity=".55"/>`;
+ return `<svg width="${s}" height="${s}" viewBox="0 0 100 100">
+ <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+ <radialGradient id="${id}p" cx="38%" cy="30%" r="85%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
+ <path d="M50 96 L50 62" stroke="${c2}" stroke-width="17" stroke-linecap="round"/>
+ ${toe(42,56,24,46,15,30)}${toe(50,52,50,36,50,19)}${toe(58,56,76,46,85,30)}
+ <g fill="#fff3da" stroke="#d9b98a" stroke-width="1.2">
+  <path d="M15 30 l-7-9 12 2z"/><path d="M50 19 l-3-11 8 6z"/><path d="M85 30 l7-9-12 2z"/></g>
+ <ellipse cx="50" cy="58" rx="20" ry="17" fill="url(#${id}p)"/>
+ <ellipse cx="42" cy="50" rx="8" ry="4.6" fill="#fff" opacity=".55" transform="rotate(-28 42 50)"/>
+ <path d="M50 63c-1.8-2.6-6-1.4-6 1.2 0 2.4 3.4 4 6 5.6 2.6-1.6 6-3.2 6-5.6 0-2.6-4.2-3.8-6-1.2z" fill="#ff7d92" opacity=".9"/>
+ <g><rect x="38" y="72" width="24" height="7" rx="3.5" fill="#17a99a"/><rect x="38" y="80" width="24" height="7" rx="3.5" fill="#fff8ec"/><rect x="38" y="88" width="24" height="7" rx="3.5" fill="#ef5b4d"/></g>
+ </svg>`}
+function chili(s=70){
+ const id='c'+(++uid);
+ return `<svg width="${s}" height="${s}" viewBox="0 0 100 100">
+ <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#d92c1e"/></linearGradient></defs>
+ <path d="M58 22 Q88 40 78 72 Q68 98 34 96 Q58 84 60 58 Q61 38 46 30Z" fill="url(#${id}g)" stroke="#a31f16" stroke-width="2.4"/>
+ <path d="M50 30 Q44 12 62 6 Q58 20 66 26 Q56 34 50 30Z" fill="#35a854" stroke="#1d7a36" stroke-width="2"/>
+ <ellipse cx="66" cy="52" rx="5.5" ry="15" fill="#fff" opacity=".42" transform="rotate(18 66 52)"/>
+ <circle cx="58" cy="58" r="3.2" fill="#5a1408"/><circle cx="74" cy="62" r="3.2" fill="#5a1408"/>
+ <circle cx="59.2" cy="56.8" r="1.1" fill="#fff"/><circle cx="75.2" cy="60.8" r="1.1" fill="#fff"/>
+ <path d="M60 74 q7 5 13 0" stroke="#5a1408" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>`}
+/* low-contrast night-market backdrop: stalls, signs, string lights (awnings belong to stalls) */
+const scene=`<svg class="scene" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc98f"/><stop offset=".38" stop-color="#ffe0b4"/><stop offset=".68" stop-color="#fff3dc"/><stop offset="1" stop-color="#ffe3ba"/></linearGradient></defs>
+<rect width="390" height="780" fill="url(#sky)"/>
+<g opacity=".78">
+ <rect x="-14" y="196" width="118" height="150" rx="8" fill="#e59a5f"/>
+ <path d="M-20 200 L45 158 L110 200Z" fill="#d96a52"/>
+ <path d="M-20 200 L45 158 L110 200" fill="none" stroke="#fff3dc" stroke-width="7" stroke-dasharray="16 14"/>
+ <rect x="8" y="222" width="74" height="34" rx="6" fill="#fff3dc"/><text x="45" y="245" text-anchor="middle" font-size="17" font-weight="700" fill="#c96a3a">炸鸡爪</text>
+ <rect x="286" y="196" width="118" height="150" rx="8" fill="#dd9c66"/>
+ <path d="M280 200 L345 158 L410 200Z" fill="#c96a52"/>
+ <path d="M280 200 L345 158 L410 200" fill="none" stroke="#fff3dc" stroke-width="7" stroke-dasharray="16 14"/>
+ <rect x="308" y="222" width="74" height="34" rx="6" fill="#fff3dc"/><text x="345" y="245" text-anchor="middle" font-size="17" font-weight="700" fill="#c96a3a">夜市</text>
+ <rect x="118" y="252" width="154" height="96" rx="10" fill="#f0bc84" opacity=".65"/>
+</g>
+<g fill="none" stroke="rgba(160,100,50,.45)" stroke-width="1.6">
+ <path d="M-6 118 Q98 158 196 122 Q294 88 396 124"/>
+ <path d="M-6 150 Q120 190 240 156 Q330 132 396 158"/></g>
+<g fill="#ffe9a8">${Array.from({length:11},(_,i)=>{const x=8+i*37,y=126+Math.sin(i*1.05)*13;return `<circle cx="${x}" cy="${y}" r="5"/><circle cx="${x}" cy="${y}" r="11" fill="#ffd98a" opacity=".35"/>`}).join('')}</g>
+<g fill="#ffd98a" opacity=".8">${Array.from({length:9},(_,i)=>`<circle cx="${26+i*42}" cy="${162+Math.sin(i*1.3)*10}" r="3.6"/>`).join('')}</g>
+<ellipse cx="195" cy="668" rx="190" ry="46" fill="#f7cf9c" opacity=".55"/>
+</svg>`;
+const tabs=on=>`<div class="tabs">${[['home','大厅'],['gift','活动'],['bag','商城'],['moon','树洞'],['user','我的']].map(([i,t],k)=>`<div class="${t===on?'on':''}" onclick="go('${['大厅','活动','商城','树洞','排行榜'][k]}')"><i>${ic(i,23)}</i>${t}${t==='活动'?'<span class="dot"></span>':''}</div>`).join('')}</div>`;
 const coinbar=v=>`<div class="coinbar"><span class="coin">爪</span>${v}</div>`;
 const pages={
-'大厅':`<div class="market"></div>${lights()}<div class="awning"></div>
-<div class="rel topbar"><div class="pcard"><div class="avatar">🧒</div><div><b>夜市小霸王</b><br><span class="rank">黄金段位</span></div></div>${coinbar('2,480')}</div>
-<div class="rel banner"><span>🎄 圣诞限定皮肤上架中</span><span onclick="this.parentNode.remove()">✕</span></div>
-<div class="rel hero" style="justify-content:flex-end;padding-bottom:8px"><div class="logo">小雨炸鸡爪<small>大 作 战</small></div><div class="babywrap">${baby(196)}</div></div>
-<div class="rel modes"><div class="mode t60" onclick="go('HUD')"><b>⏱ 限时60秒</b><span>冲分上榜 · 最终冲刺</span></div>
-<div class="mode inf" onclick="go('HUD')"><b>♾ 无尽模式</b><span>三条命 · 挑战极限</span></div></div>
+'大厅':`${scene}<div class="spot"></div>
+<div class="rel topbar"><div class="pcard"><div class="avatar">${baby(44)}</div><div><b>夜市小霸王</b><br><span class="rank">黄金段位</span></div></div>${coinbar('2,480')}</div>
+<div class="rel banner"><span style="color:#c74a2e">${ic('gift',21)}</span><span class="grow">圣诞限定皮肤上架中<small>麋鹿奶娃 · 拐杖糖鸡爪，1月3日下架</small></span><span class="x" onclick="this.parentNode.remove()">✕</span></div>
+<div class="rel hero"><div class="logo">小雨炸鸡爪<small>大 作 战</small></div><div class="babywrap">${baby(200)}</div></div>
+<div class="rel modes"><div class="mode t60" onclick="go('HUD')"><b>${ic('clock',23)}限时60秒</b><span>冲分上榜 · 最终冲刺</span></div>
+<div class="mode inf" onclick="go('HUD')"><b>${ic('inf',21)}无尽模式</b><span>三条命 · 挑战极限</span></div></div>
 <div class="rel">${tabs('大厅')}</div>`,
-'活动':`<div class="market"></div><div class="rel head"><h2>🎁 活动中心</h2><p>每日3个轻任务 · 不肝不累</p></div>
+'活动':`<div class="scene" style="background:linear-gradient(180deg,#ffdcae,#fff3dc 60%,#ffe6c2)"></div>
+<div class="rel head"><h2><span style="color:#e0641c">${ic('gift',25)}</span>活动中心</h2><p>每日3个轻任务 · 不肝不累</p></div>
 <div class="rel scroll">
-<div class="bigbanner"><b>🌃 周末夜市狂欢</b><p>周五至周日 · 特殊掉落概率提升 · 周末限定称号</p></div>
-<div class="card"><h3>📅 每日签到 <span class="tag">7日循环</span></h3><div class="sign">${[1,2,3,4,5,6,7].map(d=>`<div class="${d<4?'got':d===4?'today':''}"><b>${d<4?'✓':d===7?'🎁':'🪙'}</b>第${d}天</div>`).join('')}</div>
-<p style="font-size:12px;color:#a0714a;margin-top:8px">断签可补签1次 · 第7天保底稀有碎片</p></div>
-<div class="card"><h3>✅ 每日任务 <span class="tag">固定3条</span></h3>
+<div class="bigbanner"><b>${ic('moon',23)}周末夜市狂欢</b><p>周五至周日 · 特殊掉落概率提升 · 周末限定称号</p></div>
+<div class="card"><h3><span style="color:#e0641c">${ic('cal',20)}</span>每日签到 <span class="tag">7日循环</span></h3><div class="sign">${[1,2,3,4,5,6,7].map(d=>`<div class="${d<4?'got':d===4?'today':''}"><b>${d<4?ic('check',16):d===7?ic('gift',16):ic('spark',16)}</b>第${d}天</div>`).join('')}</div>
+<p style="font-size:12px;color:#a97c50;margin-top:8px">断签可补签1次 · 第7天保底稀有碎片</p></div>
+<div class="card"><h3><span style="color:#1da851">${ic('check',20)}</span>每日任务 <span class="tag">固定3条</span></h3>
 ${[['完成2局限时模式','1/2',50,'30金币'],['一局连击达到30','30/30',100,'40金币'],['接住500个鸡爪','320/500',64,'50金币']].map(([t,p,v,r])=>`<div class="task"><div class="grow"><b>${t}</b> <small>${p} · ${r}</small><div class="bar"><i style="width:${v}%"></i></div></div>${v===100?'<button class="btn" onclick="claim(this)">领取</button>':'<button class="btn ghost">去完成</button>'}</div>`).join('')}</div>
-<div class="card"><h3>🌱 新手7日礼</h3><p style="font-size:13px">第4天 · 冰冻爪道具 ×2 已到账，明日解锁段位保护卡</p></div>
-<div class="card"><h3>🏆 成就</h3><p style="font-size:13px">累计接爪 4,820 / 5,000 · 单局2000分得「鸡爪宗师」</p><div class="bar"><i style="width:96%"></i></div></div>
+<div class="card"><h3><span style="color:#35a854">${ic('leaf',20)}</span>新手7日礼</h3><p style="font-size:13px">第4天 · 冰冻爪道具 ×2 已到账，明日解锁段位保护卡</p></div>
+<div class="card"><h3><span style="color:#d99a26">${ic('trophy',20)}</span>成就</h3><p style="font-size:13px">累计接爪 4,820 / 5,000 · 单局2000分得「鸡爪宗师」</p><div class="bar"><i style="width:96%"></i></div></div>
 </div><div class="rel">${tabs('活动')}</div>`,
 '商城':`<div class="shopbg" style="position:absolute;inset:0"></div>
-<div class="rel head" style="display:flex;justify-content:space-between;align-items:center;color:#fff"><div><h2>🛍️ 皮肤收藏馆</h2><p style="color:#b9aede">点任意皮肤试穿预览</p></div>${coinbar('2,480')}</div>
-<div class="rel cats">${['奶娃皮肤','鸡爪皮肤','辣椒皮肤','称号','道具'].map((c,i)=>`<span class="${i===0?'on':''}" onclick="cat(this)">${c}</span>`).join('')}</div>
+<div class="rel head" style="display:flex;justify-content:space-between;align-items:center;color:#fff"><div><h2><span style="color:#ffd98a">${ic('bag',25)}</span>皮肤收藏馆</h2><p style="color:#cfc4ee">点任意皮肤试穿预览</p></div>${coinbar('2,480')}</div>
+<div class="rel cats">${['奶娃','鸡爪','辣椒','称号','道具'].map((c,i)=>`<span class="${i===0?'on':''}" onclick="cat(this)">${c}</span>`).join('')}</div>
 <div class="rel scroll"><div class="grid">
-<div class="item n" onclick="tryOn('薄荷奶娃','普通')"><span class="q n">普通</span><div class="pic">${baby(86)}</div><b>薄荷奶娃</b><br><span class="price">已拥有</span></div>
-<div class="item r" onclick="tryOn('厨神奶娃','稀有')"><span class="q r">稀有</span><div class="pic">${baby(86,'#ff8a3d')}</div><b>厨神奶娃</b><br><span class="price"><span class="coin">爪</span>800</span></div>
-<div class="item e" onclick="tryOn('麋鹿奶娃','史诗')"><span class="q e">史诗</span><span class="ltd">🎄节日限定</span><div class="pic">${baby(86,'#c93a2e')}</div><b>麋鹿奶娃</b><br><span class="price"><span class="coin">爪</span>1,800</span></div>
-<div class="item e" onclick="tryOn('拐杖糖鸡爪','史诗')"><span class="q e">史诗</span><span class="ltd">🎄节日限定</span><div class="pic">${foot(84,'#ffb3ab','#e83e2e')}</div><b>拐杖糖鸡爪</b><br><span class="price"><span class="coin">爪</span>1,500</span></div>
-<div class="item r" onclick="tryOn('黑金鸡爪','稀有')"><span class="q r">稀有</span><div class="pic">${foot(84,'#5a4a3a','#241a10')}</div><b>黑金鸡爪</b><br><span class="price"><span class="coin">爪</span>900</span></div>
-<div class="item n" onclick="tryOn('魔鬼辣','普通')"><span class="q n">普通</span><div class="pic">${chili(78)}</div><b>魔鬼辣</b><br><span class="price"><span class="coin">爪</span>500</span></div>
-<div class="item legend5" onclick="tryOn('金光奶娃·传说五件套','传说')"><span class="q l">传说</span><b style="font-size:17px">👑 金光奶娃 · 传说五件套</b>
-<div class="set"><div><i>🧒</i>奶娃</div><div><i>🍗</i>鸡爪</div><div><i>🌶️</i>辣椒</div><div><i>✨</i>掉落特效</div><div><i>🏷️</i>动态称号</div></div>
+<div class="item n" onclick="tryOn('薄荷奶娃','普通','default')"><span class="q n">普通</span><div class="pic">${baby(88)}</div><b>薄荷奶娃</b><br><span class="price">已拥有</span></div>
+<div class="item r" onclick="tryOn('厨神奶娃','稀有','chef')"><span class="q r">稀有</span><div class="pic">${baby(88,'chef')}</div><b>厨神奶娃</b><br><span class="price"><span class="coin">爪</span>800</span></div>
+<div class="item e" onclick="tryOn('麋鹿奶娃','史诗','deer')"><span class="q e">史诗</span><span class="ltd">节日限定</span><div class="pic">${baby(88,'deer')}</div><b>麋鹿奶娃</b><br><span class="price"><span class="coin">爪</span>1,800</span></div>
+<div class="item e" onclick="tryOn('拐杖糖鸡爪','史诗','foot')"><span class="q e">史诗</span><span class="ltd">节日限定</span><div class="pic">${foot(86,'#ffb3ab','#d92c1e')}</div><b>拐杖糖鸡爪</b><br><span class="price"><span class="coin">爪</span>1,500</span></div>
+<div class="item r" onclick="tryOn('黑金鸡爪','稀有','foot')"><span class="q r">稀有</span><div class="pic">${foot(86,'#8a7358','#3a2c1c')}</div><b>黑金鸡爪</b><br><span class="price"><span class="coin">爪</span>900</span></div>
+<div class="item n" onclick="tryOn('魔鬼辣','普通','chili')"><span class="q n">普通</span><div class="pic">${chili(80)}</div><b>魔鬼辣</b><br><span class="price"><span class="coin">爪</span>500</span></div>
+<div class="item legend5" onclick="tryOn('金光奶娃·传说五件套','传说','gold')"><span class="q l">传说</span><b style="font-size:17px">金光奶娃 · 传说五件套</b>
+<div class="set"><div><i>${ic('user',26)}</i>奶娃</div><div><i>${ic('flame',26)}</i>鸡爪</div><div><i>${ic('bolt',26)}</i>辣椒</div><div><i>${ic('spark',26)}</i>掉落特效</div><div><i>${ic('tag',26)}</i>动态称号</div></div>
 <span class="price" style="margin-top:10px"><span class="coin">爪</span>6,666</span></div>
 </div></div><div class="rel">${tabs('商城')}</div>`,
-'结算':`<div class="settle" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center">
+'结算':`<div class="settle" style="position:absolute;inset:0;display:flex;flex-direction:column">
 <div style="align-self:flex-end">${coinbar('2,480')}</div>
-<h2>🎉 太厉害了</h2><div class="babywrap">${baby(130)}</div>
-<div class="score">1,860<small> 分 · 历史最佳</small></div>
-<p style="color:#a3540a;font-weight:700">黄金段位 ↑ 距铂金还差140分 · 今日第3名 <span class="up">↑2</span></p>
+<h2>太厉害了</h2><p class="dynline">连击38 · 差一点就进前三了</p>
+<div style="text-align:center"><span class="babywrap" style="display:inline-block">${baby(102)}</span></div>
+<div class="scorewrap"><div class="score">1,860</div><span class="besttag">历史最佳 · 已刷新</span></div>
+<div class="modrow">
+<div class="mod"><h4>${ic('medal',15)}段位</h4><div class="big">黄金 <span class="up">↑</span></div><small>距铂金还差140分</small></div>
+<div class="mod"><h4>${ic('chart',15)}今日排名</h4><div class="big">第3名 <span class="up">↑2</span></div><small>超过昨日最佳名次</small></div>
+</div>
 <div class="stats"><div><b>142</b><span>接住鸡爪</span></div><div><b>38</b><span>最高连击</span></div><div><b>420</b><span>冲刺得分</span></div></div>
 <div class="reward" id="reward"><span class="coin">爪</span> +186 金币</div>
-<p style="font-size:12px;color:#a0714a;margin:12px 0">河北师大西门夜市 17:30–22:30 · 炸鸡爪¥15起</p>
-<button class="btn" style="font-size:19px;padding:14px 54px;border-radius:18px" onclick="go('HUD')">🔥 再来一局</button>
-<div style="display:flex;gap:12px;margin-top:12px"><button class="btn ghost" onclick="go('排行榜')">排行榜</button><button class="btn ghost" onclick="go('大厅')">返回大厅</button></div>
+<div class="stallcard"><span style="color:#c74a2e">${ic('store',26)}</span><span><b>河北师大西门夜市 · 小雨炸鸡爪</b><small>17:30–22:30 出摊 · 炸鸡爪¥15起 · 爪翅双拼¥16</small></span></div>
+<div class="dynsamples"><span>动态文案：新纪录诞生</span><span>就差一点上榜</span><span>连击王就是你</span></div>
+<button class="btn" style="font-size:19px;padding:14px 54px;border-radius:18px;margin:14px auto 0" onclick="go('HUD')">${ic('flame',21)}再来一局</button>
+<div style="display:flex;gap:12px;margin:12px auto 0"><button class="btn ghost" onclick="go('排行榜')">${ic('trophy',17)}排行榜</button><button class="btn ghost" onclick="go('大厅')">${ic('home',17)}返回大厅</button></div>
 </div>`,
-'排行榜':`<div class="market"></div><div class="rel head"><h2>🏆 今日排行榜</h2><p>每日17:00清榜 · 好友榜 / 周榜</p></div>
+'排行榜':`<div class="scene" style="background:linear-gradient(180deg,#ffdcae,#fff3dc 60%,#ffe6c2)"></div>
+<div class="rel head"><h2><span style="color:#d99a26">${ic('trophy',25)}</span>今日排行榜</h2><p>每日17:00清榜 · 好友榜 / 周榜</p></div>
 <div class="rel podium">
-<div class="pod p2"><div class="box"><div class="face">🦊</div><b>阿米普林</b><span>2,450</span></div><div class="h">2</div></div>
-<div class="pod p1"><div class="box"><div class="face">👑</div><b>超级面包666</b><span>4,130</span></div><div class="h">1</div></div>
-<div class="pod p3"><div class="box"><div class="face">🐰</div><b>小雨炸鸡爪老板</b><span>3,325</span></div><div class="h">3</div></div></div>
+<div class="pod p2"><div class="box"><div class="face">${baby(52,'chef')}</div><b>阿米普林</b><span>2,450</span></div><div class="h">2</div></div>
+<div class="pod p1"><div class="box"><div class="face">${baby(60,'gold')}</div><b>超级面包666</b><span>4,130</span></div><div class="h">1</div></div>
+<div class="pod p3"><div class="box"><div class="face">${baby(52,'deer')}</div><b>小雨炸鸡爪老板</b><span>3,325</span></div><div class="h">3</div></div></div>
 <div class="rel scroll">
 ${[['4','世界第一','钻石','2,325','↑1','up'],['5','夜市小霸王（我）','黄金','1,860','↑2','up'],['6','鸡爪侠客','铂金','1,790','↓1','down'],['7','辣椒退散','黄金','1,640','↑3','up'],['8','干饭人干饭魂','白银','1,205','—','']].map(([n,name,r,s,d,c])=>`<div class="row ${name.includes('我')?'me':''}"><span class="no">${n}</span><div class="grow"><b>${name}</b><br><small>${r}段位</small></div><b>${s}</b><span class="${c}">${d}</span></div>`).join('')}
 </div><div class="rel">${tabs('我的')}</div>`,
-'树洞':`<div class="market"></div>${lights()}<div class="rel head" style="display:flex;justify-content:space-between;align-items:center"><div><h2>🌙 夜市树洞</h2><p>匿名留言 · 文明打卡</p></div><button class="btn" onclick="post()">✏️ 发布</button></div>
+'树洞':`${scene}
+<div class="rel head" style="display:flex;justify-content:space-between;align-items:center"><div><h2><span style="color:#8f6fc4">${ic('moon',25)}</span>夜市树洞</h2><p>匿名留言 · 文明打卡</p></div><button class="btn" onclick="post()">${ic('pen',16)}发布</button></div>
 <div class="rel scroll"><div class="notes">
-${[['#fff3c4','今天爪翅双拼绝了，微辣yyds，排队也值！','匿名同学','128'],['#ffe0e6','连击38断在辣椒手里，我恨魔鬼辣🌶️','夜市小霸王','96'],['#dcf5e3','西门夜市几点收摊？想下晚自习去','大一萌新','54'],['#e2e6ff','老板娘人超好，多送了一根淀粉肠','干饭人','201'],['#ffe9d6','今日榜一4千多分是真人吗，手速离谱','围观群众','77'],['#f3e2ff','跨年夜还摆摊吗？想带对象来吃','匿名','63']].map(([bg,t,a,l])=>`<div class="note" style="background:${bg}">${t}<footer><span>${a}</span><span class="like" onclick="like(this)">❤️ ${l}</span></footer></div>`).join('')}
-</div><p style="text-align:center;color:#a0714a;font-size:12px;margin-top:14px">下拉加载更多 · 敏感词自动过滤</p></div>
+${[['#fff3c4','今天爪翅双拼绝了，微辣yyds，排队也值！','匿名同学','128'],['#ffe0e6','连击38断在辣椒手里，我恨魔鬼辣','夜市小霸王','96'],['#dcf5e3','西门夜市几点收摊？想下晚自习去','大一萌新','54'],['#e2e6ff','老板娘人超好，多送了一根淀粉肠','干饭人','201'],['#ffe9d6','今日榜一4千多分是真人吗，手速离谱','围观群众','77'],['#f3e2ff','跨年夜还摆摊吗？想带对象来吃','匿名','63']].map(([bg,t,a,l])=>`<div class="note" style="background:${bg}">${t}<footer><span>${a}</span><span class="like" onclick="like(this)">${ic('heart',15)}<em style="font-style:normal">${l}</em></span></footer></div>`).join('')}
+</div><p style="text-align:center;color:#a97c50;font-size:12px;margin-top:14px">下拉加载更多 · 敏感词自动过滤</p></div>
 <div class="rel">${tabs('树洞')}</div>`,
 'HUD':`<div class="hudbg" style="position:absolute;inset:0"></div>
 <div class="rel hudtop"><div class="hudpill"><span>得分</span><b id="hudScore">860</b></div>
-<div class="combo" id="hudCombo">连击 ×24 🔥</div>
+<div class="combo" id="hudCombo">${ic('flame',20)}连击 ×24</div>
 <div class="hudpill"><span>剩余</span><b id="hudTime">0:23</b></div></div>
 <div class="rel stage" id="stage">
-<div class="sprint" id="sprint">⚡最终冲刺⚡</div>
+<div class="sprint" id="sprint">最终冲刺</div>
 ${[[8,0,3.2,'f'],[30,.7,2.8,'f'],[55,1.3,3.4,'c'],[76,.4,2.6,'f'],[90,1.8,3,'f']].map(([x,d,t,k])=>`<div class="fall" style="left:${x}%;animation-duration:${t}s;animation-delay:-${d}s">${k==='f'?foot(58):chili(52)}</div>`).join('')}
 <div class="hudbaby" id="hudBaby">${baby(128)}</div>
 </div>
-<div class="rel hudbtns"><button class="btn" onclick="catchDemo()">🍗 演示接住</button>
-<button class="btn ghost" onclick="sprintDemo()">⚡ 冲刺演示</button>
+<div class="rel hudbtns"><button class="btn" onclick="catchDemo()">${ic('flame',17)}演示接住</button>
+<button class="btn ghost" onclick="sprintDemo()">${ic('bolt',16)}冲刺演示</button>
 <button class="btn ghost" onclick="go('结算')">结算</button></div>`
 };
 const names=Object.keys(pages),screen=document.getElementById('screen'),sw=document.getElementById('switch');
@@ -251,27 +372,31 @@ for(let i=0;i<10;i++){const c=document.createElement('div');c.className='flycoin
 c.style.left=(rr.left-sr.left+rr.width/2-12)+'px';c.style.top=(rr.top-sr.top)+'px';screen.appendChild(c);
 requestAnimationFrame(()=>{c.style.left=(sr.width-70+Math.random()*24)+'px';c.style.top='18px';c.style.transform='scale(.55)';c.style.opacity='.9'});
 setTimeout(()=>c.remove(),750+i*40)}}
-function tryOn(name,q){const m=document.getElementById('mask');document.getElementById('popcard').innerHTML=
-`<span class="tag">${q}品质</span><div class="babywrap" style="margin:6px 0">${baby(150)}</div><h3>${name}</h3><p>待机呼吸 · 接爪专属特效 · 局内拖尾预览</p>
+function tryOn(name,q,v){const m=document.getElementById('mask');
+const pic=v==='foot'?foot(130,'#ffb3ab','#d92c1e'):v==='chili'?chili(120):baby(150,v);
+document.getElementById('popcard').innerHTML=
+`<span class="tag">${q}品质</span><div class="babywrap" style="margin:6px 0">${pic}</div><h3>${name}</h3><p>服装 · 头饰 · 细节三处专属设计<br>待机呼吸 · 接爪专属特效 · 局内拖尾预览</p>
 <button class="btn" onclick="document.getElementById('mask').classList.remove('on')">穿上试试</button> <button class="btn ghost" onclick="document.getElementById('mask').classList.remove('on')">关闭</button>`;
 m.classList.add('on')}
 function cat(el){[...el.parentNode.children].forEach(c=>c.classList.remove('on'));el.classList.add('on')}
-function claim(b){b.textContent='已领取 ✓';b.disabled=true;b.style.opacity=.6}
-function like(el){el.textContent='❤️ '+(parseInt(el.textContent.replace(/\D/g,''))+1)}
+function claim(b){b.textContent='已领取';b.disabled=true;b.style.opacity=.6}
+function like(el){const e=el.querySelector('em');e.textContent=parseInt(e.textContent)+1}
 function post(){const m=document.getElementById('mask');document.getElementById('popcard').innerHTML=
-`<h3>✏️ 写一张便签</h3><p>可匿名 · 文明留言，敏感词自动过滤</p><button class="btn" onclick="document.getElementById('mask').classList.remove('on')">贴到留言墙</button>`;
+`<h3>写一张便签</h3><p>可匿名 · 文明留言，敏感词自动过滤</p><button class="btn" onclick="document.getElementById('mask').classList.remove('on')">贴到留言墙</button>`;
 m.classList.add('on')}
 let combo=24,score=860;
 function catchDemo(){const st=document.getElementById('stage'),bb=document.getElementById('hudBaby');if(!st)return;
 bb.style.left=(28+Math.random()*44)+'%';
 bb.animate([{transform:'translateX(-50%) scale(1,1)'},{transform:'translateX(-50%) scale(1.12,.86)'},{transform:'translateX(-50%) scale(.94,1.08)'},{transform:'translateX(-50%) scale(1,1)'}],{duration:180,easing:'ease-out'});
-combo++;score+=15;document.getElementById('hudCombo').textContent=`连击 ×${combo} 🔥`;document.getElementById('hudScore').textContent=score;
+combo++;score+=15;document.getElementById('hudCombo').innerHTML=ic('flame',20)+'连击 ×'+combo;document.getElementById('hudScore').textContent=score;
 const p=document.createElement('div');p.className='pop';p.textContent='+15';p.style.left='52%';p.style.bottom='150px';st.appendChild(p);setTimeout(()=>p.remove(),720);
 for(let i=0;i<10;i++){const s=document.createElement('div');s.className='spark';s.style.left='50%';s.style.bottom='140px';
 s.style.setProperty('--dx',(Math.random()*130-65)+'px');s.style.setProperty('--dy',(-Math.random()*90-10)+'px');st.appendChild(s);setTimeout(()=>s.remove(),600)}}
 function sprintDemo(){const s=document.getElementById('sprint');s.style.display='block';
 let t=10;const el=document.getElementById('hudTime');const iv=setInterval(()=>{el.textContent='0:'+String(--t).padStart(2,'0');
 if(t<=0){clearInterval(iv);s.style.display='none';go('结算')}},1000)}
-const start=new URLSearchParams(location.search).get('p');
+const qs=new URLSearchParams(location.search);
+if(qs.get('shot')){const st=document.createElement('style');st.textContent='.babywrap,.page.on,.card{animation:none!important}';document.head.appendChild(st)}
+const start=qs.get('p');
 go(names.includes(start)?start:'大厅');
 </script></body></html>
