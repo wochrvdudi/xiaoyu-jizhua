@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>接炸鸡爪 · 小雨炸鸡爪</title>
     <script>
-      var BUILD_VERSION = '20261225k';
+      var BUILD_VERSION = '20261225l';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -3776,6 +3776,10 @@
           runSpawns = []; runSpawnPtr = 0; runChunkIdx = -1;
           runBufferEndMs = 0; runCatchesList = []; runTrace = [];
           runTraceAcc = 0; runNextInFlight = false; runChunkFailSince = 0;
+          runV2 = false; runSeenIds = {}; runRevealUntilMs = 0;
+          runLastSpawnT = 0; runReportSeq = 0; runSentCatches = 0;
+          runSentTrace = 0; runLastPollAt = 0; runLastPollOkAt = 0;
+          touchTrusted = 0; touchTotal = 0;
           runSessionError = "";
           if (runNextTimer !== null) { clearTimeout(runNextTimer); runNextTimer = null; }
           plate.x = W / 2; plate.targetX = W / 2; plate.tilt = 0; plate.stack = 0; plate.chomp = 0;
@@ -3878,8 +3882,10 @@
               chilis: runChilis, moves: runMoves,
               trace: progressTrace.slice(),
               run: {
-                mode: runMode, error: runSessionError,
-                catches: runCatchesList.slice(), trace: runTrace.slice()
+                mode: runMode, error: runSessionError, v2: runV2,
+                catches: runCatchesList.slice(), trace: runTrace.slice(),
+                trustedRatio: touchTotal > 0 ? touchTrusted / touchTotal : null,
+                touchEvents: touchTotal
               }
             });
           }
@@ -3937,6 +3943,7 @@
         }
         stage.addEventListener("pointerdown", function (e) {
           if (state !== "playing") return;
+          touchTotal += 1; if (e.isTrusted) touchTrusted += 1;
           pointerActive = true;
           try { stage.setPointerCapture(e.pointerId); } catch (err) {}
           pointerToPlate(e);
@@ -3944,6 +3951,7 @@
         stage.addEventListener("pointermove", function (e) {
           if (state !== "playing") return;
           if (e.pointerType === "mouse" || pointerActive) {
+            touchTotal += 1; if (e.isTrusted) touchTrusted += 1;
             pointerToPlate(e);
           }
         });
@@ -4020,6 +4028,13 @@
                stay at the spawn-table x the server reconciles against.
                Rotation/squash wobble in draw() still animates it. */
             swayAmp: 0,
+            /* Server wind drift (harden21): ~10% of drops drift
+               smoothly sideways; x0 + windPx is the landing x the
+               server reconciles against, so render and settlement
+               use the same trajectory. */
+            x0: normToPx(sp.x),
+            windPx: (sp.wind || 0) / 1000 * 2 * spawnHalf(),
+            spawnT: sp.t, fallMs: sp.fall_ms,
             bornAt: timeNow
           });
         }
@@ -4189,8 +4204,11 @@
              (slow network): hold the play clock so spawn times stay
              aligned, items already falling resolve normally, and no
              new drops appear until the chunk lands. */
-          var holdClock = runMode === "server" && runChunkIdx >= 0 &&
-            elapsed * 1000 >= runBufferEndMs - 150;
+          var holdClock = runMode === "server" && (runV2
+            ? (elapsed * 1000 > runLastSpawnT + 1400 &&
+               runSpawnPtr >= runSpawns.length &&
+               Date.now() - runLastPollOkAt > 1500)
+            : (runChunkIdx >= 0 && elapsed * 1000 >= runBufferEndMs - 150));
           if (!holdClock) elapsed += dt;
           if (spiceTimer > 0) spiceTimer = Math.max(0, spiceTimer - dt);
 
@@ -4224,7 +4242,15 @@
             }
             /* ~7s into the current chunk, report catches/trace and
                fetch the next chunk (server will not issue it earlier). */
-            if (!runNextInFlight && overTimer < 0 && runChunkIdx >= 0 &&
+            if (runV2) {
+              /* Rolling reveal (harden21): poll for newly revealed
+                 events before the known horizon runs out. */
+              if (!runNextInFlight && overTimer < 0 &&
+                  elapsed * 1000 > runRevealUntilMs - 900 &&
+                  Date.now() - runLastPollAt > 280) {
+                pollEvents();
+              }
+            } else if (!runNextInFlight && overTimer < 0 && runChunkIdx >= 0 &&
                 elapsed * 1000 >= runChunkIdx * 12000 + 7000) {
               requestNextChunk();
             }
@@ -4240,9 +4266,10 @@
              they resolve at a frozen elapsed time that no longer
              matches their server landing time. */
           if (holdClock) {
-            if (!runNextInFlight && overTimer < 0 && runChunkIdx >= 0 &&
-                elapsed * 1000 >= runChunkIdx * 12000 + 7000) {
-              requestNextChunk();
+            if (!runNextInFlight && overTimer < 0 &&
+                (runV2 || (runChunkIdx >= 0 &&
+                 elapsed * 1000 >= runChunkIdx * 12000 + 7000))) {
+              if (runV2) pollEvents(); else requestNextChunk();
             }
             if (overTimer >= 0) {
               overTimer -= dt;
@@ -4264,7 +4291,14 @@
           for (i = items.length - 1; i >= 0; i--) {
             var item = items[i];
             item.y += item.vy * speedScale * dt;
-            item.x += Math.sin(timeNow * item.swaySpeed + item.swayPhase) * item.swayAmp * dt;
+            if (item.windPx) {
+              var wprog = clamp((elapsed * 1000 - item.spawnT) /
+                Math.max(1, item.fallMs), 0, 1);
+              var wsmooth = wprog * wprog * (3 - 2 * wprog);
+              item.x = item.x0 + item.windPx * wsmooth;
+            } else {
+              item.x += Math.sin(timeNow * item.swaySpeed + item.swayPhase) * item.swayAmp * dt;
+            }
             item.x = clamp(item.x, 26, W - 26);
 
             var inCatchBand = item.y > py - 30 && item.y < py + 16;
@@ -5676,6 +5710,45 @@
         var runNextTimer = null;
         var runChunkFailSince = 0;
         var runSessionError = "";
+        /* harden21 rolling reveal state: events arrive 1-3 at a time
+           ~1.2s before they spawn; runSeenIds dedupes the server's
+           resend window; incremental catches/trace ride each poll so
+           the server can causality-check report times. touchTrusted/
+           touchTotal feed the isTrusted weak signal (record only). */
+        var runV2 = false;
+        var runSeenIds = {};
+        var runRevealUntilMs = 0;
+        var runLastSpawnT = 0;
+        var runReportSeq = 0;
+        var runSentCatches = 0;
+        var runSentTrace = 0;
+        var runLastPollAt = 0;
+        var runLastPollOkAt = 0;
+        var touchTrusted = 0;
+        var touchTotal = 0;
+        /* Device fingerprint hash (soft association only, no raw
+           identifiers leave the phone): screen/platform/touch/tz. */
+        function deviceHash() {
+          try {
+            var nav = window.navigator || {};
+            var parts = [
+              window.screen ? window.screen.width + "x" + window.screen.height : "",
+              window.screen ? window.screen.colorDepth : "",
+              window.devicePixelRatio || 1,
+              nav.platform || "", nav.language || "",
+              nav.hardwareConcurrency || "", nav.maxTouchPoints || 0,
+              (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || ""
+            ].join("|");
+            var h1 = 5381, h2 = 52711;
+            for (var i = 0; i < parts.length; i++) {
+              var c = parts.charCodeAt(i);
+              h1 = ((h1 * 33) ^ c) >>> 0;
+              h2 = ((h2 * 31) ^ c) >>> 0;
+            }
+            return ("0000000" + h1.toString(16)).slice(-8) +
+                   ("0000000" + h2.toString(16)).slice(-8);
+          } catch (err) { return ""; }
+        }
         /* Last progress report the server actually accepted (it answers
            true/false): lets the final report pace its retries so the
            score increment since that record fits the server's rate cap
@@ -6023,6 +6096,88 @@
           runChunkFailSince = 0;
           return true;
         }
+        /* Apply rolling-reveal events (harden21): dedupe by id (the
+           server resends the last few revealed events in case a
+           response was lost), keep spawns sorted by time. */
+        function applyEvents(res) {
+          if (!res) return false;
+          var added = false;
+          var lists = [res.resend, res.events];
+          for (var li = 0; li < lists.length; li++) {
+            var list = lists[li];
+            if (!Array.isArray(list)) continue;
+            for (var i = 0; i < list.length; i++) {
+              var sp = list[i];
+              if (!sp || sp.id === undefined || runSeenIds[sp.id]) continue;
+              runSeenIds[sp.id] = 1;
+              runSpawns.push(sp);
+              if (sp.t > runLastSpawnT) runLastSpawnT = sp.t;
+              added = true;
+            }
+          }
+          if (added) {
+            /* Sort only the unspawned tail: a late-arriving event
+               must never shift the consumed prefix or respawn. */
+            var tail = runSpawns.slice(runSpawnPtr);
+            tail.sort(function (a, b) { return a.t - b.t; });
+            runSpawns = runSpawns.slice(0, runSpawnPtr).concat(tail);
+          }
+          if (typeof res.reveal_until_ms === "number") {
+            runRevealUntilMs = Math.max(runRevealUntilMs, res.reveal_until_ms);
+          }
+          runChunkFailSince = 0;
+          runLastPollOkAt = Date.now();
+          return true;
+        }
+        /* Poll for newly revealed events, reporting incremental
+           catches/trace. The server only returns events whose reveal
+           window has arrived; asking early or in a loop gets nothing
+           from the future. Failures retry; a definitive server verdict
+           drops the run to unscored local play instead of freezing. */
+        function pollEvents() {
+          if (runMode !== "server" || !runV2 || !gameSession || runNextInFlight) return;
+          runNextInFlight = true;
+          runLastPollAt = Date.now();
+          var seq = gameSessionSeq;
+          var catches = runCatchesList.slice(runSentCatches);
+          var trace = runTrace.slice(runSentTrace);
+          var sentCatches = runCatchesList.length;
+          var sentTrace = runTrace.length;
+          sbRpc("get_next_events", {
+            p_session: gameSession,
+            p_catches: catches, p_trace: trace,
+            p_report_seq: runReportSeq
+          }).then(function (res) {
+            runNextInFlight = false;
+            if (seq !== gameSessionSeq || runMode !== "server") return;
+            runReportSeq += 1;
+            runSentCatches = sentCatches;
+            runSentTrace = sentTrace;
+            applyEvents(res);
+            if (res && res.more) {
+              runNextTimer = setTimeout(function () {
+                runNextTimer = null;
+                if (seq === gameSessionSeq) pollEvents();
+              }, 60);
+            }
+          }).catch(function (err) {
+            runNextInFlight = false;
+            if (seq !== gameSessionSeq || runMode !== "server") return;
+            var msg = extractServerMessage(err);
+            if (!runChunkFailSince) runChunkFailSince = Date.now();
+            var definitive = /session expired|session used|no session/i.test(msg);
+            if (definitive || Date.now() - runChunkFailSince > 12000) {
+              runMode = "unscored";
+              runSessionError = msg || "与服务器的连接中断";
+              spawnTimer = 0.35;
+              return;
+            }
+            runNextTimer = setTimeout(function () {
+              runNextTimer = null;
+              if (seq === gameSessionSeq) pollEvents();
+            }, 700);
+          });
+        }
         /* Fetch the next 12s chunk, reporting catches/trace so far.
            The server answers wait when asked too early; transient
            failures retry, and if chunks stop arriving for good the run
@@ -6125,6 +6280,44 @@
             return open(8);
           }
           var tooFastRetried = false;
+          var attemptV2 = function () {
+            /* harden21 rolling reveal first; only a missing RPC (SQL
+               not run yet) falls back to the old chunk flow. A name/
+               token/ban verdict never falls back. */
+            return sbRpc("start_run_v2", {
+              p_name: name, p_token: nameToken(name), p_device: deviceHash()
+            }).then(function (res) {
+              var session = res && res.session ? res.session : null;
+              if (!session || !Array.isArray(res.events)) {
+                throw new Error("bad start_run_v2 response");
+              }
+              if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+              runMode = "server";
+              runV2 = true;
+              gameSession = session;
+              applyEvents(res);
+              releaseGate();
+              return { id: session, error: "", mode: "server" };
+            }).catch(function (err) {
+              if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+              if (isMissingRpc(err)) return attempt(3);
+              var msg = extractServerMessage(err);
+              if (/name taken|name frozen|bad name|name banned|too many unsettled/i.test(msg)) {
+                runMode = "unscored";
+                runSessionError = msg;
+                releaseGate();
+                return { id: null, error: msg, mode: "unscored" };
+              }
+              if (/too fast/i.test(msg)) {
+                return new Promise(function (resolve) { setTimeout(resolve, 3300); })
+                  .then(function () {
+                    if (seq !== gameSessionSeq) return { id: null, error: "", mode: "stale" };
+                    return attemptV2();
+                  });
+              }
+              return attempt(3);
+            });
+          };
           var attempt = function (attemptsLeft) {
             var timedOut = false;
             var rpc = sbRpc("start_run", { p_name: name, p_token: nameToken(name) });
@@ -6180,7 +6373,7 @@
               return legacyOpen();
             });
           };
-          gameSessionPromise = attempt(3);
+          gameSessionPromise = attemptV2();
           return gameSessionPromise;
         }
         /* Anti-cheat process validation (invisible to the player; the
@@ -6555,11 +6748,18 @@
         /* submit_run: the server recomputes the score from its spawn
            table; retry only failures that may not have reached it. */
         function submitRunRpc(session, runSnap, attemptsLeft) {
-          return sbRpc("submit_run", {
+          var body = {
             p_session: session,
             p_catches: runSnap ? runSnap.catches : [],
             p_trace: runSnap ? runSnap.trace : []
-          }).catch(function (err) {
+          };
+          var fn = "submit_run";
+          if (runSnap && runSnap.v2) {
+            fn = "submit_run_v2";
+            body.p_trusted_ratio = runSnap.trustedRatio;
+            body.p_touch_events = runSnap.touchEvents;
+          }
+          return sbRpc(fn, body).catch(function (err) {
             if (attemptsLeft > 1 && (!err.status || err.status >= 500)) {
               var delay = attemptsLeft >= 3 ? 800 : 2000;
               return new Promise(function (resolve) { setTimeout(resolve, delay); })
