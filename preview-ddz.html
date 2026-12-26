@@ -183,6 +183,89 @@ background:linear-gradient(120deg,#7ec3ff,#3f8cff 60%,#7a5cff);box-shadow:0 8px 
 #switch button.on{background:#f26d1d}
 .toast{position:absolute;left:50%;top:64px;transform:translateX(-50%) translateY(-16px);background:#23406be8;color:#fff;font-weight:700;font-size:13.5px;padding:9px 20px;border-radius:99px;z-index:60;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
 .toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ===== 传说/史诗皮肤全屏登场 ===== */
+#showcase{position:absolute;inset:0;z-index:80;display:none;overflow:hidden;color:#fff;
+ background:radial-gradient(120% 70% at 50% 38%,#4a2c6d 0%,#241040 45%,#0d0620 78%,#070313 100%)}
+#showcase.on{display:block}
+#showcase.epic{background:radial-gradient(120% 70% at 50% 38%,#3d2a72 0%,#1d1445 50%,#0a0724 100%)}
+.sc-vignette{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 45%,transparent 40%,#00000088 100%);pointer-events:none}
+.sc-beam{position:absolute;left:50%;top:-12%;width:150px;height:78%;transform-origin:50% 0;opacity:0;
+ background:linear-gradient(180deg,#ffe9a8cc,#ffc93c55 55%,transparent 92%);
+ clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(2px);mix-blend-mode:screen}
+#showcase.play .sc-beam{animation:scBeam 1s .15s ease-out forwards}
+#showcase.play .sc-beam.b2{animation-delay:.3s}
+#showcase.play .sc-beam.b3{animation-delay:.45s}
+@keyframes scBeam{from{opacity:0;transform:translateX(-50%) rotate(var(--r)) scaleY(.2)}
+ to{opacity:.9;transform:translateX(-50%) rotate(var(--r)) scaleY(1)}}
+.sc-floor{position:absolute;left:50%;bottom:17%;width:300px;height:74px;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(ellipse,#ffd94d99,#ff951433 55%,transparent 72%);opacity:0}
+#showcase.play .sc-floor{animation:scFade .8s .5s forwards}
+@keyframes scFade{to{opacity:1}}
+.sc-ring{position:absolute;left:50%;top:40%;width:280px;height:280px;border-radius:50%;
+ border:3px solid #ffd94dcc;box-shadow:0 0 34px #ffc93c88,inset 0 0 34px #ffc93c55;
+ transform:translate(-50%,-50%) scale(.4);opacity:0}
+.sc-ring.r2{width:340px;height:340px;border-color:#ff9d2e88;border-style:dashed}
+#showcase.play .sc-ring{animation:scRing 1.1s .45s cubic-bezier(.2,1.3,.4,1) forwards}
+#showcase.play .sc-ring.r2{animation-delay:.65s}
+@keyframes scRing{from{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(0)}
+ to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(24deg)}}
+.sc-particle{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,#fff8d6,#ffc93c 60%,transparent 72%)}
+#showcase.play .sc-particle{animation:scSpark var(--d) var(--dl) ease-out forwards}
+@keyframes scSpark{0%{opacity:0;transform:translate(0,0) scale(.4)}
+ 18%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.15)}}
+.sc-trail{position:absolute;left:50%;top:40%;width:330px;height:120px;opacity:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,transparent 52%,#ffc93c66 68%,transparent 76%);
+ transform:translate(-50%,-50%) rotate(-18deg) scaleX(.4)}
+#showcase.play .sc-trail{animation:scTrail 1.4s .7s ease-out forwards}
+@keyframes scTrail{0%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scaleX(.35)}
+ 45%{opacity:1}100%{opacity:.55;transform:translate(-50%,-50%) rotate(-18deg) scaleX(1.25)}}
+.sc-hero{position:absolute;left:50%;top:13%;transform:translateX(-50%);text-align:center;width:100%}
+.sc-babywrap{opacity:0;filter:brightness(3) blur(6px)}
+#showcase.play .sc-babywrap{animation:scEnter 1.15s .35s cubic-bezier(.18,1.25,.35,1) forwards}
+@keyframes scEnter{0%{opacity:0;transform:translateY(90px) scale(.35);filter:brightness(3.2) blur(7px)}
+ 55%{opacity:1;filter:brightness(1.7) blur(1px)}
+ 100%{opacity:1;transform:translateY(0) scale(1);filter:brightness(1) blur(0)}}
+.sc-baby{height:300px;filter:drop-shadow(0 18px 22px #00000088) drop-shadow(0 0 26px #ffc93c66)}
+#showcase.play .sc-baby{animation:scFloat 2.6s 1.55s ease-in-out infinite}
+@keyframes scFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.sc-badge{display:inline-block;margin-top:2px;padding:4px 18px;border-radius:99px;font-weight:900;font-size:14px;letter-spacing:4px;color:#5a2d00;
+ background:linear-gradient(180deg,#fff3b0,#ffc93c 55%,#ff9514);box-shadow:0 0 22px #ffc93caa,inset 0 1px 0 #fff;
+ opacity:0;transform:scale(1.8)}
+#showcase.epic .sc-badge{background:linear-gradient(180deg,#e3ccff,#b07dff 55%,#7a3cff);color:#fff;box-shadow:0 0 22px #9b5cffaa}
+#showcase.play .sc-badge{animation:scStamp .45s 1.25s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes scStamp{to{opacity:1;transform:scale(1) rotate(-3deg)}}
+.sc-banner{margin:12px auto 0;width:max-content;max-width:92%;padding:8px 30px;position:relative;
+ background:linear-gradient(90deg,transparent,#7a2d00cc 14%,#a84300e6 50%,#7a2d00cc 86%,transparent);
+ border-top:2px solid #ffd94d;border-bottom:2px solid #ffd94d;transform:scaleX(0)}
+#showcase.play .sc-banner{animation:scBanner .55s 1.45s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes scBanner{to{transform:scaleX(1)}}
+.sc-name{font-size:34px;font-weight:900;letter-spacing:3px;color:#fff3d6;
+ text-shadow:0 2px 0 #a84300,0 0 24px #ffb52eaa}
+.sc-name span{display:inline-block;opacity:0;transform:translateY(16px) scale(1.5)}
+#showcase.play .sc-name span{animation:scChar .4s forwards}
+@keyframes scChar{to{opacity:1;transform:none}}
+.sc-desc{margin-top:9px;font-size:13.5px;color:#ffe2b8;opacity:0}
+#showcase.play .sc-desc{animation:scFade .6s 2s forwards}
+.sc-foot{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(20px + env(safe-area-inset-bottom));
+ display:flex;gap:12px;opacity:0;transform:translateY(24px)}
+#showcase.play .sc-foot{animation:scFoot .55s 2.25s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes scFoot{to{opacity:1;transform:none}}
+.sc-foot .btn{flex:1;padding:15px 0;font-size:17px;letter-spacing:2px}
+.sc-close{position:absolute;top:16px;right:16px;z-index:5;width:42px;height:42px;border-radius:50%;
+ border:2px solid #ffffff88;background:#00000055;color:#fff;font-size:19px;font-weight:900;cursor:pointer}
+.sc-skip{position:absolute;top:22px;left:18px;z-index:5;font-size:12px;color:#ffffffbb;letter-spacing:1px}
+#showcase.done .sc-beam,#showcase.done .sc-floor,#showcase.done .sc-ring,#showcase.done .sc-trail,
+#showcase.done .sc-babywrap,#showcase.done .sc-badge,#showcase.done .sc-banner,
+#showcase.done .sc-name span,#showcase.done .sc-desc,#showcase.done .sc-foot{
+ animation-delay:0s!important;animation-duration:.01s!important}
+#showcase.epic .sc-beam{display:none}
+#showcase.epic.play .sc-babywrap{animation-duration:.8s;animation-delay:.1s}
+#showcase.epic.play .sc-badge{animation-delay:.75s}
+#showcase.epic.play .sc-banner{animation-delay:.9s}
+#showcase.epic.play .sc-desc{animation-delay:1.25s}
+#showcase.epic.play .sc-foot{animation-delay:1.45s}
 </style></head><body>
 <div id="app">
 <div id="switch"></div><div class="toast" id="toast"></div>
@@ -348,6 +431,30 @@ background:linear-gradient(120deg,#7ec3ff,#3f8cff 60%,#7a5cff);box-shadow:0 8px 
  </div>
 </div>
 
+
+<!-- 传说/史诗皮肤全屏登场 -->
+<div id="showcase" onclick="skipShow(event)">
+ <div class="sc-beam" style="--r:0deg"></div>
+ <div class="sc-beam b2" style="--r:-24deg"></div>
+ <div class="sc-beam b3" style="--r:24deg"></div>
+ <div class="sc-ring"></div><div class="sc-ring r2"></div>
+ <div class="sc-trail"></div><div class="sc-floor"></div>
+ <div id="scParticles"></div>
+ <div class="sc-hero">
+  <div class="sc-babywrap"><img class="sc-baby" id="scImg" alt=""></div>
+  <span class="sc-badge" id="scBadge">传说</span>
+  <div class="sc-banner"><div class="sc-name" id="scName"></div></div>
+  <p class="sc-desc" id="scDesc"></p>
+ </div>
+ <div class="sc-vignette"></div>
+ <span class="sc-skip">点击任意处跳过 ›</span>
+ <button class="sc-close" onclick="closeShow(event)">✕</button>
+ <div class="sc-foot">
+  <button class="btn b" onclick="closeShow(event)">返回商城</button>
+  <button class="btn y" id="scBuy" onclick="buyShow(event)">🪙 3000 购买</button>
+ </div>
+</div>
+
 <nav id="nav"></nav>
 </div>
 <script>
@@ -394,8 +501,51 @@ grid.innerHTML=skins.map((s,i)=>`<div class="item${i===5?' sel':''}" onclick="pi
 function pick(el,i){[...grid.children].forEach(c=>c.classList.remove('sel'));el.classList.add('sel');
  const s=skins[i];document.getElementById('pvImg').src=s[0];
  document.getElementById('pvName').textContent=s[1];
- document.getElementById('pvDesc').textContent=s[2]+' · '+s[5];}
+ document.getElementById('pvDesc').textContent=s[2]+' · '+s[5];
+ if(s[3]==='l'||s[3]==='e')openShow(i);}
+
+let showSkin=null;
+function openShow(i){
+ const s=skins[i];showSkin=s;
+ const box=document.getElementById('showcase');
+ const epic=s[3]==='e';
+ box.className='on'+(epic?' epic':'');
+ document.getElementById('scImg').src=epic?s[0]:BABIES.B;
+ document.getElementById('scBadge').textContent=epic?'史诗':'传说';
+ document.getElementById('scName').innerHTML=[...s[1]].map((c,k)=>
+  `<span style="animation-delay:${(epic?1.0:1.55)+k*0.09}s">${c}</span>`).join('');
+ document.getElementById('scDesc').textContent=s[5];
+ document.getElementById('scBuy').textContent=s[4]==='已拥有'?'✓ 已拥有 · 使用中':'🪙 '+s[4]+' 购买';
+ const pc=document.getElementById('scParticles');pc.innerHTML='';
+ const n=epic?26:64;
+ for(let k=0;k<n;k++){
+  const el=document.createElement('span');el.className='sc-particle';
+  const sz=3+Math.random()*7;
+  el.style.cssText=`left:${18+Math.random()*64}%;top:${52+Math.random()*26}%;width:${sz}px;height:${sz}px;`+
+   `--x:${(Math.random()-0.5)*260}px;--y:${-60-Math.random()*300}px;`+
+   `--d:${1.1+Math.random()*1.5}s;--dl:${0.35+Math.random()*1.5}s`;
+  pc.appendChild(el);
+ }
+ void box.offsetWidth;
+ box.classList.add('play');
+}
+function skipShow(e){
+ const box=document.getElementById('showcase');
+ if(!box.classList.contains('done'))box.classList.add('done');
+}
+function closeShow(e){
+ e.stopPropagation();
+ const box=document.getElementById('showcase');
+ box.className='';
+}
+function buyShow(e){
+ e.stopPropagation();
+ closeShow(e);
+ toast(showSkin&&showSkin[4]==='已拥有'?'已装备「'+showSkin[1]+'」':'购买成功，已装备「'+(showSkin?showSkin[1]:'')+'」！');
+}
 const q=new URLSearchParams(location.search).get('p');
 go(pages.some(p=>p.dataset.p===q)?q:'大厅');
-const qb=new URLSearchParams(location.search).get('baby');setBaby(BABIES[qb]?qb:'A');
+const qb=new URLSearchParams(location.search).get('baby');setBaby(BABIES[qb]?qb:'B');
+const qshow=new URLSearchParams(location.search).get('show');
+if(qshow==='legend')openShow(5);else if(qshow==='epic')openShow(4);
 </script></body></html>
