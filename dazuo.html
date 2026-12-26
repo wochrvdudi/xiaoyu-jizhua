@@ -7,7 +7,7 @@
     <link rel="icon" href="data:," />
     <title>小雨炸鸡爪大作战</title>
     <script>
-      var BUILD_VERSION = '20261226dz15';
+      var BUILD_VERSION = '20261226dz16';
       /* Self-update against WeChat's stale page cache: fetch this page fresh
          (random query + no-store), compare its version with the one running,
          and jump once to ?v=<new version> when they differ. Bump the version
@@ -6057,6 +6057,74 @@ button:active,.big-btn:active,.mode-btn:active,.bn-btn:active,.shop-buy:active,.
 .activity-card *,.daily-card *,.signin-card *,.task-row *{text-shadow:none !important;}
 .lb-row *,.hole-post *{text-shadow:none !important;}
 .final-stats .fs strong{color:#e0641c !important;}
+
+/* ===== dz16 真机修复层 ===== */
+/* 大厅：压缩主角区，模式按钮完整露出在Tab上方 */
+.overlay[data-state="ready"]{justify-content:flex-start !important;padding-top:calc(env(safe-area-inset-top,0px) + 8px) !important;padding-bottom:104px !important;overflow-y:auto !important;}
+.overlay[data-state="ready"] .lobby-top{min-height:0 !important;}
+.overlay[data-state="ready"] .pv-logo{width:min(50%,205px) !important;margin-top:2px !important;}
+.overlay[data-state="ready"] .lobby-hero-img{width:min(315px,84%) !important;margin:0 auto !important;aspect-ratio:941/545 !important;}
+.overlay[data-state="ready"] #startBtn{margin-top:-8px !important;min-height:54px !important;font-size:24px !important;}
+.overlay[data-state="ready"] .mode-switch{margin-top:10px !important;}
+.overlay[data-state="ready"] .mode-btn{min-height:60px !important;padding:8px 8px 8px 50px !important;font-size:17px !important;}
+.overlay[data-state="ready"] .feature-hub,.overlay[data-state="ready"] .ov-sub-actions{display:none !important;}
+.overlay[data-state="ready"] .pv-side-entries{top:168px !important;transform:scale(.8);transform-origin:left top;}
+@media (max-height:720px){
+ .overlay[data-state="ready"] .pv-logo{width:min(42%,168px) !important;}
+ .overlay[data-state="ready"] .lobby-hero-img{width:min(258px,74%) !important;}
+ .overlay[data-state="ready"] .pv-side-entries{top:138px !important;transform:scale(.68);}
+ .overlay[data-state="ready"] #startBtn{min-height:48px !important;font-size:21px !important;}
+ .overlay[data-state="ready"] .mode-btn{min-height:54px !important;}
+}
+/* 面板统一奶白底+深棕字（修白字奶底） */
+.modal-backdrop .panel{background:linear-gradient(175deg,#fffdf6,#fff1d8) !important;color:#5a3410 !important;}
+.modal-backdrop .panel h3,.modal-backdrop .panel h4{color:#7a3c00 !important;text-shadow:none !important;}
+.modal-backdrop .shop-sub,.modal-backdrop .p-desc{color:#8a5a33 !important;}
+.signin-card,.cal-grid,.my-stats,.my-level,.my-collection,.shop-grid,.lb-list,.hole-list{color:#5a3410 !important;}
+.signin-card{background:linear-gradient(175deg,#fffdf6,#ffefd2) !important;border:1px solid #f0d9ae !important;border-radius:20px !important;box-shadow:0 8px 20px rgba(163,84,10,.10) !important;}
+.signin-card *{color:#5a3410 !important;text-shadow:none !important;}
+.signin-card b,.signin-card .task-name,.signin-card h4{color:#7a3c00 !important;}
+.signin-card small,.signin-card .task-sub{color:#96683c !important;}
+.signin-btn,.task-claim,.activity-claim,.ach-claim{background:linear-gradient(180deg,#ffa53d,#e0641c) !important;color:#fff8ec !important;border:none !important;border-radius:999px !important;}
+.signin-btn:disabled,.task-claim:disabled,.activity-claim:disabled{background:#e8dcc4 !important;color:#a98a5f !important;}
+.cal-grid>*{background:#fff8ea !important;color:#5a3410 !important;border:1px solid #f0d9ae !important;}
+.shop-card,.shop-item{background:linear-gradient(175deg,#fffdf6,#fff3dc) !important;color:#5a3410 !important;}
+.shop-card *,.shop-item *{text-shadow:none !important;}
+.lb-row,.hole-card,.hole-post{background:#fff8ea !important;color:#5a3410 !important;}
+.lb-row *,.hole-card *,.hole-post *{color:#5a3410 !important;text-shadow:none !important;}
+/* 我的页重设计 */
+.my-panel .my-head{background:linear-gradient(120deg,#ffb03a,#f07d1e 60%,#e0641c) !important;border-radius:22px !important;padding:14px 16px !important;margin-bottom:12px;box-shadow:0 12px 26px rgba(224,100,28,.30) !important;}
+.my-panel .my-head h3,.my-panel .my-name,.my-panel .my-title-line{color:#fff8ec !important;}
+.my-panel .my-avatar{border:3px solid #ffe9a8 !important;box-shadow:0 6px 16px rgba(122,60,0,.35) !important;}
+.my-stats{display:grid !important;grid-template-columns:1fr 1fr;gap:10px;}
+.my-stat{background:linear-gradient(175deg,#fffdf6,#ffefd2) !important;border:1px solid #f0d9ae !important;border-radius:18px !important;padding:10px 12px !important;box-shadow:0 6px 16px rgba(163,84,10,.10) !important;}
+.my-stat span{color:#96683c !important;font-size:12px !important;}
+.my-stat strong{color:#e0641c !important;font-size:24px !important;}
+.my-level{background:linear-gradient(175deg,#fffdf6,#ffefd2) !important;border:1px solid #f0d9ae !important;border-radius:18px !important;color:#5a3410 !important;}
+.my-level *{color:#5a3410 !important;}
+.my-coins{background:linear-gradient(120deg,#ffe9a8,#ffc93d 55%,#f59b16) !important;color:#7a3c00 !important;border-radius:18px !important;padding:14px 16px !important;font-weight:900 !important;font-size:17px !important;box-shadow:0 10px 22px rgba(245,155,22,.35),inset 0 2px 0 rgba(255,255,255,.7) !important;}
+.my-collection h4{color:#7a3c00 !important;margin:16px 0 8px !important;}
+.collect-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.collect-chip{background:#fff8ea !important;border:1.5px solid #f0d9ae !important;color:#5a3410 !important;border-radius:999px !important;padding:7px 13px !important;font-weight:700 !important;box-shadow:0 4px 10px rgba(163,84,10,.08) !important;}
+.collect-chip.on{background:linear-gradient(180deg,#ffa53d,#e0641c) !important;color:#fff8ec !important;border-color:transparent !important;}
+.collect-chip::before{content:"◆ ";color:#f59b16;}
+.collect-chip.on::before{color:#ffe9a8;}
+.my-grid{display:grid !important;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.my-grid .feature-btn{background:linear-gradient(175deg,#fffdf6,#ffefd2) !important;border:1px solid #f0d9ae !important;border-radius:20px !important;color:#5a3410 !important;padding:14px 14px 14px 58px !important;text-align:left !important;position:relative;box-shadow:0 8px 18px rgba(163,84,10,.10) !important;clip-path:none !important;}
+.my-grid .feature-btn b{color:#7a3c00 !important;font-size:16px !important;}
+.my-grid .feature-btn small{color:#96683c !important;}
+.my-grid .feature-btn::before{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff8ec;background:linear-gradient(180deg,#ffa53d,#e0641c);box-shadow:inset 0 2px 0 rgba(255,255,255,.55);}
+.my-grid .feature-btn:nth-child(1)::before{content:"⚔";}
+.my-grid .feature-btn:nth-child(2)::before{content:"▣";}
+.my-grid .feature-btn:nth-child(3)::before{content:"✦";}
+.my-grid .feature-btn:nth-child(4)::before{content:"♪";}
+.my-grid .feature-btn:nth-child(5)::before{content:"➤";}
+.my-grid .feature-btn.wide{grid-column:1/-1;}
+
+/* dz16b */
+.overlay[data-state="ready"] .mode-btn{padding-left:68px !important;font-size:16px !important;}
+.modal-backdrop .panel{background:#fff6e3 !important;opacity:1 !important;}
+.modal-backdrop .panel-body{background:transparent !important;}
 </style>
 </head>
   <body>
@@ -14078,5 +14146,16 @@ button:active,.big-btn:active,.mode-btn:active,.bn-btn:active,.shop-buy:active,.
 })();
 </script>
 
+
+<script>
+/* dz16 金币大数字显示：10000000 -> 1000万 */
+(function(){
+  function fmt(t){return t.replace(/\b(\d{5,})\b/g,function(m,n){var v=+n;if(v>=10000){var w=v/10000;return (Math.round(w*10)/10).toString().replace(/\.0$/,'')+'万';}return m;});}
+  function fix(el){if(!el)return;var t=el.textContent;var f=fmt(t);if(f!==t)el.textContent=f;}
+  function all(){['lobbyCoins','coinBalance','activityCoins','myCoins'].forEach(function(id){fix(document.getElementById(id));});}
+  new MutationObserver(all).observe(document.body,{subtree:true,childList:true,characterData:true});
+  all();
+})();
+</script>
 </body>
 </html>
