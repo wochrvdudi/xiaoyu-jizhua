@@ -140,9 +140,13 @@ function loadSurface(){
     const url=URL.createObjectURL(new Blob([buf],{type:'image/webp'}));
     new T.TextureLoader().load(url,tex=>{
       tex.mapping=T.EquirectangularReflectionMapping;tex.colorSpace=T.SRGBColorSpace;
-      const pm=new T.PMREMGenerator(G.renderer);
-      G.scene.environment=pm.fromEquirectangular(tex).texture;
-      tex.dispose();pm.dispose();URL.revokeObjectURL(url);
+      try{
+        if(G.soft||!G.renderer.compile)throw new Error('no WebGL PMREM');
+        const pm=new T.PMREMGenerator(G.renderer);
+        G.scene.environment=pm.fromEquirectangular(tex).texture;
+        pm.dispose();
+      }catch(e){console.warn('[real] HDRI skipped',e)}
+      tex.dispose();URL.revokeObjectURL(url);
       console.log('[real] HDRI environment on');
     });
   }).catch(e=>console.warn('[real] hdri',e));

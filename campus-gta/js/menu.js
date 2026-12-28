@@ -131,10 +131,10 @@ function quests(){
   for(const t of G.tasks.slice(selected).concat(G.tasks.slice(0,selected))){
     const current=t.id===selected,active=current&&P.active;
     const row=make('div','request'+(current?' active':''));
-    const label=make('div');
-    label.append(make('b','',(active?P.active.title:t.title)+' · '+t.where.name),make('small','',active?'正在进行　'+G.target().name+'　'+(P.active.index+1)+' / '+P.active.points.length:t.desc));
-    const bt=make('button',active?'orange':'blue',active?'放弃':current?'去任务点':'追踪');
-    bt.disabled=!!P.active&&!active;bt.onclick=()=>{
+    const label=make('div'),cool=!active&&G.cooling?.(t.id);
+    label.append(make('b','',(active?P.active.title:t.title)+' · '+t.where.name),make('small','',active?'正在进行　'+G.target().name+'　'+(P.active.index+1)+' / '+P.active.points.length:cool?'刚完成 · 冷却中，先做其他委托':t.desc));
+    const bt=make('button',active?'orange':'blue',active?'放弃':cool?'冷却中':current?'去任务点':'追踪');
+    bt.disabled=cool||(!!P.active&&!active);bt.onclick=()=>{
       if(active){G.cancel();quests();return}
       G.choose(t.id)
     };
@@ -188,13 +188,14 @@ function lobbyScene(dt,now){
   G.lastPreview=G.previewAngle
 }
 function lobby(){
+  if(document.pointerLockElement)document.exitPointerLock();
   G.inLobby=true;G.leaveCampus?.();G.previewAngle=.07;G.panel(null);G.refresh();G.hideActors();stage.visible=true;
   $('app').classList.add('lobby');$('weather').hidden=true;stats();G.commit();
   G.renderer.shadowMap.needsUpdate=true;G.refreshId=(G.refreshId||0)+1
 }
 function begin(){
   G.failedRun=false;G.inLobby=false;stage.visible=false;$('app').classList.remove('lobby');
-  G.refresh();G.go(G.points[0]);G.startJobs();G.commit();G.music();G.entrance?.(G.goods(P.skin),false)
+  G.refresh();G.go(G.points[0]);G.startJobs();G.commit();G.music();G.entrance?.(G.goods(P.skin),false);G.lockMouse?.(true)
 }
 function menus(){
   icons();podium();

@@ -116,6 +116,7 @@ function choose(id){
 function accept(id){
   const p=G.player,t=tasks[id];
   if(!t||P.active||G.inLobby||!inRange(p,t,12))return;
+  if(G.cooling?.(id)){G.toast('这个委托刚做完，先去别处看看');return}
   if(G.wanted){G.toast('请先摆脱追捕');return}
   if(G.riding)endRide(true);
   nav=null;P.selected=id;P.active=offer(t);G.note('已接取 · '+t.title);closedOffer=-1;
@@ -181,7 +182,7 @@ function goals(dt,p,yaw){
   if(nav&&distance(p,nav)<4){G.toast('已到达 · '+nav.name);nav=null}
   if(!P.active&&!nav&&!focus&&!G.wanted&&(nextRoll-=dt)<=0){G.nextRefresh();nextRoll=150}
   const act=P.active;
-  const near=tasks.find(x=>inRange(p,x,10.5));
+  const near=tasks.find(x=>inRange(p,x,10.5)&&!G.cooling?.(x.id));
   if(!near||near.id!==closedOffer)closedOffer=-1;
   focus=!act&&!nav&&near&&closedOffer!==near.id&&!G.wanted?near:null;
   const t=focus||act||tasks[P.selected],q=focus?t.where:target();

@@ -42,7 +42,7 @@ const stuff=[...fleet,...articles,...weapons,...skins],byId=new Map(stuff.map(o=
 const goods=id=>byId.get(id),key='hebtuwalk.city.2';
 let old={};try{old=JSON.parse(localStorage.getItem(key))||{}}catch{}
 const P=G.profile=Object.assign({v:3,name:'小雨同学',coins:120,xp:0,done:0,skin:'daily',owned:['daily'],gear:[],car:'',minute:1008,sky:0,weatherLife:88,override:-1,selected:0,active:null,
- completed:[],jobs:[],roll:0,weapon:'hand',stamina:100,hunger:100,badges:[],dist:0,photos:0,examBest:0,exams:0,found:[],wall:[],notes:[],days:[],daily:0,sign:'',notice:0,rank:0,bgm:true,sfx:true,music:0,food:{},club:0,events:0,roomDay:'',friends:Math.random().toString(36).slice(2,9).toUpperCase(),footprints:0,inventory:0,visits:0},old);
+ completed:[],cool:{},jobs:[],roll:0,weapon:'hand',stamina:100,hunger:100,badges:[],dist:0,photos:0,examBest:0,exams:0,found:[],wall:[],notes:[],days:[],daily:0,sign:'',notice:0,rank:0,bgm:true,sfx:true,music:0,food:{},club:0,events:0,roomDay:'',friends:Math.random().toString(36).slice(2,9).toUpperCase(),footprints:0,inventory:0,visits:0},old);
 if(!P.owned.includes('hand'))P.owned.push('hand');
 if(!goods(P.skin))P.skin='daily';
 if(old.v!==3){

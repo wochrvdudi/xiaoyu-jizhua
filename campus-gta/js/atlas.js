@@ -106,7 +106,7 @@ function paint(){
   }
   for(let t of G.tasks){
     const {x,z}=t.where;
-    a.fillStyle='#ffbc20';a.beginPath();a.arc(X(x),Y(z),4,0,TAU);a.fill();a.strokeStyle='white';a.lineWidth=1;a.stroke()
+    a.fillStyle=G.cooling?.(t.id)?'#8a9299':'#ffbc20';a.beginPath();a.arc(X(x),Y(z),4,0,TAU);a.fill();a.strokeStyle='white';a.lineWidth=1;a.stroke()
   }
   const x=X(G.player.x),z=Y(G.player.z);
   G.mapMarker(a,x,z,9);

@@ -69,17 +69,24 @@ const newJob=(id)=>{
  const code=[id,title,detail,targets.map(q=>q.name+'@'+q.x.toFixed(1)+'/'+q.z.toFixed(1)).join('-')].join('/');
  return {id,title,code,kind:types[id],desc,points:targets,spawn,limit,index:0,base:round}
 };
+const COOL=3;
+function cooling(id){return !!(P.cool&&P.done-(P.cool[id]??-99)<COOL)}
 function roll(keep){
  if(G.inLobby)return;
  let used=new Set(P.completed);
+ const sig=c=>{const q=c.split('/');return q[2]?q[0]+'/'+q[2]+'|'+(q[3]||'').split('-')[0]:''};
+ const usedSig=new Set(P.completed.map(sig).filter(Boolean));
  if(!keep||!Array.isArray(P.jobs)||P.jobs.length!==taskSlots.length){
   P.jobs=taskSlots.map(({id})=>{
-    let t;for(let i=0;i<160;i++){t=newJob(id);if(!used.has(t.code))return t}
+    let t;for(let i=0;i<160;i++){t=newJob(id);if(!used.has(t.code)&&!usedSig.has(sig(t.code)))return t}
     t.title+=' · 加场 '+(P.done+1);t.code+='-'+P.done;return t
   });P.roll++
  }
  taskSlots.forEach((t,i)=>Object.assign(t,P.jobs[i]));
- if(!P.active&&(!keep||!taskSlots[P.selected]))P.selected=pick(taskSlots.filter(t=>t.id!==G.lastJob)).id
+ if(!P.active&&(!keep||!taskSlots[P.selected]||cooling(P.selected))){
+  const pool=taskSlots.filter(t=>t.id!==G.lastJob&&!cooling(t.id));
+  P.selected=pick(pool.length?pool:taskSlots.filter(t=>t.id!==G.lastJob)).id
+ }
 }
 function amount(t){return P.active&&P.active.id===t.id?P.active.reward:60+P.done*17+Math.floor(P.done/5)*24}
 function offer(t){return {...P.jobs[t.id],points:P.jobs[t.id].points.slice(),reward:amount(t),index:0}}
@@ -88,7 +95,7 @@ function startJobs(){
  if(P.active)P.selected=P.active.id;G.commit()
 }
 function nextJob(t){
- G.lastJob=t.id;P.completed.push(t.code);roll(false)
+ G.lastJob=t.id;P.completed.push(t.code);(P.cool??={})[t.id]=P.done;roll(false)
 }
-Object.assign(G,{tasks:taskSlots,amount,offer,startJobs,nextJob,nextRefresh(){roll(false);G.commit();G.toast("校园有新委托，手机里查看")},shuffle,places,pick})
+Object.assign(G,{tasks:taskSlots,cooling,amount,offer,startJobs,nextJob,nextRefresh(){roll(false);G.commit();G.toast("校园有新委托，手机里查看")},shuffle,places,pick})
 })(H);

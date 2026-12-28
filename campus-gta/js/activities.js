@@ -59,7 +59,7 @@ function roomPage(){
  const root=G.openPage('宿舍 · 我的房间');
  const tip=G.el('p','tipline','室友小林　“'+pick(['你回来啦。今天社团怎么样？','有空一起吃饭吗？','今晚早点休息，明天第一节有课。'])+'”');
  root.append(tip,G.row('上床睡觉','休息 8 小时，恢复全部体力',G.btn('睡觉',()=>{
-  P.stamina=100;P.hunger=Math.max(12,P.hunger-7);P.minute=(P.minute+480)%1440;G.tired=false;G.commit();G.panel(null);G.toast('一觉醒来 · '+time(P.minute))
+  G.panel(null);if(!G.sleep()){P.stamina=100;P.hunger=Math.max(12,P.hunger-7);P.minute=(P.minute+480)%1440;G.tired=false;G.commit();G.toast('一觉醒来 · '+time(P.minute))}
  })),G.row('聊聊天','听听室友今天的发现',G.btn('聊天',()=>{
   tip.textContent='小林　“'+pick(['湖边的留言板有新消息。','听枫林里有只小猫！','小雨老板的炸鸡爪要趁热吃。','社团今天在四方广场弹吉他。','门禁从晚上十一点开始。'])+'”'
  })));

@@ -6,6 +6,7 @@ let yaw=0,pitch=.075,sens=.95,mode=0,distanceMode=1,running=false,photo=false,pa
 let raceLook=0,joyX=0,joyY=0,joystick=null,camerafinger=null,runfinger=null,portrait=false,lastLook=null;
 let input={},nearby=[],sampleX=1e6,sampleZ=1e6,lastToast;
 let pixels=1,autoScale=1,frame=0,elapsed=0,last=0,profile=0,frames=0,gnd=0;
+let mouseLocked=false,sleepSeq=null;
 let free=new T.Vector3(),lift=0,freeYaw=0,freePitch=0,stickRect,camDistance=4.65,smoothedSpeed=0;
 let visited=new Set(),mapbase,indoor=null;
 const storage='hebtuwalk.v1.';
@@ -14,6 +15,19 @@ function save(k,v){try{localStorage.setItem(storage+k,JSON.stringify(v))}catch{}
 function toast(message){
   $('toast').innerText=message;$('toast').style.opacity=1;clearTimeout(lastToast);
   lastToast=setTimeout(()=>$('toast').style.opacity=0,1900)
+}
+function lockMouse(quiet){
+  const screen=$('scene');
+  if(document.pointerLockElement||G.inLobby||paused||!screen.requestPointerLock)return;
+  if(!matchMedia('(pointer:fine) and (hover:hover)').matches)return;
+  try{
+    const req=screen.requestPointerLock();
+    if(req&&req.catch)req.catch(()=>{if(!quiet)toast('鼠标锁定冷却中，稍等一下再按 ~ 或点击画面')})
+  }catch{if(!quiet)toast('鼠标锁定冷却中，稍等一下再按 ~ 或点击画面')}
+}
+function toggleMouseLock(){
+  if(document.pointerLockElement){document.exitPointerLock();return}
+  if(!G.inLobby&&!paused)lockMouse(false)
 }
 function resize(){
   portrait=innerWidth<innerHeight;
@@ -62,16 +76,23 @@ function bindControls(){
   stickEl.onpointermove=stick;
   screen.onpointerdown=e=>{
     if(camerafinger!==null||paused||e.button!==0)return;
-    if(e.pointerType==='mouse'&&!G.inLobby&&!photo){G.attack();return}
+    if(sleepSeq)return;
+    if(e.pointerType==='mouse'&&!G.inLobby){
+      if(!mouseLocked){lockMouse(false);return}
+      if(!photo)G.attack();
+      return
+    }
     camerafinger=e.pointerId;lastLook=touch(e);screen.setPointerCapture(e.pointerId)
   };
   screen.onpointermove=e=>{
     if(paused)return;
-    const mouse=e.pointerType==='mouse'&&!G.inLobby;
-    if(mouse&&!photo&&camerafinger===null){
+    if(sleepSeq)return;
+    if(e.pointerType==='mouse'&&!G.inLobby&&mouseLocked){
+     const mx=clamp(e.movementX||0,-90,90),my=clamp(e.movementY||0,-90,90);
+     if(photo){freeYaw-=mx*.0028*sens;freePitch=clamp(freePitch+my*.00194*sens,-1.45,1.45);return}
      if(G.racing||G.riding)raceLook=elapsed+1.38;
-     yaw-=clamp(e.movementX||0,-90,90)*.0028*sens;
-     pitch=clamp(pitch+(e.movementY||0)*.00194*sens,-.51,1.04);return
+     yaw-=mx*.0028*sens;
+     pitch=clamp(pitch+my*.00194*sens,-.51,1.04);return
     }
     if(e.pointerId!==camerafinger)return;
     const pt=touch(e),s=clamp(2.4/$('app').clientHeight,.0022,.0073)*sens;
@@ -84,11 +105,19 @@ function bindControls(){
   };
   $('jump').onpointerdown=jump;
   for(let k of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(k,release);
+  document.addEventListener('pointerlockchange',()=>{
+    mouseLocked=document.pointerLockElement===$('scene');
+    if(mouseLocked)toast('鼠标已锁定 · 移动鼠标转视角，按 ~ 释放');
+    else if(!G.inLobby&&!paused)toast('鼠标已释放 · 按 ~ 或点击画面重新锁定')
+  });
+  document.addEventListener('pointerlockerror',()=>toast('鼠标锁定冷却中，稍等一下再按 ~ 或点击画面'));
   window.addEventListener('blur',resetInput);
   document.addEventListener('visibilitychange',()=>{resetInput();last=0});
   window.addEventListener('keydown',e=>{
     if(G.failedRun)return;
     if(e.code==='Escape'){if(photo)picture();else if(G.trying)G.endTry();else panel(null);return}
+    if(sleepSeq&&e.code!=='Backquote')return;
+    if(e.code==='Backquote'&&!e.repeat&&!['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName)){e.preventDefault();toggleMouseLock();return}
     if(e.target?.tagName==='INPUT'||e.target?.tagName==='SELECT'||G.inLobby)return;
     if(e.code==='KeyM'&&!e.repeat&&!photo){panel(paused?null:'mapview');return}
     if(paused){
@@ -157,6 +186,60 @@ function bindControls(){
   $('sensitivity').value=saved('sensitivity',95);
   $('sensitivity').oninput=e=>{sens=e.target.value/100;save('sensitivity',e.target.value)};
   sens=$('sensitivity').value/100
+}
+function sleep(){
+  if(sleepSeq||G.inLobby||paused||photo||G.racing||G.riding)return false;
+  resetInput();
+  const a=player.angle,gndY=player.y;
+  const right=[Math.cos(a),-Math.sin(a)],head=[Math.sin(a),Math.cos(a)];
+  const bedC=[player.x+right[0]*1.15,player.z+right[1]*1.15];
+  const bed=new T.Group();bed.position.set(bedC[0],gndY,bedC[1]);bed.rotation.y=a;scene.add(bed);
+  const box=(c,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;bed.add(m);return m};
+  box(0x8a5a34,0,.24,0,1.05,.28,2.15);box(0xe8eef4,0,.47,0,.98,.18,2.05);
+  box(0xffffff,0,.60,.78,.62,.13,.38);box(0x6e4525,0,.58,1.08,1.05,.9,.08);
+  const blanket=box(0x2e7f9e,0,.60,-.32,1.0,.10,1.3);blanket.visible=false;
+  const fade=document.createElement('div');
+  fade.style.cssText='position:fixed;inset:0;background:#05070d;opacity:0;pointer-events:none;z-index:60;display:grid;place-items:center;color:#dfe9ff;font-size:42px;letter-spacing:.35em';
+  fade.textContent='Z z z';document.body.appendChild(fade);
+  sleepSeq={t:0,bed,blanket,fade,bedC,right,head,gndY,stand:[player.x,player.z],
+    foot:[bedC[0]-head[0]*.88,bedC[1]-head[1]*.88],
+    camFrom:camera.position.clone(),
+    camTo:new T.Vector3(bedC[0]-right[0]*3.6+head[0]*.4,gndY+1.9,bedC[1]-right[1]*3.6+head[1]*.4),
+    minute0:G.profile.minute,applied:false};
+  G.avatar.visible=true;toast('上床睡觉…');
+  return true
+}
+const smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+function sleepTick(dt){
+  const q=sleepSeq;q.t+=dt;const t=q.t,av=G.avatar;
+  const sideFoot=[q.foot[0]-q.right[0]*.55,q.foot[1]-q.right[1]*.55];
+  let pos,rotX=0,speed=0;
+  if(t<.8){const k=smooth(t/.8);pos=[lerp(q.stand[0],sideFoot[0],k),lerp(q.stand[1],sideFoot[1],k)];speed=1.4}
+  else if(t<1.7){const k=smooth((t-.8)/.9);pos=[lerp(sideFoot[0],q.foot[0],k),lerp(sideFoot[1],q.foot[1],k)];rotX=k*PI/2}
+  else if(t<3.6){pos=q.foot;rotX=PI/2}
+  else{const k=smooth((t-3.6)/.8);pos=[lerp(q.foot[0],q.stand[0],k),lerp(q.foot[1],q.stand[1],k)];rotX=(1-k)*PI/2;speed=k>.6?1.2:0}
+  const liftY=t>=.8&&t<1.7?Math.sin(smooth((t-.8)/.9)*PI)*.18:0;
+  const onBed=t>=1.7&&t<3.6?.72:t>=.8&&t<1.7?lerp(0,.72,smooth((t-.8)/.9)):t>=3.6?lerp(.72,0,smooth((t-3.6)/.8)):0;
+  av.position.set(pos[0],q.gndY+onBed+liftY,pos[1]);
+  av.rotation.order='YXZ';av.rotation.y=player.angle;av.rotation.x=rotX;
+  q.blanket.visible=t>1.55&&t<3.6;
+  G.animate(dt,elapsed,speed,false,0);
+  const fadeK=t<1.7?0:t<2.3?smooth((t-1.7)/.6):t<3.0?1:t<3.6?1-smooth((t-3.0)/.6):0;
+  q.fade.style.opacity=(fadeK*.94).toFixed(3);
+  if(t>=1.9&&t<=3.3)G.profile.minute=(q.minute0+480*smooth((t-1.9)/1.4))%1440;
+  if(t>=2.6&&!q.applied){q.applied=true;G.profile.stamina=100;G.profile.hunger=Math.max(12,G.profile.hunger-7);G.tired=false}
+  const camK=t<3.6?smooth(t/1.2):1-smooth((t-3.6)/.8);
+  camera.position.lerpVectors(q.camFrom,q.camTo,camK);
+  camera.lookAt(lerp(player.x,q.bedC[0],camK),q.gndY+lerp(1.4,.55,camK),lerp(player.z,q.bedC[1],camK));
+  G.sky.position.copy(camera.position);
+  if(t>=4.4){
+    G.profile.minute=(q.minute0+480)%1440;
+    scene.remove(q.bed);q.fade.remove();sleepSeq=null;
+    av.rotation.x=0;av.position.set(player.x,player.y,player.z);resetInput();G.commit();
+    const m=Math.floor(G.profile.minute);
+    toast('一觉醒来 · '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'))
+  }
 }
 function picture(){
   if(G.inLobby||G.racing||G.riding||G.failedRun||G.wanted){if(G.wanted)toast('请先摆脱追捕');return}
@@ -393,7 +476,7 @@ function radar(){
   a.fillStyle=g;a.fillRect(0,0,320,320);marker(a,160,160,30)
 }
 let averaged=0,observed=0;
-Object.assign(G,{picture,toast,go,player,resetInput,roomAt,waterBlock,panel,run,mapMarker:marker,yaw:()=>yaw,looking:()=>camerafinger!==null||elapsed<raceLook,paused:()=>paused,telemetry:()=>({yaw,pitch,player,indoor,frame,ready})});
+Object.assign(G,{picture,toast,go,lockMouse,sleep,sleeping:()=>!!sleepSeq,sleepPhase:()=>sleepSeq?sleepSeq.t:-1,player,resetInput,roomAt,waterBlock,panel,run,mapMarker:marker,yaw:()=>yaw,looking:()=>camerafinger!==null||elapsed<raceLook,paused:()=>paused,telemetry:()=>({yaw,pitch,player,indoor,frame,ready})});
 function loop(ms){
   if(G.failed)return;
   requestAnimationFrame(loop);
@@ -401,7 +484,8 @@ function loop(ms){
   const real=last?(ms-last)/1000:1/60;last=ms;
   const dt=Math.min(G.soft?.35:.095,real);elapsed+=dt;G.time.value=elapsed;
   G.delta=dt;
-  if(photo)takeView(dt);else if(G.inLobby){
+  if(sleepSeq){sleepTick(dt);G.climate(dt,player,!!indoor);G.cull(player.x,player.z,yaw);G.reflect(frame,player)}
+  else if(photo)takeView(dt);else if(G.inLobby){
     G.lobbyScene(dt,elapsed)
   }else{
     step(dt);
