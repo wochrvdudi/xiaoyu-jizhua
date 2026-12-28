@@ -178,8 +178,52 @@ const SEED={
 };
 let DB;
 try{DB=JSON.parse(localStorage.getItem("shida-yehua-v1"))||null}catch(e){DB=null}
-if(!DB||!DB.posts){DB={...SEED,liked:{},saved:{},loveLiked:{},me:{name:"师大夜话用户",emoji:"🌙"}};save()}
-function save(){try{localStorage.setItem("shida-yehua-v1",JSON.stringify(DB))}catch(e){}}
+if(!DB||!DB.posts){DB={...SEED,liked:{},saved:{},loveLiked:{},me:{name:"师大夜话用户",emoji:"🌙"}}}
+DB.liked=DB.liked||{};DB.saved=DB.saved||{};DB.loveLiked=DB.loveLiked||{};DB.myIds=DB.myIds||[];DB.taken=DB.taken||{};
+DB.me=DB.me||{name:"师大夜话用户",emoji:"🌙"};DB.msgs=DB.msgs||SEED.msgs;
+function save(){try{const c={...DB};for(const k of["posts","errands","loves","lost","goods"])c[k]=(DB[k]||[]).filter(x=>!x.cloud);
+ localStorage.setItem("shida-yehua-v1",JSON.stringify(c))}catch(e){}}
+save();
+/* ===== 云端 Supabase（帖子/评论/互助/表白/失物/二手）=====
+   公开可读+只许新增（RLS）；点赞/接单状态无 UPDATE 权限，保持本地。 */
+const SB_URL="https://klvilgkpdphendnorxcc.supabase.co/rest/v1";
+const SB_KEY="sb_publishable_vYQScowzxMPU9Nu9kENQdg_FV_ZXCZm";
+let cloudOk=false;
+async function sb(table,opts={}){const r=await fetch(SB_URL+"/"+table,{
+ headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",...(opts.headers||{})},
+ method:opts.method||"GET",body:opts.body?JSON.stringify(opts.body):undefined});
+ if(!r.ok)throw new Error(table+" "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+const sbInsert=(table,row)=>sb(table,{method:"POST",body:row,headers:{Prefer:"return=representation"}}).then(a=>a&&a[0]);
+const LOVE_CS=["#3a2340","#23304a","#402a1e","#1e3a34","#3a1e2e"];
+function mapPost(r,cmts){const id="c"+r.id;return{id,cloud:true,cat:r.cat,campus:r.campus,name:r.author,
+ emoji:r.anon?"🎭":"🌙",t:Date.parse(r.created_at)||Date.now(),title:r.title,body:r.body,
+ likes:(r.likes||0)+(DB.liked[id]?1:0),views:r.views||0,mine:DB.myIds.includes(id),
+ cmts:(cmts||[]).filter(c=>c.post_id===r.id).map(c=>({n:c.author,e:"🌙",x:c.body,t:Date.parse(c.created_at)||Date.now()}))}}
+function mapErrand(r){const id="c"+r.id;return{id,cloud:true,type:r.type,from:r.from_addr,to:r.to_addr,
+ desc:r.descr||"无特殊要求",fee:Number(r.fee)||0,t:Date.parse(r.created_at)||Date.now(),
+ status:DB.taken[id]?"已接单":r.status,name:r.author,mine:DB.myIds.includes(id)||!!DB.taken[id]}}
+function mapLove(r){const id="c"+r.id;return{id,cloud:true,x:r.body,to:r.to_who||"给有缘人",
+ likes:(r.likes||0)+(DB.loveLiked[id]?1:0),c:LOVE_CS[r.id%LOVE_CS.length]}}
+function mapLost(r){return{id:"c"+r.id,cloud:true,kind:r.kind,title:r.title,where:r.place,
+ t:Date.parse(r.created_at)||Date.now(),desc:r.descr||"请联系发布者",name:r.author}}
+function mapGoods(r){return{id:"c"+r.id,cloud:true,title:r.title,price:Number(r.price)||0,cond:r.cond,
+ campus:r.campus,emoji:"🎁",name:r.author,t:Date.parse(r.created_at)||Date.now()}}
+function mergeCloud(key,items){DB[key]=[...items,...(DB[key]||[]).filter(x=>!x.cloud)]}
+async function loadCloud(){try{
+ const q="?select=*&order=created_at.desc&limit=200";
+ const[posts,cmts,errands,loves,lost,goods]=await Promise.all([
+  sb("forum_posts"+q),sb("forum_comments?select=*&order=created_at.asc&limit=500"),
+  sb("forum_errands"+q),sb("forum_loves"+q),sb("forum_lost"+q),sb("forum_goods"+q)]);
+ mergeCloud("posts",posts.map(r=>mapPost(r,cmts)));
+ mergeCloud("errands",errands.map(mapErrand));
+ mergeCloud("loves",loves.map(mapLove));
+ mergeCloud("lost",lost.map(mapLost));
+ mergeCloud("goods",goods.map(mapGoods));
+ cloudOk=true;ui._scrollTop=false;render();
+}catch(e){cloudOk=false}}
+async function cloudInsert(table,row,mapFn,key){try{const r=await sbInsert(table,row);
+ if(!r)throw new Error("empty");const item=mapFn(r);DB.myIds.push(item.id);
+ DB[key].unshift(item);save();return true}catch(e){return false}}
 let ui={tab:"home",cat:"全部",campus:"全部",q:"",sort:"hot",postId:null,errType:"全部",form:{}};
 function ago(t){const d=Date.now()-t;if(d<6e4)return"刚刚";if(d<H)return Math.floor(d/6e4)+"分钟前";if(d<24*H)return Math.floor(d/H)+"小时前";return Math.floor(d/24/H)+"天前"}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2100)}
@@ -213,7 +257,7 @@ function vHome(){const ps=filteredPosts();const hot=[...DB.posts].sort((a,b)=>b.
  <div class="sec"><h3>${ui.cat==="全部"?"最新动态":ui.cat}</h3><small>${ps.length} 条</small>
  <button class="more" onclick="ui.sort=ui.sort==='hot'?'new':'hot';render()">${ui.sort==="hot"?"🔥 热门优先":"🕐 最新优先"}</button></div>
  ${ps.length?ps.map(postCard).join(""):`<div class="empty"><i>🌙</i>这里还静悄悄的<br>来发第一条吧</div>`}
- <p class="note">演示数据保存在本机浏览器 · 正式版将接入云端，同学们发的内容全校可见</p>`}
+ <p class="note">${cloudOk?"☁️ 云端已连接 · 同学们发的内容全校可见":"演示数据保存在本机浏览器 · 云端连接后全校可见"}</p>`}
 function vHot(){const hot=[...DB.posts].sort((a,b)=>b.likes+b.cmts.length*8-(a.likes+a.cmts.length*8)).slice(0,10);
  return `<button class="back" onclick="go('home')">‹ 返回</button>
  <section class="hero"><h2>🏆 今日热榜 TOP10</h2><p>校园新鲜事 · 每日更新。点赞和评论都会让帖子往上爬。</p></section>
@@ -327,7 +371,7 @@ function vMe(){const mine=DB.posts.filter(p=>p.mine),saved=DB.posts.filter(p=>DB
  <a onclick="go('stall')">🍗 小雨炸鸡爪 · 摊位专区<span>›</span></a>
  <a onclick="renameMe()">✏️ 修改昵称<span>›</span></a>
  </div>
- <p class="note">师大夜话 · 演示版<br>正式版将开通校园认证、第二身份与私信</p>`}
+ <p class="note">师大夜话 · 云端版<br>正式版将开通校园认证、第二身份与私信</p>`}
 function vMyPosts(){const mine=DB.posts.filter(p=>p.mine);
  return `<button class="back" onclick="go('me')">‹ 返回</button><div class="sec"><h3>我的帖子</h3></div>
  ${mine.length?mine.map(postCard).join(""):`<div class="empty"><i>📝</i>还没发过帖子<br><br><button class="btn sm" onclick="go('publish')">去发一条</button></div>`}`}
@@ -352,39 +396,51 @@ function sharePost(id){const url=location.origin+location.pathname+"#/post/"+id;
  if(navigator.share)navigator.share({title:"师大夜话",url}).catch(()=>{});
  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("链接已复制，发给同学吧"));
  else toast("复制浏览器地址分享给同学")}
-function addCmt(id){const v=$("#cmtIn").value.trim();if(!v)return toast("先写点什么");
- const p=DB.posts.find(x=>x.id===id);p.cmts.push({n:DB.me.name,e:DB.me.emoji,x:v,t:Date.now()});save();render();toast("评论成功 💬")}
+async function addCmt(id){const v=$("#cmtIn").value.trim();if(!v)return toast("先写点什么");
+ const p=DB.posts.find(x=>x.id===id);if(!p)return;
+ if(p.cloud){try{await sbInsert("forum_comments",{post_id:Number(id.slice(1)),author:DB.me.name,body:v.slice(0,300)})}
+  catch(e){toast("云端没连上，评论先存本机")}}
+ p.cmts.push({n:DB.me.name,e:DB.me.emoji,x:v,t:Date.now()});save();render();toast("评论成功 💬")}
 function segPick(el){[...el.parentNode.children].forEach(b=>b.classList.remove("on"));el.classList.add("on")}
-function pubPost(){const title=$("#ptitle").value.trim(),body=$("#pbody").value.trim();
+async function pubPost(){const title=$("#ptitle").value.trim(),body=$("#pbody").value.trim();
  if(!title)return toast("标题不能为空");if(!body)return toast("写点内容吧");
- const anon=ui.form.anon;
- DB.posts.unshift({id:"p"+Date.now(),cat:ui.form.cat||"日常",campus:ui.form.campus||"裕华",name:anon?"匿名同学":DB.me.name,emoji:anon?"🎭":DB.me.emoji,t:Date.now(),title,body,likes:0,views:1,cmts:[],mine:true});
- ui.form={};ui.cat="全部";save();go("home");toast("发布成功 🎉")}
+ const anon=!!ui.form.anon,cat=ui.form.cat||"日常",campus=ui.form.campus||"裕华";
+ const ok=await cloudInsert("forum_posts",{cat,campus,author:anon?"匿名同学":DB.me.name,anon,
+  title:title.slice(0,80),body:body.slice(0,2000)},r=>mapPost(r,[]),"posts");
+ if(!ok)DB.posts.unshift({id:"p"+Date.now(),cat,campus,name:anon?"匿名同学":DB.me.name,emoji:anon?"🎭":DB.me.emoji,t:Date.now(),title,body,likes:0,views:1,cmts:[],mine:true});
+ ui.form={};ui.cat="全部";save();go("home");toast(ok?"发布成功 🎉 全校可见":"云端没连上，先存本机")}
 function takeErrand(id){const e=DB.errands.find(x=>x.id===id);if(!e||e.status!=="待接单")return;
- e.status="已接单";e.mine=true;DB.msgs.unshift({id:"m"+Date.now(),e:"🛵",x:"你已接单："+esc(e.from)+" → "+esc(e.to)+"，佣金 ¥"+e.fee.toFixed(2),t:Date.now(),read:false});
+ e.status="已接单";e.mine=true;DB.taken[id]=true;DB.msgs.unshift({id:"m"+Date.now(),e:"🛵",x:"你已接单："+esc(e.from)+" → "+esc(e.to)+"，佣金 ¥"+e.fee.toFixed(2),t:Date.now(),read:false});
  save();ui._scrollTop=false;render();toast("抢单成功，路上注意安全 🛵")}
-function pubErrand(){const from=$("#efrom").value.trim(),to=$("#eto").value.trim(),desc=$("#edesc").value.trim(),fee=parseFloat($("#efee").value);
+async function pubErrand(){const from=$("#efrom").value.trim(),to=$("#eto").value.trim(),desc=$("#edesc").value.trim(),fee=parseFloat($("#efee").value);
  if(!from||!to)return toast("取送信息要填全");if(!(fee>=0))return toast("填一下悬赏佣金");
- DB.errands.unshift({id:"e"+Date.now(),type:ui.form.type||"代取",from,to,desc:desc||"无特殊要求",fee,t:Date.now(),status:"待接单",name:DB.me.name,mine:true});
- ui.form={};save();go("errand");toast("已发布，等同学接单 🛵")}
+ const type=ui.form.type||"代取";
+ const ok=await cloudInsert("forum_errands",{type,from_addr:from,to_addr:to,descr:desc,fee,author:DB.me.name},mapErrand,"errands");
+ if(!ok)DB.errands.unshift({id:"e"+Date.now(),type,from,to,desc:desc||"无特殊要求",fee,t:Date.now(),status:"待接单",name:DB.me.name,mine:true});
+ ui.form={};save();go("errand");toast(ok?"已发布，等同学接单 🛵":"云端没连上，先存本机")}
 function likeLove(id){const l=DB.loves.find(x=>x.id===id);DB.loveLiked[id]=!DB.loveLiked[id];l.likes+=DB.loveLiked[id]?1:-1;save();ui._scrollTop=false;render()}
-function pubLove(){const x=$("#loveIn").value.trim(),to=$("#loveTo").value.trim()||"给有缘人";
+async function pubLove(){const x=$("#loveIn").value.trim(),to=$("#loveTo").value.trim()||"给有缘人";
  if(!x)return toast("写一句心里话吧");
- const cs=["#3a2340","#23304a","#402a1e","#1e3a34","#3a1e2e"];
- DB.loves.unshift({id:"l"+Date.now(),x,to,likes:0,c:cs[Math.floor(Math.random()*cs.length)]});save();render();toast("已贴到表白墙 💌")}
-function pubLost(){const title=$("#ltitle").value.trim(),where=$("#lwhere").value.trim(),desc=$("#ldesc").value.trim();
+ const ok=await cloudInsert("forum_loves",{body:x.slice(0,200),to_who:to},mapLove,"loves");
+ if(!ok)DB.loves.unshift({id:"l"+Date.now(),x,to,likes:0,c:LOVE_CS[Math.floor(Math.random()*LOVE_CS.length)]});
+ save();render();toast(ok?"已贴到表白墙 💌":"云端没连上，先存本机")}
+async function pubLost(){const title=$("#ltitle").value.trim(),where=$("#lwhere").value.trim(),desc=$("#ldesc").value.trim();
  if(!title||!where)return toast("物品和地点要填");
- DB.lost.unshift({id:"s"+Date.now(),kind:ui.form.kind||"寻物",title,where,t:Date.now(),desc:desc||"请联系发布者",name:DB.me.name});
- ui.form={};save();go("lost");toast("发布成功，希望早点物归原主 🔑")}
-function pubGoods(){const title=$("#gtitle").value.trim(),price=parseFloat($("#gprice").value);
+ const kind=ui.form.kind||"寻物";
+ const ok=await cloudInsert("forum_lost",{kind,title,place:where,descr:desc,author:DB.me.name},mapLost,"lost");
+ if(!ok)DB.lost.unshift({id:"s"+Date.now(),kind,title,where,t:Date.now(),desc:desc||"请联系发布者",name:DB.me.name});
+ ui.form={};save();go("lost");toast(ok?"发布成功，希望早点物归原主 🔑":"云端没连上，先存本机")}
+async function pubGoods(){const title=$("#gtitle").value.trim(),price=parseFloat($("#gprice").value);
  if(!title)return toast("填一下物品名称");if(!(price>=0))return toast("填一下价格");
  const cond=$("#gcond .on").textContent,campus=$("#gcampus .on").textContent.replace("校区","");
- DB.goods.unshift({id:"g"+Date.now(),title,price,cond,campus,emoji:"🎁",name:DB.me.name,t:Date.now()});save();go("goods");toast("上架成功 🛍️")}
+ const ok=await cloudInsert("forum_goods",{title,price,cond,campus,author:DB.me.name},mapGoods,"goods");
+ if(!ok)DB.goods.unshift({id:"g"+Date.now(),title,price,cond,campus,emoji:"🎁",name:DB.me.name,t:Date.now()});
+ save();go("goods");toast(ok?"上架成功 🛍️":"云端没连上，先存本机")}
 function readMsg(id){const m=DB.msgs.find(x=>x.id===id);if(m)m.read=true;save();ui._scrollTop=false;render()}
 function renameMe(){const n=prompt("新昵称（1-10个字）",DB.me.name);if(!n)return;
  const v=n.trim().slice(0,10);if(!v)return;DB.me.name=v;save();render();toast("昵称已更新")}
 function route(){const h=location.hash.replace(/^#\/?/,"");const parts=h.split("/");const tab=parts[0],arg=parts[1];
  if(tab==="post"&&arg){ui.postId=arg;ui.tab="post"}else if(VIEWS[tab])ui.tab=tab;else ui.tab="home";render()}
 window.addEventListener("hashchange",()=>{const h=location.hash.replace(/^#\/?/,"");if(h!==ui.tab&&h.indexOf("post/")!==0)route()});
-route();
+route();loadCloud();
 </script></body></html>
