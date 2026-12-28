@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#203241">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>暮游师大 · 裕华校区开放世界</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="city.css">
+<link rel="stylesheet" href="season.css">
+</head>
+<body>
+<main id="app" class="lobby">
+  <canvas id="scene" aria-label="河北师范大学裕华校区 3D 漫游"></canvas>
+  <div id="vignette"></div>
+<canvas id="weather" hidden></canvas>
+<div id="lobby">
+  <div id="lTint"></div>
+  <button id="profile" class="whitePane" aria-label="修改昵称">
+    <svg viewBox="0 0 64 64" class="profileArt">
+      <circle cx="32" cy="32" r="32" fill="#ffd170"/>
+      <path fill="#2a82eb" d="M5 64Q9 48 27 47H40Q55 48 61 64"/>
+      <path fill="#f9f4de" d="M19 48L32 64 45 48 38 44H26"/>
+      <path fill="#ffce9f" d="M27 43H37V52Q32 56 27 52"/>
+      <ellipse cx="32" cy="29" rx="17" ry="20" fill="#ffdbb7"/>
+      <path d="M15 33Q8 26 13 14Q18 3 31 7Q48 3 53 19L49 34 42 23 38 28 30 19 26 25 22 21Z" fill="#37293b"/>
+      <path d="M12 20Q13 6 30 5T51 18Q29 11 12 20" fill="#1373d6"/>
+      <path d="M8 23Q17 13 38 16L48 20Q23 17 8 23" fill="#1651a5"/>
+      <g fill="#2f2632"><ellipse cx="25" cy="32" rx="1.75" ry="2.6"/><ellipse cx="39" cy="32" rx="1.75" ry="2.6"/></g>
+      <path d="M28 39Q32 43 36 39" stroke="#cb6946" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <span class="who"><b id="nickname"></b><small><em id="level"></em><i><i id="xp"></i></i></small></span>
+    <span data-icon="edit"></span>
+  </button>
+  <div id="lTop">
+    <span class="cash whitePane" data-cash></span>
+    <button id="jukebox" class="tile whitePane" aria-label="音乐"><i data-icon="music"></i></button>
+    <button id="mail" class="tile whitePane" aria-label="公告"><i data-icon="news"></i><span class="dot" id="msgDot"></span></button>
+    <button id="bagLobby" class="tile whitePane"><i data-icon="pack"></i>背包</button>
+    <button id="lPrefs" class="tile whitePane"><i data-icon="settings"></i>设置</button>
+  </div>
+  <button class="whitePane" id="medals"></button>
+  <div class="branding"><div class="univer">河北师范大学　·　裕华校区</div><div class="logo"><strong>暮游</strong><strong>师大</strong></div><div class="strand"><i></i>校园开放世界<i></i></div></div>
+  <div id="lButtons">
+    <button id="lShop" class="menuCard"><i data-icon="shop"></i><b>商店</b><span class="dot" id="shopDot"></span></button>
+    <button id="logDay" class="menuCard"><i data-icon="calendar"></i><b>签到</b><span class="dot" id="dayDot"></span></button>
+    <button id="ranking" class="menuCard"><i data-icon="cup"></i><b>排行</b></button>
+    <button id="friends" class="menuCard"><i data-icon="people"></i><b>好友</b></button>
+  </div>
+  <button id="gifts"><span class="dot" id="giftDot"></span><small>新生见面礼</small><b>七日福利</b><em>第 7 天领兰博基尼</em><img alt=""></button>
+  <button id="wardrobe" class="whitePane"><i id="wardArt"></i><span><small>我的穿搭</small><b id="outfitName"></b><em id="outfitTier"></em></span><i data-icon="go"></i></button>
+  <div id="spinHint"><i data-icon="spin"></i>拖动旋转角色</div>
+  <button id="startGame">开始游戏<i data-icon="go"></i></button>
+</div>
+  <div id="cinema" hidden><canvas id="effects"></canvas><div id="lookText"><em id="tierTag"></em><h1 id="lookName"></h1><p id="lookLine"></p></div><div id="lookBuy"></div><button class="whitePane" id="leaveTry">退出试穿</button><div id="arrows"><button id="lookPrev">‹</button><button id="lookNext">›</button></div></div>
+  <div id="hud">
+    <div id="loc">
+      <button id="map" aria-label="打开校园地图">
+        <canvas id="radar" width="320" height="320"></canvas><span class="north">N</span>
+        <span class="fold"><svg viewBox="0 0 24 24"><path d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2zM9 3v16m6-14v16"/></svg></span>
+      </button>
+      <button id="place"><span id="placename">四方广场</span><small id="count">校园足迹　01 / 12</small></button>
+    </div>
+    <div id="tools">
+      <button id="phone" data-icon="phone" aria-label="手机"></button>
+      <button id="bagPlay" data-icon="pack" aria-label="背包"></button>
+      <button id="photo" aria-label="取景模式"><svg viewBox="0 0 24 24"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2Z"/><circle cx="12" cy="13" r="4.1"/></svg></button>
+      <button id="settings" aria-label="游戏设置"><svg viewBox="0 0 24 24"><path d="M10 2h4l.6 2.3 2 .9 2.2-1.1 2.8 3-1.3 2.1.8 1.9 2.1.8-.3 3.5-2.4.5-1.1 1.8.9 2-3.4 2.2-1.8-1.6-2 .5-.8 2.1H9l-.6-2.4-2.1-.9-2 1L1.7 17l1.4-2-.6-2.1L.6 12l.7-3.6 2.2-.2L5 6.4l-.6-2L7.9 3l1 1.2Z" transform="translate(1.2 0.9) scale(.9)"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+    </div>
+    <div id="stick" role="application" aria-label="虚拟摇杆">
+      <div class="arcs"><i></i><i></i><i></i><i></i></div><span id="nub"></span>
+    </div>
+    <div id="actions">
+      <button id="run" class="action" aria-label="跑步">
+        <svg viewBox="0 0 40 40" class="person"><circle cx="27" cy="6" r="4"/><path d="M10 17l5-7 8 2 5 7 7-3M22 13l-6 10 9 4 3 10M16 23l-5 8-9-1"/></svg><span>跑步</span>
+      </button>
+      <button id="jump" class="action" aria-label="跳跃">
+        <svg viewBox="0 0 40 40" class="person"><circle cx="22" cy="7" r="4"/><path d="M5 17l9 1 8-5 8-3 3-8M22 14l-4 10 10-2 4 9M18 24l-5 8-10 3"/></svg><span>跳跃</span>
+      </button>
+    </div>
+    <div id="chats"></div>
+    <div id="status"><span data-cash class="cash"></span><span id="clock"></span></div>
+    <button id="job"><b id="questTitle"></b><span id="questPlace"></span></button>
+    <output id="fps" hidden></output>
+    <div id="vitals"><span>体力 <i><u id="energy"></u></i><b id="energyN"></b></span><span>饱腹 <i><u id="meal"></u></i><b id="mealN"></b></span></div>
+    <div id="stars" hidden><span id="starLine"></span><i id="cool"></i></div>
+    <div id="pointer" hidden><i id="needle"></i><b id="metres"></b></div>
+    <div id="offer" hidden><button id="later" aria-label="暂不接取">×</button><strong id="offerTitle"></strong><b id="offerText"></b><p id="offerDesc"></p><button id="accept" class="orange">接受任务</button></div>
+    <button id="special" hidden class="blue"></button>
+    <button id="interact" hidden class="orange"></button>
+    <button id="attack" class="action"><i data-icon="attack"></i>攻击</button>
+    <button id="ride" class="action" hidden><i data-icon="bike"></i><span id="rideText">上车</span></button>
+    <button id="brake" class="action" hidden><i data-icon="brake"></i>刹车</button>
+    <div id="legs"><button class="action" id="leftLeg"><i data-icon="foot"></i>左腿</button><button class="action" id="rightLeg"><i data-icon="foot"></i>右腿</button></div>
+    <div id="raceTime" hidden></div><div id="speed" hidden></div>
+    <div id="door"></div>
+  </div>
+  <div id="photoControls"><button id="upPhoto">＋</button><button id="downPhoto">−</button><button id="shoot">拍照保存</button><label><input id="withPlayer" type="checkbox">显示角色</label><div id="photoFile" hidden><a id="photoLink" rel="noopener">打开原图</a></div></div>
+  <button id="exitphoto">退出取景</button>
+  <div id="toast" role="status"></div>
+  <section id="panel" hidden>
+    <div id="mapview" class="sheet" hidden>
+      <header><h2>校园地图</h2><span id="visited"></span><button class="close" aria-label="关闭地图">×</button></header>
+      <div id="atlas">
+        <div id="terrain"><canvas id="plan"></canvas><div id="pins"></div>
+          <div id="zoom"><button id="plus">＋</button><button id="minus">−</button><button id="center" data-icon="loc"></button></div>
+          <span id="compass">▲<br>N</span>
+        </div>
+        <div id="directory"><input id="search" placeholder="搜索楼名或地点" maxlength="26"><div id="places" class="scroll"></div></div>
+      </div>
+      <footer><b id="selectedPlace"></b><button id="navigate" class="blue">指引</button><button id="travel" class="orange">前往</button></footer>
+    </div>
+    <div id="shopview" class="sheet" hidden><header><h2 id="shopHead"></h2><span class="cash" data-cash></span><button class="close" aria-label="关闭商店">×</button></header><div id="tabs"></div><div class="scroll"><div id="products"></div></div></div>
+    <div id="feature" class="sheet" hidden><header><h2 id="headline"></h2><button class="close" aria-label="关闭页面">×</button></header><div id="content" class="scroll"></div></div>
+    <div id="phoneSheet" class="sheet" hidden><div id="mobileContent"></div></div>
+    <div id="missions" class="sheet" hidden><header><h2>校园任务</h2><span id="done"></span><button class="close" aria-label="关闭任务">×</button></header><div id="requests" class="scroll"></div></div>
+    <div id="personal" class="sheet" hidden><header><h2>修改昵称</h2><button class="close">×</button></header><form id="edit"><input id="newName" maxlength="10" required placeholder="输入昵称"><button class="blue">确认</button></form></div>
+    <div id="caught" class="sheet" hidden><div class="badge" data-icon="shield"></div><h2>被保安抓到了</h2><p id="penalty"></p><button id="again" class="orange">回到小摊重新开始</button></div>
+    <div id="prefs" class="sheet" hidden>
+      <header><h2>漫游设置</h2><button class="close" aria-label="关闭设置">×</button></header>
+      <div class="row"><label>背景音乐</label><button class="switch" id="bgm"></button><select id="chooseSong"></select></div>
+      <div class="row"><label>环境音效与角色语音</label><button class="switch" id="soundSwitch"></button></div>
+      <div class="row"><label>画质</label><div class="seg" id="quality"><button>流畅</button><button>自适应</button><button>超清</button></div></div>
+      <div class="row"><label>实时帧率</label><button id="measureFrames">显示帧率</button></div>
+      <div class="row"><label for="sensitivity">视角灵敏度</label><input id="sensitivity" type="range" min="40" max="180" value="95"></div>
+      <div class="row"><label>跑步方式</label><div class="seg" id="runmode"><button>点按切换</button><button>按住跑步</button></div></div>
+      <div class="row"><label>视角距离</label><div class="seg" id="distance"><button>近景</button><button>标准</button><button>远景</button></div></div>
+      <div class="row"><label for="skyType">天气</label><select id="skyType"><option value="-1">随机变化</option><option value="0">晴</option><option value="1">多云</option><option value="2">雨</option><option value="3">雪</option><option value="4">雾</option></select><label for="hourSet">时间</label><input id="hourSet" type="range" min="0" max="1439"><b id="hourText"></b></div>
+      <div class="row" id="options"><button id="fs">全屏</button><button id="reset">回到大厅</button><button id="home">回到小摊</button></div>
+      <div class="directions">摇杆移动 · 滑动转向 · 点击小地图传送<br>键盘 WASD 移动　Shift 跑步　空格跳跃　M 地图　左键攻击　F 上下车　T 手机　R 互动　C 活动　J / K 迈腿</div>
+    </div>
+  </section>
+  <div id="load"><div class="loadtext"><div class="pre">河 北 师 范 大 学　 /　裕 华 校 区</div><h1>暮游师大</h1><div class="progress"><div id="bar"></div></div><p id="state">正在铺设校园小路…</p><button hidden id="retry" onclick="location.reload()">重新载入</button></div></div>
+</main>
+<script>
+var H = { version: '3.0' };
+H.fail=function(m){Object.assign(document.querySelector('#load').style,{display:'grid',opacity:1,pointerEvents:'auto'}); document.querySelector('#state').textContent=m;document.querySelector('#retry').hidden=false;H.failed=true};
+window.addEventListener('error',function(e){if(!H.failed)H.fail('载入中断 · '+(e.message||'请检查文件是否齐全'))});
+</script>
+<script src="assets/show-data.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/nature.js"></script>
+<script src="js/architecture.js"></script>
+<script src="js/campus.js"></script>
+<script src="js/student.js"></script>
+<script src="js/software.js"></script>
+<script src="assets/sign.js"></script>
+<script src="js/market.js"></script>
+<script src="js/city.js"></script>
+<script src="js/people.js"></script>
+<script src="js/collection.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/garage.js"></script>
+<script src="js/errands.js"></script>
+<script src="js/life.js"></script>
+<script src="js/secrets.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/season.js"></script>
+<script src="js/play.js"></script>
+
+</body>
+</html>
