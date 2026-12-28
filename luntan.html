@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>师大夜话 · 河北师范大学校园论坛</title>
+<meta name="description" content="河北师范大学校园论坛：日常、表白墙、失物招领、二手、互助跑腿、夜市摊位">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b1020;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--tx:#f4efe6;--mut:#a8aec4;--dim:#6f7692;--amber:#ffb84d;--amber2:#ff8a3d;--rose:#ff7a9c;--teal:#4fe3c1;--vio:#9a8cff;--r:18px}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(900px 500px at 85% -5%,rgba(255,138,61,.22),transparent 60%),radial-gradient(800px 600px at -10% 30%,rgba(90,110,255,.18),transparent 60%),linear-gradient(180deg,#0d1328,#0b1020 40%,#090d1a);min-height:100vh}
+#app{max-width:520px;margin:0 auto;padding:0 14px 96px;position:relative}
+header{position:sticky;top:0;z-index:30;margin:0 -14px;padding:14px 16px 10px;background:linear-gradient(180deg,rgba(11,16,32,.92),rgba(11,16,32,.75) 70%,transparent);backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--amber),var(--amber2) 55%,#e85d75);display:grid;place-items:center;font-size:20px;box-shadow:0 8px 24px rgba(255,138,61,.35)}
+.brand h1{font-family:"Songti SC","STSong",serif;font-size:21px;letter-spacing:.14em;margin:0}
+.brand small{color:var(--mut);font-size:11px;letter-spacing:.08em}
+.campus{margin-left:auto;display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.campus button{border:0;background:transparent;color:var(--mut);padding:5px 11px;border-radius:999px;font-size:12px;cursor:pointer}
+.campus button.on{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#2a1600;font-weight:700}
+.search{margin-top:11px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 15px}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--tx);font-size:14px}
+.search input::placeholder{color:var(--dim)}
+.hero{margin-top:6px;border-radius:24px;padding:20px 18px;position:relative;overflow:hidden;background:linear-gradient(120deg,rgba(255,138,61,.28),rgba(232,93,117,.16) 45%,rgba(90,110,255,.2));border:1px solid rgba(255,184,77,.25)}
+.hero:after{content:"🌙";position:absolute;right:14px;top:8px;font-size:52px;opacity:.9;filter:drop-shadow(0 6px 18px rgba(255,184,77,.5))}
+.hero h2{font-family:"Songti SC",serif;margin:0 0 6px;font-size:23px;letter-spacing:.06em}
+.hero p{margin:0;color:#e8e2d4;font-size:13px;line-height:1.6;max-width:78%}
+.hero .stats{display:flex;gap:16px;margin-top:13px;font-size:12px;color:var(--mut)}
+.hero .stats b{color:var(--amber);font-size:16px;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 4px 11px;text-align:center;cursor:pointer;transition:.15s;color:var(--tx)}
+.tile:active{transform:scale(.96)}
+.tile i{font-style:normal;font-size:23px;display:block;margin-bottom:5px}
+.tile span{font-size:12px;color:#e8e2d4}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#2a1600;font-weight:700;border-color:transparent}
+.sec{display:flex;align-items:baseline;gap:8px;margin:18px 2px 10px}
+.sec h3{margin:0;font-family:"Songti SC",serif;font-size:17px;letter-spacing:.08em}
+.sec small{color:var(--dim);font-size:11px}
+.sec .more{margin-left:auto;color:var(--amber);font-size:12px;cursor:pointer;background:none;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:11px;backdrop-filter:blur(6px)}
+.post{cursor:pointer}
+.phead{display:flex;align-items:center;gap:9px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none;border:1px solid rgba(255,255,255,.18)}
+.pname{font-size:14px;font-weight:600}
+.pmeta{font-size:11px;color:var(--dim);margin-top:1px}
+.tag{margin-left:auto;flex:none;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,184,77,.14);color:var(--amber);border:1px solid rgba(255,184,77,.3)}
+.tag.rose{background:rgba(255,122,156,.13);color:var(--rose);border-color:rgba(255,122,156,.3)}
+.tag.teal{background:rgba(79,227,193,.12);color:var(--teal);border-color:rgba(79,227,193,.3)}
+.tag.vio{background:rgba(154,140,255,.13);color:var(--vio);border-color:rgba(154,140,255,.3)}
+.ptitle{font-size:16px;font-weight:700;line-height:1.45;margin:10px 0 5px}
+.pbody{font-size:14px;line-height:1.65;color:#d9dcea;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pbody.full{display:block}
+.pacts{display:flex;gap:18px;margin-top:12px;color:var(--mut);font-size:13px}
+.pacts button{background:none;border:0;color:inherit;font-size:13px;cursor:pointer;padding:2px 0;display:flex;gap:5px;align-items:center}
+.pacts button.liked{color:var(--rose)}
+.pacts button.saved{color:var(--amber)}
+.hotrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.hotrow:last-child{border:0}
+.rank{font-family:"Songti SC",serif;font-size:20px;font-weight:800;width:26px;flex:none;color:var(--dim)}
+.rank.r1{color:#ffd24d}.rank.r2{color:#e8e8f2}.rank.r3{color:#ffab7a}
+.hotrow .ht{font-size:14.5px;font-weight:600;line-height:1.45}
+.hotrow .hm{font-size:11.5px;color:var(--dim);margin-top:3px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);z-index:40;display:flex;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(10,14,28,.88);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;color:var(--dim);font-size:11px;cursor:pointer;padding:4px 0;position:relative}
+nav button i{font-style:normal;font-size:21px;display:block;margin-bottom:2px}
+nav button.on{color:var(--amber)}
+nav .fab{flex:none;width:54px;height:54px;margin:0 6px 8px;border-radius:50%;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#2a1600;font-size:27px;font-weight:300;box-shadow:0 10px 26px rgba(255,138,61,.45);display:grid;place-items:center;padding:0}
+.badge{position:absolute;top:0;right:calc(50% - 20px);background:#ff4d6d;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:999px;display:grid;place-items:center;padding:0 4px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--amber),var(--amber2));color:#2a1600}
+.btn.ghost{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 16px;font-size:13px;border-radius:999px}
+.btn:disabled{opacity:.45}
+label.f{display:block;font-size:13px;color:var(--mut);margin:14px 2px 7px}
+input.in,textarea.in{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:13px;color:var(--tx);padding:12px 13px;font-size:14.5px;outline:0;font-family:inherit}
+textarea.in{min-height:104px;resize:vertical;line-height:1.6}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:8px 15px;font-size:13px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--amber),var(--amber2));color:#2a1600;font-weight:700;border-color:transparent}
+.switch{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:14px}
+.sw{width:46px;height:27px;border-radius:999px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw:after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.sw.on{background:var(--amber2)}.sw.on:after{left:22px}
+.back{background:none;border:0;color:var(--amber);font-size:14px;cursor:pointer;padding:8px 0}
+.cmt{display:flex;gap:9px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.cmt:last-child{border:0}
+.cmt .cb{flex:1}.cmt .cn{font-size:13px;font-weight:600}.cmt .ct{font-size:11px;color:var(--dim);margin-left:6px}
+.cmt .cx{font-size:14px;line-height:1.6;color:#d9dcea;margin-top:3px}
+.cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);z-index:41;display:flex;gap:9px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,14,28,.92);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.cbar input{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;color:var(--tx);padding:11px 16px;outline:0;font-size:14px}
+.empty{text-align:center;color:var(--dim);padding:44px 20px;font-size:14px;line-height:1.8}
+.empty i{font-style:normal;font-size:40px;display:block;margin-bottom:8px}
+.price{color:var(--amber);font-weight:800;font-size:17px}
+.route{display:flex;gap:9px;align-items:flex-start;margin-top:10px;font-size:13.5px;line-height:1.55;color:#d9dcea}
+.dot{flex:none;width:19px;height:19px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:1px}
+.dot.a{background:rgba(79,227,193,.18);color:var(--teal)}.dot.b{background:rgba(255,122,156,.18);color:var(--rose)}
+.msg{display:flex;gap:11px;padding:14px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer}
+.msg .mb{flex:1;min-width:0}
+.msg .mt{font-size:14px;line-height:1.55}
+.msg .mm{font-size:11.5px;color:var(--dim);margin-top:3px}
+.unread{width:8px;height:8px;border-radius:50%;background:#ff4d6d;flex:none;margin-top:6px}
+.profile{text-align:center;padding:24px 16px 18px}
+.profile .av{width:74px;height:74px;font-size:34px;margin:0 auto 10px;background:linear-gradient(135deg,rgba(255,184,77,.35),rgba(232,93,117,.3))}
+.profile h3{margin:0;font-size:19px}
+.profile p{color:var(--mut);font-size:12.5px;margin:5px 0 0}
+.pstats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px}
+.pstats div b{font-size:18px;display:block;color:var(--amber)}
+.pstats div span{font-size:11.5px;color:var(--mut)}
+.menu{padding:4px 15px}
+.menu a{display:flex;align-items:center;gap:11px;padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--tx);text-decoration:none;font-size:14.5px;cursor:pointer}
+.menu a:last-child{border:0}
+.menu a span{margin-left:auto;color:var(--dim)}
+.stall{background:linear-gradient(135deg,rgba(255,138,61,.24),rgba(232,93,117,.13) 55%,rgba(255,184,77,.1));border:1px solid rgba(255,184,77,.35);border-radius:24px;padding:20px 18px}
+.stall h3{font-family:"Songti SC",serif;font-size:22px;margin:0 0 5px;letter-spacing:.05em}
+.stall p{color:#eadfc8;font-size:13px;line-height:1.65;margin:0}
+.menurow{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px dashed rgba(255,255,255,.1);font-size:14px}
+.menurow:last-child{border:0}.menurow b{color:var(--amber)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);background:rgba(28,34,58,.95);border:1px solid rgba(255,184,77,.4);color:var(--tx);padding:11px 20px;border-radius:999px;font-size:13.5px;z-index:60;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.note{font-size:11.5px;color:var(--dim);line-height:1.7;text-align:center;padding:14px 24px}
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.love{border-radius:18px;padding:16px 14px;min-height:132px;display:flex;flex-direction:column;border:1px solid var(--line)}
+.love p{font-family:"Songti SC",serif;font-size:15px;line-height:1.7;margin:0;flex:1}
+.love .lm{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11.5px;color:rgba(255,255,255,.75)}
+.love button{background:none;border:0;color:inherit;font-size:13px;cursor:pointer}
+</style></head>
+<body><div id="app"></div>
+<nav id="nav"></nav><div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["日常","收书","出书","拼车","二手","吐槽","失物","表白","话题"];
+const AVC=["linear-gradient(135deg,#ffb84d,#ff8a3d)","linear-gradient(135deg,#ff7a9c,#c86bff)","linear-gradient(135deg,#4fe3c1,#3d9bff)","linear-gradient(135deg,#9a8cff,#5a6eff)","linear-gradient(135deg,#ffd24d,#ff7a9c)","linear-gradient(135deg,#7ae0a3,#2fbf9b)"];
+const now=Date.now(), H=36e5;
+const SEED={
+ posts:[
+  {id:"p1",cat:"日常",campus:"裕华",name:"不想考高数的钢铁侠",emoji:"🦸",t:now-14*H,title:"祝大家期末都！不！挂！科！",body:"复习到凌晨两点，崇实楼的灯还亮着一半。把这份好运传下去，刷到的都过过过。顺便问一句，图书馆四楼还有座吗？",likes:208,views:3120,cmts:[{n:"夜猫子本猫",e:"🦉",x:"接接接！高数我跟你拼了",t:now-13*H},{n:"裕华小太阳",e:"🌞",x:"四楼靠窗还有两个座，速来",t:now-12*H}]},
+  {id:"p2",cat:"吐槽",campus:"裕华",name:"暖",emoji:"🐱",t:now-7*H,title:"崇实9上一个洗衣服的哥们，你的素质真是大大滴好",body:"我衣服一个盒子放不下，你就把我衣服叠好，让他们玩叠罗汉。你真是这个👍👍👍啊兄弟，我拿了，太性情了（一般情况下，盒子放不下了，衣服就会被……）",likes:96,views:1840,cmts:[{n:"洗衣房常客",e:"🧺",x:"这哥们是真讲究人",t:now-6*H}]},
+  {id:"p3",cat:"日常",campus:"裕华",name:"你扎啤吧",emoji:"🍺",t:now-2*H,title:"新壁纸，自己拍的",body:"昨晚在西门夜市拍的，烟火气拉满。原图想要的评论区扣1，晚点统一发。",likes:64,views:920,cmts:[{n:"111",e:"🌙",x:"111 好看！",t:now-1*H}]},
+  {id:"p4",cat:"失物",campus:"裕华",name:"拾金不昧小王",emoji:"🔑",t:now-3*H,title:"【招领】图书馆二楼捡到校园卡一张",body:"卡套是蓝色的，失主说出姓名后四位来领。已交到图书馆一楼服务台，也可以私信我。",likes:45,views:610,cmts:[]},
+  {id:"p5",cat:"二手",campus:"红旗",name:"毕业清仓中",emoji:"🎓",t:now-5*H,title:"出九成新小电驴，续航40公里",body:"研三毕业出车，电池去年刚换，带头盔和车锁。红旗校区自提，价格好商量，看车私聊。",likes:31,views:1320,cmts:[{n:"想买车的新生",e:"🛵",x:"还在吗？周末能看吗",t:now-4*H}]},
+  {id:"p6",cat:"拼车",campus:"裕华",name:"周五回家选手",emoji:"🚗",t:now-8*H,title:"周五下午拼车去石家庄站，缺2人",body:"17:00西门出发，AA大概每人12块。行李不多的话后备箱够用，拼满就走。",likes:18,views:540,cmts:[]},
+  {id:"p7",cat:"收书",campus:"裕华",name:"大二学妹",emoji:"📚",t:now-10*H,title:"收《高等数学》下册+四级真题",body:"有笔记的更好，价格你开。裕华校区面交，奶茶我请。",likes:12,views:380,cmts:[]},
+  {id:"p8",cat:"表白",campus:"裕华",name:"匿名同学",emoji:"💌",t:now-16*H,title:"给每天在操场夜跑的你",body:"你耳机里放的什么歌我不知道，但我已经为你多跑了三圈。能不能……下次一起？",likes:156,views:2210,cmts:[{n:"吃瓜群众",e:"🍉",x:"操场夜跑的都自查一下",t:now-15*H}]},
+  {id:"p9",cat:"话题",campus:"红旗",name:"红旗夜市观察员",emoji:"🍢",t:now-20*H,title:"红旗和裕华，哪个夜市更好吃？",body:"认真讨论，禁止拉踩。我先投裕华西门一票，炸鸡爪是真香。",likes:88,views:1690,cmts:[{n:"裕华干饭人",e:"🍗",x:"西门+1，爪翅双拼yyds",t:now-19*H},{n:"红旗扛把子",e:"🔥",x:"红旗烤冷面不服",t:now-18*H}]},
+  {id:"p10",cat:"日常",campus:"红旗",name:"早八受害者",emoji:"⏰",t:now-26*H,title:"今天的朝霞，美到原谅早八",body:"教学楼顶楼拍的。石家庄的冬天虽然冷，但天是真的透亮。",likes:73,views:980,cmts:[]}
+ ],
+ errands:[
+  {id:"e1",type:"代取",from:"裕华校区 西门北行80米菜鸟驿站",to:"河北师范大学城补园-4号楼",desc:"快递3件，约1kg以内，不进楼放门口",fee:2.55,t:now-1*H,status:"待接单",name:"随随"},
+  {id:"e2",type:"代取",from:"裕华校区 国培大厦负一楼圆通快递站",to:"河北师范大学城补园-4号楼",desc:"快递2件，约1kg以内",fee:1.70,t:now-1*H,status:"待接单",name:"随随"},
+  {id:"e3",type:"代办",from:"线上帮忙",to:"打印资料",desc:"帮打印复习资料30页，送到崇实楼下，文件发你",fee:5,t:now-3*H,status:"待接单",name:"期末冲刺中"},
+  {id:"e4",type:"代办",from:"线下排队",to:"食堂二楼麻辣烫",desc:"中午帮占座+点餐，我12:10到",fee:3,t:now-6*H,status:"已接单",name:"干饭第一名"}
+ ],
+ loves:[
+  {id:"l1",x:"图书馆三楼靠窗的男生，你翻书的样子我看了整整一个秋天。",to:"给三楼的你",likes:132,c:"#3a2340"},
+  {id:"l2",x:"能不能骗个可爱的对象出来🥺 期末复习搭子也行，真的。",to:"给有缘人",likes:98,c:"#23304a"},
+  {id:"l3",x:"小雨炸鸡爪的老板娘，你笑起来比鸡爪还香。",to:"给西门夜市",likes:210,c:"#402a1e"},
+  {id:"l4",x:"崇实9洗衣房叠衣服的哥们，好人一生平安，期末必过。",to:"给讲究人",likes:87,c:"#1e3a34"}
+ ],
+ lost:[
+  {id:"s1",kind:"招领",title:"校园卡一张（蓝色卡套）",where:"图书馆二楼",t:now-3*H,desc:"失主报姓名后四位领取，已交一楼服务台",name:"拾金不昧小王"},
+  {id:"s2",kind:"寻物",title:"黑色雨伞，伞柄有小熊挂件",where:"崇实楼201教室",t:now-9*H,desc:"昨天下午落下的，捡到的同学请联系我，奶茶答谢",name:"丢伞大王"},
+  {id:"s3",kind:"寻物",title:"AirPods左耳",where:"操场跑道内侧",t:now-28*H,desc:"夜跑时掉的，白色，捡到必有重谢",name:"夜跑选手"}
+ ],
+ goods:[
+  {id:"g1",title:"九成新小电驴 · 续航40km",price:680,cond:"九成新",campus:"红旗",emoji:"🛵",name:"毕业清仓中",t:now-5*H},
+  {id:"g2",title:"高数+线代教材打包（带笔记）",price:35,cond:"八成新",campus:"裕华",emoji:"📚",name:"学长本长",t:now-12*H},
+  {id:"g3",title:"宿舍小冰箱 45L",price:220,cond:"九成新",campus:"裕华",emoji:"🧊",name:"搬宿舍中",t:now-30*H},
+  {id:"g4",title:"羽毛球拍一对+球",price:60,cond:"七成新",campus:"红旗",emoji:"🏸",name:"运动达人",t:now-40*H}
+ ],
+ msgs:[
+  {id:"m1",e:"🦉",x:"<b>夜猫子本猫</b> 评论了你的帖子：接接接！高数我跟你拼了",t:now-2*H,read:false},
+  {id:"m2",e:"💌",x:"你的表白被 <b>128</b> 位同学心动了",t:now-5*H,read:false},
+  {id:"m3",e:"🍗",x:"<b>小雨炸鸡爪</b> 今晚17:30西门夜市出摊，爪翅双拼¥16",t:now-8*H,read:false},
+  {id:"m4",e:"📦",x:"你发布的跑腿订单已被接单，骑手正在赶来",t:now-26*H,read:true}
+ ]
+};
+let DB;
+try{DB=JSON.parse(localStorage.getItem("shida-yehua-v1"))||null}catch(e){DB=null}
+if(!DB||!DB.posts){DB={...SEED,liked:{},saved:{},loveLiked:{},me:{name:"师大夜话用户",emoji:"🌙"}};save()}
+function save(){try{localStorage.setItem("shida-yehua-v1",JSON.stringify(DB))}catch(e){}}
+let ui={tab:"home",cat:"全部",campus:"全部",q:"",sort:"hot",postId:null,errType:"全部",form:{}};
+function ago(t){const d=Date.now()-t;if(d<6e4)return"刚刚";if(d<H)return Math.floor(d/6e4)+"分钟前";if(d<24*H)return Math.floor(d/H)+"小时前";return Math.floor(d/24/H)+"天前"}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2100)}
+function av(name,emoji,size){let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))>>>0;return `<div class="av" style="background:${AVC[h%AVC.length]};${size?`width:${size}px;height:${size}px;font-size:${size*.45}px`:""}">${emoji||"🙂"}</div>`}
+function tagCls(c){return c==="表白"?"rose":c==="失物"?"teal":c==="二手"||c==="出书"?"vio":""}
+function postCard(p){const liked=DB.liked[p.id],saved=DB.saved[p.id];
+ return `<article class="card post" onclick="openPost('${p.id}')">
+ <div class="phead">${av(p.name,p.emoji)}<div><div class="pname">${esc(p.name)}</div><div class="pmeta">${ago(p.t)} · ${p.campus}校区 · ${p.views}阅读</div></div><span class="tag ${tagCls(p.cat)}">${p.cat}</span></div>
+ <div class="ptitle">${esc(p.title)}</div><div class="pbody">${esc(p.body)}</div>
+ <div class="pacts">
+  <button class="${liked?"liked":""}" onclick="event.stopPropagation();likePost('${p.id}')">${liked?"❤️":"🤍"} ${p.likes}</button>
+  <button>💬 ${p.cmts.length}</button>
+  <button class="${saved?"saved":""}" onclick="event.stopPropagation();savePost('${p.id}')">${saved?"⭐":"☆"} ${saved?"已收藏":"收藏"}</button>
+  <button onclick="event.stopPropagation();sharePost('${p.id}')">↗ 分享</button>
+ </div></article>`}
+function header(){return `<header><div class="brand"><div class="logo">🌙</div><div><h1>师大夜话</h1><small>河北师范大学 · 校园论坛</small></div>
+ <div class="campus">${["全部","裕华","红旗"].map(c=>`<button class="${ui.campus===c?"on":""}" onclick="setCampus('${c}')">${c}</button>`).join("")}</div></div>
+ <div class="search">🔍<input placeholder="搜帖子、失物、二手、表白…" value="${esc(ui.q)}" oninput="ui.q=this.value;render(true)"></div></header>`}
+function filteredPosts(){let ps=DB.posts.filter(p=>(ui.cat==="全部"||p.cat===ui.cat)&&(ui.campus==="全部"||p.campus===ui.campus)&&(!ui.q||(p.title+p.body+p.name).includes(ui.q)));
+ return ps.sort((a,b)=>ui.sort==="hot"?(b.likes+b.cmts.length*8)-(a.likes+a.cmts.length*8):b.t-a.t)}
+function vHome(){const ps=filteredPosts();const hot=[...DB.posts].sort((a,b)=>b.likes-a.likes).slice(0,3);
+ return header()+`
+ <section class="hero"><h2>今晚的师大，有话说</h2><p>日常、表白、失物、二手、互助跑腿——都在这里。西门夜市的烟火气，也在。</p>
+ <div class="stats"><div><b>${DB.posts.length+1284}</b>今日帖子</div><div><b>${DB.errands.filter(e=>e.status==="待接单").length+36}</b>待接互助</div><div><b>17:30</b>夜市出摊</div></div></section>
+ <div class="grid">
+  ${[["🔥","今日热榜","hot"],["💌","表白墙","love"],["🔑","失物招领","lost"],["🛍️","二手集市","goods"],["🛵","互助跑腿","errand"],["🍗","摊位专区","stall"],["📚","收书出书","books"],["🚗","拼车拼单","car"]].map(x=>`<div class="tile" onclick="go('${x[2]}')"><i>${x[0]}</i><span>${x[1]}</span></div>`).join("")}
+ </div>
+ <div class="sec"><h3>今日热榜</h3><small>TOP10 · 每日更新</small><button class="more" onclick="go('hot')">全部 ›</button></div>
+ <div class="card" style="padding:4px 15px">${hot.map((p,i)=>`<div class="hotrow" onclick="openPost('${p.id}')"><div class="rank r${i+1}">${i+1}</div><div><div class="ht">${esc(p.title)}</div><div class="hm">${esc(p.name)} · ❤️ ${p.likes} · 💬 ${p.cmts.length}</div></div></div>`).join("")}</div>
+ <div class="cats">${["全部",...CATS].map(c=>`<button class="chip ${ui.cat===c?"on":""}" onclick="ui.cat='${c}';render()">${c}</button>`).join("")}</div>
+ <div class="sec"><h3>${ui.cat==="全部"?"最新动态":ui.cat}</h3><small>${ps.length} 条</small>
+ <button class="more" onclick="ui.sort=ui.sort==='hot'?'new':'hot';render()">${ui.sort==="hot"?"🔥 热门优先":"🕐 最新优先"}</button></div>
+ ${ps.length?ps.map(postCard).join(""):`<div class="empty"><i>🌙</i>这里还静悄悄的<br>来发第一条吧</div>`}
+ <p class="note">演示数据保存在本机浏览器 · 正式版将接入云端，同学们发的内容全校可见</p>`}
+function vHot(){const hot=[...DB.posts].sort((a,b)=>b.likes+b.cmts.length*8-(a.likes+a.cmts.length*8)).slice(0,10);
+ return `<button class="back" onclick="go('home')">‹ 返回</button>
+ <section class="hero"><h2>🏆 今日热榜 TOP10</h2><p>校园新鲜事 · 每日更新。点赞和评论都会让帖子往上爬。</p></section>
+ <div class="card" style="padding:4px 15px;margin-top:14px">${hot.map((p,i)=>`<div class="hotrow" onclick="openPost('${p.id}')"><div class="rank r${i+1}">${i+1}</div><div><div class="ht">${esc(p.title)}</div><div class="hm">${esc(p.name)} · ${p.campus}校区 · ❤️ ${p.likes} · 💬 ${p.cmts.length} · ${ago(p.t)}</div></div><span class="tag ${tagCls(p.cat)}">${p.cat}</span></div>`).join("")}</div>`}
+function vPost(){const p=DB.posts.find(x=>x.id===ui.postId);if(!p)return vHome();const liked=DB.liked[p.id],saved=DB.saved[p.id];
+ return `<button class="back" onclick="go('home')">‹ 返回</button>
+ <article class="card"><div class="phead">${av(p.name,p.emoji)}<div><div class="pname">${esc(p.name)}</div><div class="pmeta">${ago(p.t)} · ${p.campus}校区 · ${p.views}阅读</div></div><span class="tag ${tagCls(p.cat)}">${p.cat}</span></div>
+ <div class="ptitle" style="font-size:19px">${esc(p.title)}</div><div class="pbody full">${esc(p.body)}</div>
+ <div class="pacts"><button class="${liked?"liked":""}" onclick="likePost('${p.id}')">${liked?"❤️":"🤍"} ${p.likes}</button>
+ <button class="${saved?"saved":""}" onclick="savePost('${p.id}')">${saved?"⭐ 已收藏":"☆ 收藏"}</button>
+ <button onclick="sharePost('${p.id}')">↗ 分享</button></div></article>
+ <div class="sec"><h3>评论 ${p.cmts.length}</h3></div>
+ <div class="card">${p.cmts.length?p.cmts.map(c=>`<div class="cmt">${av(c.n,c.e,32)}<div class="cb"><span class="cn">${esc(c.n)}</span><span class="ct">${ago(c.t)}</span><div class="cx">${esc(c.x)}</div></div></div>`).join(""):`<div class="empty" style="padding:22px"><i>💬</i>还没有评论，抢个沙发</div>`}</div>
+ <div style="height:64px"></div>
+ <div class="cbar"><input id="cmtIn" placeholder="说点什么…" onkeydown="if(event.key==='Enter')addCmt('${p.id}')"><button class="btn sm" onclick="addCmt('${p.id}')">发送</button></div>`}
+function vErrand(){const list=DB.errands.filter(e=>ui.errType==="全部"||e.type===ui.errType);
+ return header()+`<div class="sec"><h3>互助大厅</h3><small>代取 · 代办 · 同学互助</small><button class="more" onclick="go('errandNew')">＋ 发布需求</button></div>
+ <div class="seg" style="margin-bottom:13px">${["全部","代取","代办"].map(t=>`<button class="${ui.errType===t?"on":""}" onclick="ui.errType='${t}';render()">${t}</button>`).join("")}</div>
+ ${list.map(e=>`<div class="card"><div class="phead">${av(e.name,e.type==="代取"?"📦":"✋")}<div><div class="pname">${esc(e.name)}</div><div class="pmeta">${ago(e.t)}发布 · ${e.type}</div></div>
+ <span class="tag ${e.status==="待接单"?"teal":""}">${e.status}</span></div>
+ <div class="route"><span class="dot a">取</span><span>${esc(e.from)}</span></div>
+ <div class="route"><span class="dot b">送</span><span>${esc(e.to)}</span></div>
+ <p style="font-size:13px;color:var(--mut);margin:10px 0 0">${esc(e.desc)}</p>
+ <div style="display:flex;align-items:center;margin-top:13px"><span style="color:var(--mut);font-size:12.5px">悬赏佣金</span><span class="price" style="margin-left:7px">¥${e.fee.toFixed(2)}</span>
+ <button class="btn sm" style="margin-left:auto" ${e.status!=="待接单"?"disabled":""} onclick="takeErrand('${e.id}')">${e.status==="待接单"?"立即抢单":"已被接单"}</button></div></div>`).join("")||`<div class="empty"><i>🛵</i>暂无订单</div>`}
+ <p class="note">接单前请核对取送地址 · 贵重物品建议当面交接<br>正式版将开通认证跑腿与在线支付佣金</p>`}
+function vErrandNew(){const f=ui.form;
+ return `<button class="back" onclick="go('errand')">‹ 返回互助大厅</button><div class="sec"><h3>发布需求</h3><small>同学帮你跑腿</small></div>
+ <div class="card"><label class="f" style="margin-top:0">类型</label>
+ <div class="seg">${["代取","代办"].map(t=>`<button class="${(f.type||"代取")===t?"on":""}" onclick="ui.form.type='${t}';render()">${t==="代取"?"📦 代取快递":"✋ 代办事情"}</button>`).join("")}</div>
+ <label class="f">${(f.type||"代取")==="代取"?"在哪里取件":"要帮忙的事情"}</label>
+ <input class="in" id="efrom" placeholder="${(f.type||"代取")==="代取"?"例：西门菜鸟驿站":"例：帮打印资料 / 帮排队"}" value="${esc(f.from||"")}">
+ <label class="f">送到哪里</label><input class="in" id="eto" placeholder="例：城补园4号楼门口" value="${esc(f.to||"")}">
+ <label class="f">物品/要求说明</label><textarea class="in" id="edesc" placeholder="几件、多重、有什么要注意的…" style="min-height:76px">${esc(f.desc||"")}</textarea>
+ <label class="f">悬赏佣金（元）</label><input class="in" id="efee" type="number" step="0.5" min="0" placeholder="例：3" value="${esc(f.fee||"")}">
+ <div style="height:18px"></div><button class="btn" onclick="pubErrand()">发布到互助大厅</button></div>`}
+function vLove(){return `<button class="back" onclick="go('home')">‹ 返回</button>
+ <section class="hero" style="background:linear-gradient(120deg,rgba(255,122,156,.3),rgba(200,107,255,.18) 55%,rgba(90,110,255,.2))"><h2>💌 表白墙</h2><p>有些话，当面说不出口，就写在这里。匿名发布，心动点亮。</p></section>
+ <div class="wall" style="margin-top:14px">${DB.loves.map(l=>`<div class="love" style="background:linear-gradient(160deg,${l.c},rgba(255,255,255,.04))"><p>${esc(l.x)}</p>
+ <div class="lm"><span>${esc(l.to)}</span><button onclick="likeLove('${l.id}')">${DB.loveLiked[l.id]?"❤️":"🤍"} ${l.likes}</button></div></div>`).join("")}</div>
+ <div class="card" style="margin-top:14px"><label class="f" style="margin-top:0">写一句表白（匿名）</label>
+ <textarea class="in" id="loveIn" placeholder="给那个 TA…" style="min-height:76px"></textarea>
+ <label class="f">写给谁</label><input class="in" id="loveTo" placeholder="例：给图书馆三楼的你">
+ <div style="height:15px"></div><button class="btn" onclick="pubLove()">贴到表白墙</button></div>`}
+function vLost(){return `<button class="back" onclick="go('home')">‹ 返回</button><div class="sec"><h3>失物招领</h3><small>丢了找回来，捡到交出来</small><button class="more" onclick="go('lostNew')">＋ 发布</button></div>
+ ${DB.lost.map(s=>`<div class="card"><div class="phead"><div class="av" style="background:${s.kind==="招领"?"rgba(79,227,193,.2)":"rgba(255,122,156,.2)"}">${s.kind==="招领"?"🔑":"🔍"}</div>
+ <div><div class="pname">${esc(s.title)}</div><div class="pmeta">${esc(s.where)} · ${ago(s.t)} · ${esc(s.name)}</div></div>
+ <span class="tag ${s.kind==="招领"?"teal":"rose"}">${s.kind}</span></div>
+ <p style="font-size:14px;line-height:1.65;color:#d9dcea;margin:11px 0 0">${esc(s.desc)}</p>
+ <div class="pacts"><button onclick="toast('正式版可私信联系对方')">💬 联系${s.kind==="招领"?"拾主":"失主"}</button><button onclick="sharePost('${s.id}')">↗ 帮忙扩散</button></div></div>`).join("")}`}
+function vLostNew(){const f=ui.form;return `<button class="back" onclick="go('lost')">‹ 返回失物招领</button><div class="sec"><h3>发布失物/招领</h3></div>
+ <div class="card"><label class="f" style="margin-top:0">类型</label>
+ <div class="seg">${["寻物","招领"].map(t=>`<button class="${(f.kind||"寻物")===t?"on":""}" onclick="ui.form.kind='${t}';render()">${t==="寻物"?"🔍 我丢了东西":"🔑 我捡到东西"}</button>`).join("")}</div>
+ <label class="f">物品名称</label><input class="in" id="ltitle" placeholder="例：黑色雨伞 / 校园卡">
+ <label class="f">地点</label><input class="in" id="lwhere" placeholder="例：崇实楼201 / 图书馆二楼">
+ <label class="f">详细描述</label><textarea class="in" id="ldesc" placeholder="特征、时间、联系方式…" style="min-height:76px"></textarea>
+ <div style="height:16px"></div><button class="btn" onclick="pubLost()">发布</button></div>`}
+function vGoods(){return `<button class="back" onclick="go('home')">‹ 返回</button><div class="sec"><h3>二手集市</h3><small>学长学姐的宝藏</small><button class="more" onclick="go('goodsNew')">＋ 出闲置</button></div>
+ <div class="wall">${DB.goods.map(g=>`<div class="card" style="margin:0"><div style="font-size:42px;text-align:center;padding:12px 0 6px">${g.emoji}</div>
+ <div style="font-size:14px;font-weight:600;line-height:1.45;min-height:40px">${esc(g.title)}</div>
+ <div style="display:flex;align-items:baseline;gap:7px;margin-top:6px"><span class="price">¥${g.price}</span><span style="font-size:11px;color:var(--dim)">${g.cond} · ${g.campus}校区</span></div>
+ <div style="font-size:11.5px;color:var(--mut);margin-top:5px">${esc(g.name)} · ${ago(g.t)}</div>
+ <button class="btn ghost sm" style="width:100%;margin-top:11px" onclick="toast('正式版可私信卖家面交')">想要 · 联系卖家</button></div>`).join("")}</div>
+ <p class="note">建议校内当面交易，验货后再付款</p>`}
+function vGoodsNew(){return `<button class="back" onclick="go('goods')">‹ 返回二手集市</button><div class="sec"><h3>出闲置</h3></div>
+ <div class="card"><label class="f" style="margin-top:0">物品名称</label><input class="in" id="gtitle" placeholder="例：宿舍小冰箱 45L">
+ <label class="f">价格（元）</label><input class="in" id="gprice" type="number" min="0" placeholder="例：220">
+ <label class="f">成色</label><div class="seg" id="gcond">${["全新","九成新","八成新","七成新"].map((c,i)=>`<button class="${i===1?"on":""}" onclick="segPick(this)">${c}</button>`).join("")}</div>
+ <label class="f">校区</label><div class="seg" id="gcampus">${["裕华","红旗"].map((c,i)=>`<button class="${i===0?"on":""}" onclick="segPick(this)">${c}校区</button>`).join("")}</div>
+ <div style="height:18px"></div><button class="btn" onclick="pubGoods()">上架</button></div>`}
+function vStall(){return `<button class="back" onclick="go('home')">‹ 返回</button>
+ <section class="stall"><h3>🍗 小雨炸鸡爪</h3><p>河北师范大学裕华校区西门夜市<br>每天 17:30 – 22:30 出摊 · 现炸现卖，虎皮鸡爪外焦里嫩</p>
+ <div style="display:flex;gap:8px;margin-top:14px"><span class="tag">🔥 微辣最受欢迎</span><span class="tag teal">学生党友好价</span></div></section>
+ <div class="sec"><h3>今日菜单</h3><small>价格以摊位为准</small></div>
+ <div class="card">
+ ${[["炸鸡爪 小份（4个整爪切12段）","¥15"],["炸鸡爪 大份（8个整爪）","¥29"],["爪翅双拼（招牌推荐）","¥16"],["炸翅尖 小份12个 / 大份18个","¥10 / ¥15"],["鸡柳 小份 / 大份","¥10 / ¥15"],["炸鸡皮","¥10/份"],["淀粉肠","¥3/根"]].map(m=>`<div class="menurow"><span>${m[0]}</span><b>${m[1]}</b></div>`).join("")}
+ </div>
+ <div class="sec"><h3>边吃边玩</h3></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr">
+  <a class="tile" style="text-decoration:none" href="./"><i>🍗</i><span>接鸡爪小游戏 · 1号</span></a>
+  <a class="tile" style="text-decoration:none" href="./dazuo.html"><i>⚔️</i><span>炸鸡爪大作战 · 2号</span></a>
+  <a class="tile" style="text-decoration:none" href="./tafang.html"><i>🏮</i><span>夜市守摊塔防</span></a>
+  <a class="tile" style="text-decoration:none" href="./campus-gta.html"><i>🎓</i><span>暮游师大 3D校园</span></a>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="pname">📍 怎么找我们</div>
+ <p style="font-size:13.5px;line-height:1.7;color:#d9dcea;margin:8px 0 0">裕华校区西门夜市，认准「小雨炸鸡爪」招牌。17:30出摊，19:00前后最热闹，卖完提前收摊，想吃趁早。</p></div>`}
+function vPublish(){const f=ui.form;return `<div class="sec" style="margin-top:16px"><h3>发帖子</h3><small>分享校园生活点滴</small></div>
+ <div class="card"><label class="f" style="margin-top:0">选择分类</label>
+ <div class="seg">${CATS.map(c=>`<button class="${(f.cat||"日常")===c?"on":""}" onclick="ui.form.cat='${c}';render()">${c}</button>`).join("")}</div>
+ <label class="f">校区</label>
+ <div class="seg">${["裕华","红旗"].map(c=>`<button class="${(f.campus||"裕华")===c?"on":""}" onclick="ui.form.campus='${c}';render()">${c}校区</button>`).join("")}</div>
+ <label class="f">标题</label><input class="in" id="ptitle" placeholder="一句话说清" value="${esc(f.title||"")}">
+ <label class="f">内容</label><textarea class="in" id="pbody" placeholder="想说什么都可以，注意文明发言…">${esc(f.body||"")}</textarea>
+ <div class="switch"><div class="sw ${f.anon?"on":""}" onclick="ui.form.anon=!ui.form.anon;render()"></div><span>匿名发布（第二身份）</span></div>
+ <div style="height:18px"></div><button class="btn" onclick="pubPost()">确认发布</button>
+ <p class="note" style="padding-bottom:0">禁止广告营销、重复刷屏、含二维码内容，违规将删帖禁言</p></div>`}
+function vMsgs(){return `<div class="sec" style="margin-top:16px"><h3>消息</h3><small>${DB.msgs.filter(m=>!m.read).length} 条未读</small>
+ <button class="more" onclick="DB.msgs.forEach(m=>m.read=true);save();render()">全部已读</button></div>
+ <div class="card" style="padding:4px 15px">${DB.msgs.map(m=>`<div class="msg" onclick="readMsg('${m.id}')">${av("msg",m.e,38)}
+ <div class="mb"><div class="mt">${m.x}</div><div class="mm">${ago(m.t)}</div></div>${m.read?"":'<div class="unread"></div>'}</div>`).join("")}</div>`}
+function vMe(){const mine=DB.posts.filter(p=>p.mine),saved=DB.posts.filter(p=>DB.saved[p.id]);
+ return `<div class="card profile" style="margin-top:16px">${av(DB.me.name,DB.me.emoji,74)}<h3>${esc(DB.me.name)}</h3>
+ <p>河北师范大学 · 裕华校区</p>
+ <div class="pstats"><div><b>${mine.length}</b><span>我的帖子</span></div><div><b>${DB.posts.reduce((s,p)=>s+(p.mine?p.likes:0),0)}</b><span>被点赞</span></div>
+ <div><b>${saved.length}</b><span>收藏</span></div><div><b>${DB.errands.filter(e=>e.mine).length}</b><span>我的互助</span></div></div></div>
+ <div class="card menu">
+ <a onclick="go('myposts')">📝 我的帖子<span>›</span></a>
+ <a onclick="go('saved')">⭐ 我的收藏<span>›</span></a>
+ <a onclick="go('errand')">🛵 我的互助订单<span>›</span></a>
+ <a onclick="go('love')">💌 我的表白<span>›</span></a>
+ <a onclick="go('stall')">🍗 小雨炸鸡爪 · 摊位专区<span>›</span></a>
+ <a onclick="renameMe()">✏️ 修改昵称<span>›</span></a>
+ </div>
+ <p class="note">师大夜话 · 演示版<br>正式版将开通校园认证、第二身份与私信</p>`}
+function vMyPosts(){const mine=DB.posts.filter(p=>p.mine);
+ return `<button class="back" onclick="go('me')">‹ 返回</button><div class="sec"><h3>我的帖子</h3></div>
+ ${mine.length?mine.map(postCard).join(""):`<div class="empty"><i>📝</i>还没发过帖子<br><br><button class="btn sm" onclick="go('publish')">去发一条</button></div>`}`}
+function vSaved(){const saved=DB.posts.filter(p=>DB.saved[p.id]);
+ return `<button class="back" onclick="go('me')">‹ 返回</button><div class="sec"><h3>我的收藏</h3></div>
+ ${saved.length?saved.map(postCard).join(""):`<div class="empty"><i>⭐</i>收藏夹是空的<br>看到好帖点 ☆ 收藏</div>`}`}
+const VIEWS={home:vHome,hot:vHot,post:vPost,errand:vErrand,errandNew:vErrandNew,love:vLove,lost:vLost,lostNew:vLostNew,goods:vGoods,goodsNew:vGoodsNew,stall:vStall,publish:vPublish,msgs:vMsgs,me:vMe,myposts:vMyPosts,saved:vSaved,
+ books:()=>{ui.cat="收书";ui.tab="home";return vHome()},car:()=>{ui.cat="拼车";ui.tab="home";return vHome()}};
+function nav(){const unread=DB.msgs.filter(m=>!m.read).length;
+ const items=[["home","🏠","首页"],["errand","🛵","互助"],null,["msgs","💬","消息"],["me","🌙","我的"]];
+ $("#nav").innerHTML=items.map(it=>it===null?`<button class="fab" onclick="go('publish')" aria-label="发帖">＋</button>`
+ :`<button class="${ui.tab===it[0]||(it[0]==="home"&&["hot","love","lost","goods","stall","post"].includes(ui.tab))?"on":""}" onclick="go('${it[0]}')"><i>${it[1]}</i>${it[2]}${it[0]==="msgs"&&unread?`<span class="badge">${unread}</span>`:""}</button>`).join("")}
+function render(keepFocus){const y=window.scrollY;$("#app").innerHTML=(VIEWS[ui.tab]||vHome)();nav();
+ if(keepFocus){const inp=$(".search input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}window.scrollTo(0,y)}
+ else if(ui._scrollTop!==false)window.scrollTo(0,0);ui._scrollTop=true}
+function go(tab){ui.tab=tab;location.hash="#/"+tab;render()}
+function setCampus(c){ui.campus=c;render()}
+function openPost(id){ui.postId=id;ui.tab="post";const p=DB.posts.find(x=>x.id===id);if(p){p.views++;save()}location.hash="#/post/"+id;render()}
+function likePost(id){const p=DB.posts.find(x=>x.id===id);if(!p)return;DB.liked[id]=!DB.liked[id];p.likes+=DB.liked[id]?1:-1;save();ui._scrollTop=false;render()}
+function savePost(id){DB.saved[id]=!DB.saved[id];save();toast(DB.saved[id]?"已收藏 ⭐":"已取消收藏");ui._scrollTop=false;render()}
+function sharePost(id){const url=location.origin+location.pathname+"#/post/"+id;
+ if(navigator.share)navigator.share({title:"师大夜话",url}).catch(()=>{});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>toast("链接已复制，发给同学吧"));
+ else toast("复制浏览器地址分享给同学")}
+function addCmt(id){const v=$("#cmtIn").value.trim();if(!v)return toast("先写点什么");
+ const p=DB.posts.find(x=>x.id===id);p.cmts.push({n:DB.me.name,e:DB.me.emoji,x:v,t:Date.now()});save();render();toast("评论成功 💬")}
+function segPick(el){[...el.parentNode.children].forEach(b=>b.classList.remove("on"));el.classList.add("on")}
+function pubPost(){const title=$("#ptitle").value.trim(),body=$("#pbody").value.trim();
+ if(!title)return toast("标题不能为空");if(!body)return toast("写点内容吧");
+ const anon=ui.form.anon;
+ DB.posts.unshift({id:"p"+Date.now(),cat:ui.form.cat||"日常",campus:ui.form.campus||"裕华",name:anon?"匿名同学":DB.me.name,emoji:anon?"🎭":DB.me.emoji,t:Date.now(),title,body,likes:0,views:1,cmts:[],mine:true});
+ ui.form={};ui.cat="全部";save();go("home");toast("发布成功 🎉")}
+function takeErrand(id){const e=DB.errands.find(x=>x.id===id);if(!e||e.status!=="待接单")return;
+ e.status="已接单";e.mine=true;DB.msgs.unshift({id:"m"+Date.now(),e:"🛵",x:"你已接单："+esc(e.from)+" → "+esc(e.to)+"，佣金 ¥"+e.fee.toFixed(2),t:Date.now(),read:false});
+ save();ui._scrollTop=false;render();toast("抢单成功，路上注意安全 🛵")}
+function pubErrand(){const from=$("#efrom").value.trim(),to=$("#eto").value.trim(),desc=$("#edesc").value.trim(),fee=parseFloat($("#efee").value);
+ if(!from||!to)return toast("取送信息要填全");if(!(fee>=0))return toast("填一下悬赏佣金");
+ DB.errands.unshift({id:"e"+Date.now(),type:ui.form.type||"代取",from,to,desc:desc||"无特殊要求",fee,t:Date.now(),status:"待接单",name:DB.me.name,mine:true});
+ ui.form={};save();go("errand");toast("已发布，等同学接单 🛵")}
+function likeLove(id){const l=DB.loves.find(x=>x.id===id);DB.loveLiked[id]=!DB.loveLiked[id];l.likes+=DB.loveLiked[id]?1:-1;save();ui._scrollTop=false;render()}
+function pubLove(){const x=$("#loveIn").value.trim(),to=$("#loveTo").value.trim()||"给有缘人";
+ if(!x)return toast("写一句心里话吧");
+ const cs=["#3a2340","#23304a","#402a1e","#1e3a34","#3a1e2e"];
+ DB.loves.unshift({id:"l"+Date.now(),x,to,likes:0,c:cs[Math.floor(Math.random()*cs.length)]});save();render();toast("已贴到表白墙 💌")}
+function pubLost(){const title=$("#ltitle").value.trim(),where=$("#lwhere").value.trim(),desc=$("#ldesc").value.trim();
+ if(!title||!where)return toast("物品和地点要填");
+ DB.lost.unshift({id:"s"+Date.now(),kind:ui.form.kind||"寻物",title,where,t:Date.now(),desc:desc||"请联系发布者",name:DB.me.name});
+ ui.form={};save();go("lost");toast("发布成功，希望早点物归原主 🔑")}
+function pubGoods(){const title=$("#gtitle").value.trim(),price=parseFloat($("#gprice").value);
+ if(!title)return toast("填一下物品名称");if(!(price>=0))return toast("填一下价格");
+ const cond=$("#gcond .on").textContent,campus=$("#gcampus .on").textContent.replace("校区","");
+ DB.goods.unshift({id:"g"+Date.now(),title,price,cond,campus,emoji:"🎁",name:DB.me.name,t:Date.now()});save();go("goods");toast("上架成功 🛍️")}
+function readMsg(id){const m=DB.msgs.find(x=>x.id===id);if(m)m.read=true;save();ui._scrollTop=false;render()}
+function renameMe(){const n=prompt("新昵称（1-10个字）",DB.me.name);if(!n)return;
+ const v=n.trim().slice(0,10);if(!v)return;DB.me.name=v;save();render();toast("昵称已更新")}
+function route(){const h=location.hash.replace(/^#\/?/,"");const parts=h.split("/");const tab=parts[0],arg=parts[1];
+ if(tab==="post"&&arg){ui.postId=arg;ui.tab="post"}else if(VIEWS[tab])ui.tab=tab;else ui.tab="home";render()}
+window.addEventListener("hashchange",()=>{const h=location.hash.replace(/^#\/?/,"");if(h!==ui.tab&&h.indexOf("post/")!==0)route()});
+route();
+</script></body></html>
