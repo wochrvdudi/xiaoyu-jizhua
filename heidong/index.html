@@ -21,6 +21,7 @@
  <img id="title" alt="黑洞大作战">
  <section id="left" class="rail"></section>
  <section id="right" class="rail"></section>
+ <section id="quick"></section>
  <footer>
   <button id="mode" class="mode" data-action="modes"></button>
   <button id="start" data-action="play" class="start"><span class="play"></span><span>开始游戏</span></button>
@@ -34,10 +35,9 @@
  <div id="meter"><div class="bar"><b></b></div><strong></strong></div>
  <div id="guide">按住屏幕拖动，吞噬身边的小物件</div>
  <div id="stick" hidden><div></div></div>
- <button id="sticker" data-action="emote" aria-label="发贴纸"></button>
 </main>
 <div id="overlay" hidden><article></article></div>
 <div id="toast"></div>
-<script src="assets/title.js"></script><script src="assets/ui.js"></script><script src="assets/icons.js"></script><script src="assets/skins.js"></script><script src="assets/maps.js"></script><script src="assets/music.js"></script><script src="assets/cheer.js"></script><script>document.getElementById("title").src=window.HD_ASSETS.title;document.getElementById("favicon").href=window.HD_ASSETS.title;for(const n of["icons","ui","skins","maps"])document.documentElement.style.setProperty("--hd-"+n,"url("+window.HD_ASSETS[n]+")");</script><script src="game.js"></script>
+<script src="assets/title.js"></script><script src="assets/ui.js"></script><script src="assets/icons.js"></script><script src="assets/skins.js"></script><script src="assets/worlds.js"></script><script src="assets/rewards.js"></script><script src="assets/social.js"></script><script src="assets/music.js"></script><script src="assets/cheer.js"></script><script>document.getElementById("title").src=window.HD_ASSETS.title;document.getElementById("favicon").href=window.HD_ASSETS.title;for(const n of["icons","ui","skins","worlds","rewards","social"])document.documentElement.style.setProperty("--hd-"+n,"url("+window.HD_ASSETS[n]+")");</script><script src="game.js"></script>
 </body>
 </html>
