@@ -908,3 +908,141 @@ article {
     width: 14.76rem;
   }
 }
+#meter,
+#status {
+  display: none;
+}
+#timer,
+#board,
+.pause {
+  top: max(8vh, env(safe-area-inset-top));
+  background: #24203196;
+  border: none;
+  border-radius: 1.4rem;
+  height: 5.2rem;
+  font-size: 3rem;
+}
+#timer {
+  width: 15rem;
+  padding-left: 3rem;
+}
+#timer:before {
+  content: '🕘';
+  position: absolute;
+  left: -1rem;
+  font-size: 4.8rem;
+}
+#board {
+  width: 9rem;
+  right: 1.8rem;
+  line-height: 3rem;
+}
+#target {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 15.7vh;
+  width: 8.5rem;
+  height: 10.6rem;
+  background: #f4f0ff;
+  color: #201e3c;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  border: 0.28rem solid #372344;
+  border-radius: 1.4rem;
+  font-size: 1.6rem;
+  padding: 4.9rem 0 0;
+}
+#target:before {
+  content: '★';
+  position: absolute;
+  inset: 0;
+  color: #ffbf00;
+  font: 1000 5rem/5rem Arial;
+  text-shadow: 0 0.26rem #d57600;
+}
+#target:after {
+  content: '';
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 0.86rem;
+  height: 1.7rem;
+  background: linear-gradient(90deg, #3ad4ff var(--progress), #1d182b var(--progress));
+  border-radius: 2rem;
+  border: 0.3rem solid #171225;
+}
+.prizes {
+  font-size: 5rem;
+  color: #ffbb00;
+  text-shadow: 0 0.4rem #bc6300;
+}
+.prizes i {
+  display: inline-block;
+  font-style: normal;
+  animation: light 0.45s backwards;
+}
+@keyframes light {
+  from {
+    filter: grayscale(1);
+    scale: 0.4;
+  }
+  60% {
+    scale: 1.38;
+  }
+}
+.loot b {
+  position: absolute;
+  left: 45%;
+  top: 75%;
+  animation: flight 1s both;
+  pointer-events: none;
+}
+@keyframes flight {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+    transform: translate(var(--x), -12rem);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(12rem, -48rem);
+  }
+}
+#guide {
+  bottom: 11%;
+  font-size: 2rem;
+}
+#timer {
+  font: 1000 3rem Arial;
+  padding-left: 3rem;
+}
+#board {
+  font-size: 2.7rem;
+  width: 9rem;
+}
+#stick {
+  background: transparent;
+  border: 0.24rem solid #ffffffad;
+  width: 18rem;
+  height: 18rem;
+}
+#stick div {
+  top: 5rem;
+  left: 5rem;
+  background: white;
+  width: 8rem;
+  height: 8rem;
+}
+#hud.cinematic > *:not(#stick) {
+  visibility: hidden;
+}
+#timer,
+#board,
+.pause {
+  top: max(9vh, env(safe-area-inset-top));
+}
+#target {
+  top: 16vh;
+}
