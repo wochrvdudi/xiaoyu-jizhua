@@ -8,19 +8,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .box{position:fixed;left:12px;right:12px;max-width:440px;margin:auto;background:var(--panel);backdrop-filter:blur(12px);border-radius:14px}
 header{top:calc(env(safe-area-inset-top,0px) + 10px);padding:10px 14px}
-h1{font:600 17px/1.3 serif;margin:0 0 2px}p{margin:0;font-size:12px;line-height:1.5}
+h1{font:600 19px/1.3 'Songti SC','Noto Serif SC',serif;margin:0 0 2px;letter-spacing:.12em;color:#ffd9a0}p{margin:0;font-size:12px;line-height:1.5}
 nav{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 button{font:inherit;font-size:14px;padding:11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
 button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink)}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.small{font-size:12px;padding:8px 2px;white-space:nowrap}
 </style></head><body>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div class="vig"></div>
 <header class="box"><h1>黑洞：实时光线追踪</h1><p id="tip">拖动旋转，双指或滚轮缩放。试着关掉“引力弯曲”，看看差别。</p></header>
 <nav class="box">
 <button data-k="lens" aria-pressed="true">引力弯曲</button>
 <button data-k="dopp" aria-pressed="true">相对论色偏</button>
 <button data-k="disk" aria-pressed="true">吸积盘</button>
 <button data-k="auto" aria-pressed="true">自动环绕</button>
-</nav>
+<div class="row"><button class="small" id="near">近距离</button><button class="small" id="side">侧面</button><button class="small" id="shot">拍照保存</button></div></nav>
 <script id="fs" type="x-shader/x-fragment">
 precision highp float;
 uniform vec2 res;uniform float time,dist,yaw,pitch,lens,dopp,disk;
@@ -61,11 +64,11 @@ if(disk>.5&&p.y*q.y<0.){vec3 x=mix(p,q,p.y/(p.y-q.y));float xr=length(x.xz);
 if(xr>3.&&xr<12.){vec4 d=gas(x,v);col+=trans*d.a*d.rgb;trans*=1.-d.a;}}
 p=q;v=u;a=b;}
 if(!hole&&length(p)>3.)col+=trans*sky(normalize(v));
-col=pow(1.-exp(-col*1.1),vec3(.6));gl_FragColor=vec4(col,1);}
+col=pow(1.-exp(-col*1.25),vec3(.58));gl_FragColor=vec4(col,1);}
 </script>
 <script>
 const c=document.getElementById('c'),tip=document.getElementById('tip');
-const gl=c.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+const gl=c.getContext('webgl',{antialias:false,powerPreference:'high-performance',preserveDrawingBuffer:true});
 if(!gl){tip.textContent='这个浏览器没有开启 WebGL，请换用 Chrome 或 Safari 打开。';}
 else{
 const prog=gl.createProgram();
@@ -101,6 +104,12 @@ lens+=((on.lens?1:0)-lens)*Math.min(1,dt*3);
 gl.uniform2f(U.res,w,h);gl.uniform1f(U.time,time);gl.uniform1f(U.dist,dist);
 gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);gl.uniform1f(U.lens,lens);
 gl.uniform1f(U.dopp,on.dopp?1:0);gl.uniform1f(U.disk,on.disk?1:0);
-gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);}
+gl.drawArrays(gl.TRIANGLES,0,3);document.getElementById('near').onclick=()=>{dist=10;pitch=.08};
+document.getElementById('side').onclick=()=>{dist=22;pitch=.02};
+document.getElementById('shot').onclick=()=>{const a=document.createElement('a');a.download='heidong.png';a.href=c.toDataURL('image/png');a.click()};
+requestAnimationFrame(frame);}
+document.getElementById('near').onclick=()=>{dist=10;pitch=.08};
+document.getElementById('side').onclick=()=>{dist=22;pitch=.02};
+document.getElementById('shot').onclick=()=>{const a=document.createElement('a');a.download='heidong.png';a.href=c.toDataURL('image/png');a.click()};
 requestAnimationFrame(frame);}
 </script></body></html>
