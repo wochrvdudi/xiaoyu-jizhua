@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黑洞：实时光线追踪</title>
+<style>
+:root{--panel:rgba(12,10,22,.74);--ink:#ece8f8;--on:#ffb45c;--onink:#2a1400;--line:rgba(236,232,248,.22)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.box{position:fixed;left:12px;right:12px;max-width:440px;margin:auto;background:var(--panel);backdrop-filter:blur(12px);border-radius:14px}
+header{top:calc(env(safe-area-inset-top,0px) + 10px);padding:10px 14px}
+h1{font:600 17px/1.3 serif;margin:0 0 2px}p{margin:0;font-size:12px;line-height:1.5}
+nav{bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;font-size:14px;padding:11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onink)}
+</style></head><body>
+<canvas id="c"></canvas>
+<header class="box"><h1>黑洞：实时光线追踪</h1><p id="tip">拖动旋转，双指或滚轮缩放。试着关掉“引力弯曲”，看看差别。</p></header>
+<nav class="box">
+<button data-k="lens" aria-pressed="true">引力弯曲</button>
+<button data-k="dopp" aria-pressed="true">相对论色偏</button>
+<button data-k="disk" aria-pressed="true">吸积盘</button>
+<button data-k="auto" aria-pressed="true">自动环绕</button>
+</nav>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 res;uniform float time,dist,yaw,pitch,lens,dopp,disk;
+float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p*=2.1;a*=.5;}return s;}
+vec3 sky(vec3 d){vec3 c=vec3(.0006,.0008,.0025);
+for(int i=0;i<2;i++){float k=i==0?55.:130.;vec3 g=d*k,id=floor(g);float h=hash(id+float(i)*7.);
+if(h>.94){vec3 o=vec3(hash(id+1.3),hash(id+2.7),hash(id+4.1))*.5+.25;
+c+=smoothstep(.28,0.,length(fract(g)-o))*mix(vec3(1,.72,.5),vec3(.6,.78,1),hash(id+9.))*(h-.94)*30.;}}
+float b=dot(d,normalize(vec3(.35,1.,.25)));float n=fbm(d*5.);
+return c+exp(-14.*b*b)*n*n*n*vec3(.22,.17,.34);}
+vec3 heat(float t){vec3 c=mix(vec3(.55,.06,.01),vec3(1.,.42,.08),smoothstep(.2,.65,t));
+c=mix(c,vec3(1.,.82,.55),smoothstep(.65,1.05,t));return mix(c,vec3(.7,.82,1.),smoothstep(1.1,1.6,t));}
+float streak(float r,float a){return fbm(vec3(cos(a)*2.5,sin(a)*2.5,r*2.3));}
+vec4 gas(vec3 p,vec3 rd){float r=length(p.xz),a=atan(p.z,p.x);
+float w=sqrt(.5/(r*r*r))*6.;float T=8.,t1=mod(time,T),t2=mod(time+T*.5,T);
+float k=1.-abs(2.*t1/T-1.);float n=mix(streak(r+3.7,a-w*t2),streak(r,a-w*t1),k);
+float den=smoothstep(.25,.75,n);float g=1.;
+if(dopp>.5){float v=sqrt(.5/(r-1.));vec3 vd=vec3(-p.z,0.,p.x)/r;
+g=sqrt((1.-1./r)*(1.-v*v))/(1.+v*dot(vd,normalize(rd)));}
+float edge=smoothstep(3.,3.4,r)*(1.-smoothstep(8.,12.,r));
+vec3 col=heat(pow(3./r,.75)*g*1.2)*pow(g,3.)*pow(3./r,1.4)*(.25+2.2*den*den)*1.7;
+return vec4(col,edge*(.3+.65*den));}
+void main(){vec2 uv=(gl_FragCoord.xy*2.-res)/min(res.x,res.y);
+vec3 ro=dist*vec3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw));
+vec3 er=normalize(ro),f=-er,rt=normalize(cross(f,vec3(0,1,0))),up=cross(rt,f);
+vec3 n=normalize(f*1.6+rt*uv.x+up*uv.y);float nr=dot(n,er);
+vec3 p=ro,v=nr*er+(n-nr*er)/mix(1.,sqrt(1.-1./dist),lens);
+vec3 L=cross(p,v);float h2=1.5*dot(L,L)*lens;
+vec3 a=-h2*p/pow(dot(p,p),2.5),col=vec3(0);float trans=1.;bool hole=false;
+for(int i=0;i<240;i++){float r=length(p);if(r<1.02){hole=true;break;}
+if(r>45.&&dot(p,v)>0.)break;float dt=clamp(.06*r,.03,2.5);
+vec3 q=p+v*dt+.5*a*dt*dt;vec3 b=-h2*q/pow(dot(q,q),2.5);vec3 u=v+.5*(a+b)*dt;
+if(disk>.5&&p.y*q.y<0.){vec3 x=mix(p,q,p.y/(p.y-q.y));float xr=length(x.xz);
+if(xr>3.&&xr<12.){vec4 d=gas(x,v);col+=trans*d.a*d.rgb;trans*=1.-d.a;}}
+p=q;v=u;a=b;}
+if(!hole&&length(p)>3.)col+=trans*sky(normalize(v));
+col=pow(1.-exp(-col*1.1),vec3(.6));gl_FragColor=vec4(col,1);}
+</script>
+<script>
+const c=document.getElementById('c'),tip=document.getElementById('tip');
+const gl=c.getContext('webgl',{antialias:false,powerPreference:'high-performance'});
+if(!gl){tip.textContent='这个浏览器没有开启 WebGL，请换用 Chrome 或 Safari 打开。';}
+else{
+const prog=gl.createProgram();
+for(const[type,src]of[[gl.VERTEX_SHADER,'attribute vec2 q;void main(){gl_Position=vec4(q,0,1);}'],[gl.FRAGMENT_SHADER,document.getElementById('fs').textContent]]){
+const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))tip.textContent='着色器编译失败：'+gl.getShaderInfoLog(s);
+gl.attachShader(prog,s);}
+gl.linkProgram(prog);gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const q=gl.getAttribLocation(prog,'q');gl.enableVertexAttribArray(q);gl.vertexAttribPointer(q,2,gl.FLOAT,false,0,0);
+const U={};for(const n of['res','time','dist','yaw','pitch','lens','dopp','disk'])U[n]=gl.getUniformLocation(prog,n);
+const on={lens:true,dopp:true,disk:true,auto:true};
+document.querySelectorAll('button').forEach(b=>{b.onclick=()=>{on[b.dataset.k]=!on[b.dataset.k];b.setAttribute('aria-pressed',on[b.dataset.k])};});
+let yaw=0,pitch=.13,dist=20,lens=1,scale=.6,last=performance.now(),acc=0,count=0,time=0;
+const zoom=k=>dist=Math.min(32,Math.max(7,dist*k));const pts=new Map();
+const spread=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY})};
+c.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
+const before=pts.size===2?spread():0,dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;
+if(pts.size===1){yaw-=dx*.006;pitch=Math.min(1.45,Math.max(-1.45,pitch+dy*.005))}
+else if(pts.size===2)zoom(before/Math.max(spread(),1));};
+c.onpointerup=c.onpointercancel=e=>pts.delete(e.pointerId);
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+function frame(now){const dt=Math.min((now-last)/1000,.1);last=now;time+=dt;acc+=dt;
+if(++count===20){const avg=acc/count;if(avg>.034)scale=Math.max(.3,scale*.82);
+else if(avg<.019)scale=Math.min(1,scale*1.12);acc=count=0;}
+const d=Math.min(devicePixelRatio||1,2)*scale;
+const w=Math.round(c.clientWidth*d),h=Math.round(c.clientHeight*d);
+if(c.width!==w||c.height!==h){c.width=w;c.height=h;gl.viewport(0,0,w,h)}
+if(on.auto&&!pts.size)yaw+=dt*.07;
+lens+=((on.lens?1:0)-lens)*Math.min(1,dt*3);
+gl.uniform2f(U.res,w,h);gl.uniform1f(U.time,time);gl.uniform1f(U.dist,dist);
+gl.uniform1f(U.yaw,yaw);gl.uniform1f(U.pitch,pitch);gl.uniform1f(U.lens,lens);
+gl.uniform1f(U.dopp,on.dopp?1:0);gl.uniform1f(U.disk,on.disk?1:0);
+gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);}
+</script></body></html>
